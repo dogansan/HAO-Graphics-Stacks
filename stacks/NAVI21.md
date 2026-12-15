@@ -1,5 +1,8 @@
 # Navi 21 on HAO Golden Gate 26B131
 
+For the proposed RX 6800 XT / Z790 physical collaboration, see the
+[HAO test handoff](NAVI21-Z790-HAO-TEST.md).
+
 **Status: offline userspace overlay candidate.** This is a source-backed
 porting record, not an installed or physically tested graphics stack. The
 current HAO-X299 reference targets Radeon VII and must not be used as an RX
