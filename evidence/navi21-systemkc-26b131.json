@@ -1,0 +1,17 @@
+{
+  "scope": "membership does not establish RX 6800 attachment or display output",
+  "selected_members": [
+    "com.apple.AppleGraphicsDeviceControl",
+    "com.apple.driver.AGPM",
+    "com.apple.driver.AppleGraphicsDevicePolicy",
+    "com.apple.kext.AMDRadeonX6000",
+    "com.apple.kext.AMDRadeonX6000Framebuffer",
+    "com.apple.kext.AMDRadeonX6000HWLibs",
+    "com.apple.kext.AMDRadeonX6000HWServices",
+    "com.apple.kext.AMDSupport"
+  ],
+  "status": "running-systemkc-membership-only",
+  "system_kc_member_count": 173,
+  "system_kc_sha256": "5853c29a5b1c632f936a11472b274fda5e369bec512f20bb70f0c4d87e64664a",
+  "target_build": "26B131"
+}

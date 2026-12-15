@@ -1,7 +1,7 @@
 # Navi 21 on HAO Golden Gate 26B131
 
-**Status: offline kernel-donor preflight.** This is an initial source-backed
-porting record, not an installable or physically tested graphics stack. The
+**Status: offline userspace overlay candidate.** This is a source-backed
+porting record, not an installed or physically tested graphics stack. The
 current HAO-X299 reference targets Radeon VII and must not be used as an RX
 6800 EFI or graphics overlay. No Apple binary is redistributed here.
 
@@ -73,23 +73,53 @@ files. Its structural checker found **zero errors other than its Ivy Bridge
 instruction warnings** on each image. That checker is designed for HAO's
 older Ivy Bridge target; these results do not prove that the images load on
 X299. The [extraction hashes and counts](../evidence/navi21-cache-extraction-25g342.json)
-are published without the Apple binaries. Signing, complete dependency
-validation, HAO image assembly and physical testing remain open.
+are published without the Apple binaries. Those extraction results precede
+the bundle signing and direct AMD dependency checks recorded below.
+
+## Offline overlay candidate
+
+The running HAO-X299 `26B131` [SystemKC inventory](../evidence/navi21-systemkc-26b131.json)
+already contains the four `AMDRadeonX6000*` kernel members plus
+`AMDSupport`, `AppleGraphicsDeviceControl`, `AppleGraphicsDevicePolicy` and
+`AGPM`. This is collection membership, not proof that an RX 6800 attaches.
+The early BootKC is a different collection.
+
+The [overlay source](../tools/navi21_overlay.py) builds **five local
+userspace bundles** from the owner's X299 Tahoe extensions role and cache.
+It copies the bundle resources, extracts the four absent binaries with the
+pinned HAO extractor, checks their reconstructed links, adjusts the Tahoe GL
+driver's `x86_64h` Mach-O subtype for this Intel target, signs every Mach-O
+and verifies every bundle. It writes only to a new output directory:
+
+```sh
+python3.12 tools/navi21_overlay.py \
+  --donor-extensions /path/to/x299-extensions/payload/extensions/System/Library/Extensions \
+  --cache /path/to/25G342/os-cache \
+  --extractor /path/to/hao-patcher/tools/cache-dylib/cache_dylib.py \
+  --python /path/to/python3.12 \
+  --out build/navi21-userspace-25g342-candidate
+```
+
+The local build produced ten signed Mach-O files; `codesign --verify --deep
+--strict` passed on all five bundles. [Output hashes and build scope](../evidence/navi21-userspace-overlay-25g342.json)
+are published, while the Apple files remain in the ignored local `build/`
+directory. This candidate has **not** been installed or loaded in a HAO
+test image. The GL and VideoToolbox components are staged for separate
+qualification; their presence does not imply those features work.
 
 ## Work still needed for a bootable HAO candidate
 
-1. Make a separate HAO `amd-navi` target and source manifest for `26B131`
-   with the owner's pinned Tahoe donor. The current X299 target declares
-   `amd-vega` and its EFI contains Radeon VII-specific ACPI and codeless
-   patches. Record every change and keep the existing Radeon VII build intact.
-2. Audit and stage the corresponding x86_64 Navi 21 Metal, OpenGL, OpenCL and
-   VideoToolbox userspace modules and their dependencies from the owner's
-   Apple inputs. A kernel collection that loads is not sufficient evidence
-   that WindowServer can present a display or that Metal works.
-3. Build and verify the Boot/System/Auxiliary kernel collections, the dyld
-   cache and a recoverable test image for the exact target and donor builds.
-   Record component hashes and the selected OpenCore configuration.
-4. On an RX 6800/6800 XT machine, collect a **physical** cold boot, attached
+1. Make a separate HAO `amd-navi` build and board-specific EFI for `26B131`.
+   The current X299 target declares `amd-vega` and its EFI contains Radeon
+   VII-specific ACPI and codeless patches. Record every change and keep the
+   existing Radeon VII build intact. The tested RX 6800 board's PCI path and
+   display connections are needed to prepare that EFI.
+2. Audit this userspace candidate's remaining framework dependencies and
+   install it only into a recoverable **test image**. Relink and verify the
+   kernel collections and dyld cache as required by that exact image; record
+   the resulting hashes. A collection member and signed bundle cannot alone
+   establish that WindowServer presents a display or Metal works.
+3. On an RX 6800/6800 XT machine, collect a **physical** cold boot, attached
    display and port map, IORegistry framebuffer/display children, Metal
    render-and-compute readback, OpenCL, sleep/wake and restart result. Test
    one change at a time against a rollback snapshot. Report the exact PCI

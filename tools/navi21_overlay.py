@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Build an offline Navi 21 userspace overlay from owner-supplied Tahoe files.
+
+No installed system, kernel collection, EFI or boot disk is modified.
+The output contains Apple-derived files and must remain local.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import plistlib
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+
+
+EXT = Path("System/Library/Extensions")
+BUNDLES = (
+    "AMDRadeonX6000MTLDriver.bundle",
+    "AMDRadeonX6000Shared.bundle",
+    "AMDShared.bundle",
+    "AMDRadeonX6000GLDriver.bundle",
+    "AMDRadeonVADriver2.bundle",
+)
+CACHE_IMAGES = (
+    "AMDRadeonX6000MTLDriver.bundle/Contents/MacOS/AMDRadeonX6000MTLDriver",
+    "AMDRadeonX6000Shared.bundle/Contents/MacOS/AMDRadeonX6000Shared",
+    "AMDRadeonX6000GLDriver.bundle/Contents/MacOS/ATIRadeonX6000SCLib.dylib",
+    "AMDRadeonVADriver2.bundle/Contents/MacOS/AMDRadeonVADriver2",
+)
+EXTRACTOR_SHA256 = "f6c2f712537de58134dcdfb8d8c26362988a5252defa377b8de5a63dd8439af6"
+CHECKER_SHA256 = "78af1bf42a3e266d3f78c3475def4757cf6e62929062809711569158fe1701c8"
+
+
+def sha(path: Path) -> str:
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def run(*args: object) -> subprocess.CompletedProcess:
+    return subprocess.run([str(x) for x in args], check=True, capture_output=True, text=True)
+
+
+def sign(path: Path) -> None:
+    run("/usr/bin/codesign", "--force", "--sign", "-", "--timestamp=none", path)
+    run("/usr/bin/codesign", "--verify", "--strict", path)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--donor-extensions", required=True, type=Path,
+                        help="owner's Tahoe System/Library/Extensions donor tree")
+    parser.add_argument("--cache", required=True, type=Path,
+                        help="directory holding dyld_shared_cache_x86_64h and SystemVersion.plist")
+    parser.add_argument("--extractor", required=True, type=Path,
+                        help="pinned HAO tools/cache-dylib/cache_dylib.py")
+    parser.add_argument("--python", required=True, type=Path,
+                        help="local Python 3.12 or newer for the pinned extractor")
+    parser.add_argument("--out", required=True, type=Path,
+                        help="new local output directory; must not exist")
+    args = parser.parse_args()
+    source, cache, out = args.donor_extensions, args.cache, args.out
+    checker = args.extractor.with_name("check.py")
+    if out.exists() or out.is_symlink():
+        parser.error("output already exists")
+    resolved_out = out.resolve()
+    if any(resolved_out.is_relative_to(protected) for protected in
+           (Path("/System"), Path("/Library"), Path("/usr"), Path("/bin"), Path("/sbin"),
+            source.resolve(), cache.resolve())):
+        parser.error("output must be outside installed system and donor inputs")
+    if not source.is_dir() or not (cache / "dyld_shared_cache_x86_64h").is_file():
+        parser.error("missing Tahoe donor extensions or x86_64h cache")
+    try:
+        build = plistlib.loads((cache / "SystemVersion.plist").read_bytes())["ProductBuildVersion"]
+        if build != "25G342":
+            raise ValueError(f"expected Tahoe 25G342 cache, found {build}")
+        if sha(args.extractor) != EXTRACTOR_SHA256 or sha(checker) != CHECKER_SHA256:
+            raise ValueError("extractor/checker differ from the pinned HAO tools")
+        if sys.version_info < (3, 11):
+            raise ValueError("run this wrapper with Python 3.11 or newer")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".navi21-overlay-", dir=out.parent) as temp:
+            stage = Path(temp) / "overlay"
+            root = stage / EXT
+            reports = stage / "extraction-reports"
+            reports.mkdir(parents=True)
+            for bundle in BUNDLES:
+                original = source / bundle
+                if not (original / "Contents/Info.plist").is_file():
+                    raise ValueError(f"missing donor bundle: {bundle}")
+                if any(p.is_symlink() for p in original.rglob("*")):
+                    raise ValueError(f"unexpected symlink in donor bundle: {bundle}")
+                shutil.copytree(original, root / bundle,
+                                ignore=shutil.ignore_patterns("_CodeSignature"))
+            extracted = {}
+            for relative in CACHE_IMAGES:
+                destination = root / relative
+                if destination.exists():
+                    raise ValueError(f"expected cache-only image already exists: {relative}")
+                report = reports / (destination.name + ".json")
+                run(args.python, "-I", args.extractor, "extract", cache, "x86_64h",
+                    "/" + str(EXT / relative), destination, "--report", report)
+                checked = subprocess.run(
+                    [str(args.python), str(checker), str(destination), str(report)],
+                    capture_output=True, text=True,
+                )
+                if not checked.stdout:
+                    raise ValueError(f"no structural check for {relative}: {checked.stderr}")
+                result = json.loads(checked.stdout)
+                unexpected = [error for error in result["errors"]
+                              if not error.startswith("instruction Ivy Bridge lacks:")]
+                if unexpected:
+                    raise ValueError(f"structural check failed for {relative}: {unexpected[:3]}")
+                extracted[relative] = {
+                    "sha256_unsigned": sha(destination),
+                    "ivy_bridge_warnings": len(result["errors"]),
+                    "decoding_artifacts": len(result["decoding_artifacts"]),
+                }
+            gl = root / "AMDRadeonX6000GLDriver.bundle/Contents/MacOS/AMDRadeonX6000GLDriver"
+            data = bytearray(gl.read_bytes())
+            if struct.unpack_from("<III", data) != (0xFEEDFACF, 0x01000007, 8):
+                raise ValueError("expected an x86_64h Tahoe GL driver")
+            struct.pack_into("<I", data, 8, 3)
+            gl.write_bytes(data)
+            files = {}
+            for bundle in BUNDLES:
+                bundle_path = root / bundle
+                for path in sorted(bundle_path.rglob("*"), key=lambda p: len(p.parts), reverse=True):
+                    if path.is_file():
+                        with path.open("rb") as source_file:
+                            magic = source_file.read(4)
+                        if magic == b"\xcf\xfa\xed\xfe":
+                            sign(path)
+                            files[str(path.relative_to(stage))] = sha(path)
+                sign(bundle_path)
+            amd_dependencies = set()
+            for relative in files:
+                linked = run("/usr/bin/otool", "-L", stage / relative).stdout
+                for line in linked.splitlines()[1:]:
+                    dependency = line.strip().split(" (compatibility version", 1)[0]
+                    if dependency.startswith("/System/Library/Extensions/AMD") or \
+                       dependency.startswith("/System/Library/Extensions/ATI"):
+                        amd_dependencies.add(dependency)
+                        if not (stage / dependency.lstrip("/")).is_file():
+                            raise ValueError(f"missing AMD userspace dependency: {dependency}")
+            manifest = {
+                "status": "offline-candidate-only",
+                "target": "HAO Golden Gate 26B131, Navi 21 1002:73bf",
+                "donor": "Tahoe 25G342",
+                "scope": "userspace overlay; no installation, kernel link, display or Metal proof",
+                "extractor_sha256": EXTRACTOR_SHA256,
+                "checker_sha256": CHECKER_SHA256,
+                "extracted": extracted,
+                "signed_files_sha256": files,
+                "amd_extension_dependencies_present": sorted(amd_dependencies),
+            }
+            (stage / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+            stage.rename(out)
+        print(f"Built offline Navi 21 userspace candidate: {out}")
+        print("No installed system, EFI or kernel collection was changed.")
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError,
+            plistlib.InvalidFileException, json.JSONDecodeError) as error:
+        parser.exit(1, f"FAIL: {error}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
