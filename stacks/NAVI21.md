@@ -107,6 +107,45 @@ directory. This candidate has **not** been installed or loaded in a HAO
 test image. The GL and VideoToolbox components are staged for separate
 qualification; their presence does not imply those features work.
 
+## RenderBox and card coverage
+
+The Radeon VII RenderBox adapter is **not part of this Navi 21 overlay**.
+Its source checks for the exact `AMD Radeon VII` device name and changes how
+specific Golden Gate RenderBox shaders obtain destination pixels. Its ASTC,
+Weather and MPSGraph helpers also contain Radeon VII-specific guards or
+behavior. Changing those strings to an RX 6800 name would not establish
+correct rendering.
+
+Use the [read-only RenderBox capability probe](../tools/navi21_renderbox_probe.m)
+on the physical Navi 21 card first. It compares a direct `[[color(0)]]`
+fragment read with an explicit destination-texture copy, each against 256
+expected BGRA pixels. It does not install a hook or run RenderBox itself.
+The exact Metal device name is required:
+
+```sh
+xcrun --sdk macosx clang -arch x86_64 -mmacosx-version-min=26.0 -fobjc-arc -O2 \
+  -framework Foundation -framework Metal tools/navi21_renderbox_probe.m \
+  -o build/navi21-renderbox-probe
+build/navi21-renderbox-probe
+build/navi21-renderbox-probe 'AMD Radeon RX 6800 XT'
+```
+
+The probe compiled on our HAO X299. As a control run on our Radeon VII, it
+reported `explicit-copy mismatch=0/256` and
+`native-framebuffer mismatch=256/256`, with `framebufferRead=no`. This
+validates the probe against the known Radeon VII behavior; it is **not** an
+RX 6800 result. If Navi 21's native path matches, the Radeon VII destination
+copy workaround should remain disabled. If it does not, the RenderBox
+specializations, shader bindings and fallback behavior need Navi-specific
+testing before enabling an adapter.
+
+The common `1002:73bf` donor personality covers the ordinary RX 6800,
+RX 6800 XT and RX 6900 XT in this first candidate. The `73af` RX 6900 XT
+XTXH and `73a5` RX 6950 XT need separate device-ID work. “RX 6000” also
+includes other Navi families; this candidate does not cover them. Board
+firmware, connector routing and EFI remain physical-system-specific even
+when cards share a Navi 21 driver family.
+
 ## Work still needed for a bootable HAO candidate
 
 1. Make a separate HAO `amd-navi` build and board-specific EFI for `26B131`.
