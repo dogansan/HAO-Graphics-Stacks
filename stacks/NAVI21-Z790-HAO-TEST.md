@@ -28,6 +28,15 @@ cannot by themselves prove an IOP bridge or connector-policy defect.
 
 ## Build starting point
 
+Before building another system image, ask whether the tester already has a
+bootable **HAO `26B131` image on this exact Z790 board**. If so, inventory
+its Golden Gate build, Tahoe donor, HAO source pins, EFI/BootKC binding,
+SystemKC, active GPU members and rollback point. Adapt that HAO image one
+graphics component at a time. This is the shortest path to an HAO result.
+The previously described accelerated black-screen boot used the separate
+NullMoth `26B123` test bed; its binaries and observations can inform the
+comparison but do not establish an existing HAO Z790 image.
+
 Use the [pinned HAO X299 build record](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md)
 for the **HAO source and OS-layer pins only**: Golden Gate `26B131`, Tahoe
 `25G342`, HAO Patcher `b3367205d7244fb4289a186cb487fea3f3a40235`
@@ -35,7 +44,8 @@ and HAO Runtime `5a7d3fc49758f1555042a5a6f0fb6523a56b124b`. The
 [Navi 21 inventory and offline userspace overlay](NAVI21.md) were checked
 against that donor build. Obtain Apple inputs locally.
 
-Create a **new Z790/Navi 21 target and assembly** from those source pins.
+If no suitable HAO Z790 image exists, create a **new Z790/Navi 21 target and
+assembly** from those source pins.
 HAO's generic assembly can seed OS-layer work, but its `qemu_reference`
 EFI is not a physical Z790 EFI. The X299 target and published EFI contain
 Skylake-X, Radeon VII, X550, USB, NVMe and board-specific assumptions and
