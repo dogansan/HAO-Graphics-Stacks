@@ -1,0 +1,47 @@
+{
+  "images": {
+    "AMDRadeonVADriver2.bundle/Contents/MacOS/AMDRadeonVADriver2": {
+      "in_x86_64h_cache_map": true,
+      "on_disk": false
+    },
+    "AMDRadeonX6000GLDriver.bundle/Contents/MacOS/AMDRadeonX6000GLDriver": {
+      "in_x86_64h_cache_map": false,
+      "on_disk": true,
+      "on_disk_sha256": "297665dfb1c3df5593807953041c00fe64328989f5a0b0cb64a3c903695b1f67"
+    },
+    "AMDRadeonX6000GLDriver.bundle/Contents/MacOS/ATIRadeonX6000SCLib.dylib": {
+      "in_x86_64h_cache_map": true,
+      "on_disk": false
+    },
+    "AMDRadeonX6000MTLDriver.bundle/Contents/MacOS/AMDRadeonX6000MTLDriver": {
+      "in_x86_64h_cache_map": true,
+      "on_disk": false
+    },
+    "AMDRadeonX6000Shared.bundle/Contents/MacOS/AMDRadeonX6000Shared": {
+      "in_x86_64h_cache_map": true,
+      "on_disk": false
+    },
+    "AMDShared.bundle/Contents/MacOS/AMDShared": {
+      "in_x86_64h_cache_map": true,
+      "on_disk": true,
+      "on_disk_sha256": "dfa684971b55d0c3c9896a3e15d09ba405cf12466e022102653104fd39c3c55d"
+    },
+    "AMDShared.bundle/Contents/PlugIns/libAMDIL902.dylib": {
+      "in_x86_64h_cache_map": true,
+      "on_disk": true,
+      "on_disk_sha256": "ca5c1656ab87e15042cee6d9dd244b23aa3553ca97fc07046aa1587cc091278e"
+    },
+    "AMDShared.bundle/Contents/PlugIns/libGCNASM.dylib": {
+      "in_x86_64h_cache_map": true,
+      "on_disk": true,
+      "on_disk_sha256": "bd1e694c04259a82da1e44c9ce89685c2cd4603a958850d9ef6e29871db3a2de"
+    },
+    "AMDShared.bundle/Contents/PlugIns/libSC.dylib": {
+      "in_x86_64h_cache_map": true,
+      "on_disk": true,
+      "on_disk_sha256": "ae0e338be57383914b3689ae6fe37aad7a4c6e505f3576a4037cb514694cd639"
+    }
+  },
+  "scope": "presence only; no extraction, HAO integration or runtime claim",
+  "status": "read-only-userspace-location-inventory"
+}

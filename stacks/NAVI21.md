@@ -31,6 +31,40 @@ kernel inventory. The `73af` and `73a5` variants are outside this first
 candidate: their matching is incomplete in the inspected donor and must be
 investigated separately. There is no device-ID spoof in this repository.
 
+## X299 donor gap measured on December 15
+
+The current X299 assembly's `x299-extensions` role contains Navi bundle
+directories, but several executables are absent. A read-only comparison with
+the owner's `25G342` `dyld_shared_cache_x86_64h.map` gave this
+[machine-readable inventory](../evidence/navi21-userspace-location-25g342.json):
+
+```sh
+python3 tools/navi21_userspace_inventory.py \
+  --extensions-root /path/to/x299-extensions/payload/extensions/System/Library/Extensions \
+  --cache-map /path/to/dyld_shared_cache_x86_64h.map \
+  > navi21-userspace-locations.json
+```
+
+| Navi userspace executable | X299 role | Tahoe cache map |
+| --- | --- | --- |
+| `AMDRadeonX6000MTLDriver` | absent | present |
+| `AMDRadeonX6000Shared` | absent | present |
+| `AMDShared` and its `libAMDIL902`, `libGCNASM`, `libSC` plug-ins | present | present |
+| `ATIRadeonX6000SCLib.dylib` | absent | present |
+| `AMDRadeonX6000GLDriver` | present (`x86_64h`) | absent |
+| `AMDRadeonVADriver2` | absent | present |
+
+These are location checks, not loader or runtime tests. The GL driver's
+`x86_64h` Mach-O subtype also needs explicit compatibility review on the HAO
+target. The existing [Radeon VII overlay tooling](https://github.com/kgp-macPro/HAO-X299/tree/main/tools/radeon-opencl)
+and the pinned HAO cache extractor provide a starting implementation, but
+their Radeon VII hashes, paths and behavioral fixes cannot simply be copied
+to Navi 21.
+
+A local `pipeline/patches.py plan` dry run produced the same 13 recipes when
+the X299 target's `facts.gpu` was changed from `amd-vega` to `amd-navi`.
+That field change alone therefore adds no Navi executables to this image.
+
 ## Work still needed for a bootable HAO candidate
 
 1. Make a separate HAO `amd-navi` target and source manifest for `26B131`
