@@ -12,10 +12,13 @@ binary is included here.
 | Navi 21 | RX 6800/6800 XT/6900 XT/6950 XT | `1002:73bf` in three kext plists; `73af` in framebuffer only; `73a5` absent. |
 | Navi 23 | RX 6600/6600 XT/6650 XT | `1002:73ff` in three kext plists; `73ef` absent. |
 
-The plists are **not standalone drivers**: their matching donor kext
-directories have no executable in `Contents/MacOS`. The code and dependent
-userspace components must be traced from the locally obtained Apple donor and
-kernel collection. The [HAO-X299 donor/build guide](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md)
+The plists are **not standalone drivers**. The inspected Tahoe system-image
+kext directories were missing executables, but the locally obtained
+`KDK_26.7.3_25G342.kdk` contains x86_64 executables for the three Navi 21
+kexts, `AMDSupport`, and the Apple graphics-control dependencies. The
+[read-only Navi 21 preflight](NAVI21.md) checks those KDK files and the
+`73bf` matches. Matching userspace components and the HAO build still need
+separate work. The [HAO-X299 donor/build guide](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md)
 is the reference for preparing those inputs. The
 [earlier-macOS AMD compatibility guide](https://github.com/dortania/GPU-Buyers-Guide/blob/master/modern-gpus/amd-gpu.md)
 helps distinguish models and device IDs, but does not prove Golden Gate HAO
