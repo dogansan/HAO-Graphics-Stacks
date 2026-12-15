@@ -11,13 +11,14 @@ untouched.
 - Reported PCI path: `PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)`.
 - Samsung 3440 x 1440 display on DisplayPort; HDMI is available for a
   separate connector test.
-- ASUS ROG Maximus Z790 Dark Hero and Intel Core i5-14600K, as corrected
-  by the tester using `machdep.cpu.brand_string`. The actual ASUS BIOS
-  version remains unreported; the macOS firmware string is not its substitute.
+- ASUS ROG Maximus Z790 Dark Hero, BIOS 2301, and Intel Core i5-14600K, as
+  corrected by the tester using `machdep.cpu.brand_string`.
 - Working Tahoe donor and KDK reported as `25G429`. The tester reports that
-  `navi21_preflight.py` passed on the KDK; its JSON has not been received or
-  inspected here. This is a **different input build** from our checked
-  `25G342` HAO/X299 candidate.
+  `navi21_preflight.py` passed on the KDK. We inspected the private JSON:
+  it contains eight x86_64-capable bundle records, with `1002:73bf` matches
+  in the accelerator, framebuffer and hardware services. The KDK itself
+  was not supplied, so its hashes have not been independently reproduced
+  here. All eight reported executable hashes differ from our `25G342` KDK.
 
 These are tester-supplied starting facts, not verified HAO 26B131 results.
 The earlier NullMoth boot's loaded accelerator, WindowServer and black
@@ -55,18 +56,21 @@ with the `25G342` candidate and call it the same build.
 
 ## Information needed before producing the target
 
-1. Confirm the actual ASUS BIOS version from firmware setup. The earlier
-   i9-14900K entry was incorrect; the tester now reports an i5-14600K.
-2. Obtain and inspect the **sanitised** Tahoe OpenCore `config.plist`, ACPI
-   sources and exact enabled driver/kext versions. The files described as
-   attached in the tester's message have not been received here. The
-   reported `ocvalidate` binary is version `0.8.8` and warns about 21 newer
-   schema keys. Validate again with the binary matching the OpenCore build
-   before using the EFI.
-   Keep serial number, MLB, UUID, ROM and the actual EFI private.
-3. Obtain and inspect the tester's `25G429` KDK preflight JSON. Confirm
-   whether matching `25G342` installer, KDK and cache inputs are available;
-   otherwise follow the separate `25G429` donor-variant route above.
+1. The private **sanitised** Tahoe `config.plist` was parsed and passed
+   `plutil -lint`. Its GPU device path and `73bf` properties match the
+   reported card. Two enabled ACPI entries need their actual AML/source
+   inspected. Three enabled Tahoe kernel patches have no Darwin upper
+   limit; verify their bytes and purpose against the new BootKC rather than
+   carrying them forward blindly. Several enabled Tahoe kext entries have
+   `MaxKernel` below Darwin 27 and will not load in that configuration.
+2. The tester reports OpenCore 1.0.9 MOD, but ran `ocvalidate` 1.0.8 MOD.
+   Obtain the validator matching the actual bootloader build and rerun it
+   on the final private EFI. Keep serial number, MLB, UUID, ROM and raw EFI
+   files private.
+3. Confirm whether matching `25G342` installer, KDK and cache inputs are
+   available; otherwise follow the separate `25G429` donor-variant route
+   above. The received `25G429` JSON alone does not qualify its userspace
+   overlay or the full HAO donor set.
 4. The tester offers an approximately 130 GB APFS volume in the same NVMe
    container as working Tahoe. The existing HAO assembler and X299 deploy
    path accept a new raw image or **whole disk**, not an existing APFS
