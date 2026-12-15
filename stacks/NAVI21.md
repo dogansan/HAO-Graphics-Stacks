@@ -65,6 +65,17 @@ A local `pipeline/patches.py plan` dry run produced the same 13 recipes when
 the X299 target's `facts.gpu` was changed from `amd-vega` to `amd-navi`.
 That field change alone therefore adds no Navi executables to this image.
 
+Using the pinned HAO `cache_dylib.py` (SHA-256
+`f6c2f712537de58134dcdfb8d8c26362988a5252defa377b8de5a63dd8439af6`),
+the four cache-only images in the table were extracted locally from the
+owner's `25G342` cache. The extractor returned standalone `x86_64` Mach-O
+files. Its structural checker found **zero errors other than its Ivy Bridge
+instruction warnings** on each image. That checker is designed for HAO's
+older Ivy Bridge target; these results do not prove that the images load on
+X299. The [extraction hashes and counts](../evidence/navi21-cache-extraction-25g342.json)
+are published without the Apple binaries. Signing, complete dependency
+validation, HAO image assembly and physical testing remain open.
+
 ## Work still needed for a bootable HAO candidate
 
 1. Make a separate HAO `amd-navi` target and source manifest for `26B131`

@@ -1,0 +1,37 @@
+{
+  "architecture": "x86_64h-cache-to-x86_64-standalone",
+  "donor_build": "25G342",
+  "extractor_sha256": "f6c2f712537de58134dcdfb8d8c26362988a5252defa377b8de5a63dd8439af6",
+  "images": {
+    "AMDRadeonVADriver2": {
+      "bytes": 1781888,
+      "decoding_artifacts": 15,
+      "ivy_bridge_warnings": 385,
+      "non_ivy_bridge_errors": 0,
+      "sha256_unsigned": "f94fbb53fde0d7d71ee7c6dcee7c888a2d06bd3302acfc8b3e35190efb0c71c2"
+    },
+    "AMDRadeonX6000MTLDriver": {
+      "bytes": 6378240,
+      "decoding_artifacts": 25,
+      "ivy_bridge_warnings": 2834,
+      "non_ivy_bridge_errors": 0,
+      "sha256_unsigned": "e0d8376121dd1e7e7133b7050f690385e5bd1a390e2011653019af4d11d5a0ff"
+    },
+    "AMDRadeonX6000Shared": {
+      "bytes": 775744,
+      "decoding_artifacts": 1,
+      "ivy_bridge_warnings": 91,
+      "non_ivy_bridge_errors": 0,
+      "sha256_unsigned": "8c85d8e6e855c102ed34d74e641981af53c8237a334ca222f3e0995a1f2601d6"
+    },
+    "ATIRadeonX6000SCLib": {
+      "bytes": 1017696,
+      "decoding_artifacts": 6,
+      "ivy_bridge_warnings": 1,
+      "non_ivy_bridge_errors": 0,
+      "sha256_unsigned": "f721378aa1c6524398317bb65b0193447cc9bdb3b9535ae558ec1fae639f5b37"
+    }
+  },
+  "scope": "unsigned local outputs; no HAO integration, dynamic loading or physical GPU test",
+  "status": "offline-cache-extraction-only"
+}
