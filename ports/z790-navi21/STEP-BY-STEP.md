@@ -58,9 +58,31 @@ Z790_APFS="/path/to/25G342/apfs_aligned.efi"
 
 The OpenCore archive must have SHA-256
 `2608743afe81001114a85b6fba6555edbc43813b82538e1f70220aeb0662d8be`.
-The inspected Tahoe `25G342` APFS driver must have SHA-256
+The inspected Tahoe `25G342` APFS driver is Apple's **already aligned**
+`usr/standalone/i386/apfs_aligned.efi` from the 25G342 *System payload*
+(751,108 bytes). We did not generate it by aligning or renaming `apfs.efi`.
+It must have SHA-256
 `b671a487460b26bc5db0f7f3e7149d40f0c0c53a9e42930ba9081286d178162d`.
-The generator checks both hashes and stops if either differs. Extract the
+The different `AssetData/boot/Firmware/usr/standalone/i386/apfs.efi` is not
+this driver; a 25G429 or OCLP-Mod aligned driver has different bytes. If you
+have the 25G342 `SharedSupport.dmg` but not an unpacked System tree, the pinned
+HAO source's [unpack-installer](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/pipeline/unpack/README.md)
+accepts that DMG directly. It requires Python 3.14 and substantial scratch
+space (about 60 GB for a full unpack); run its dry run first:
+
+```sh
+Z790_TAHOE_DMG="/path/to/25G342/SharedSupport.dmg"
+Z790_UNPACK="$Z790_WORK/tahoe-25G342-unpack"
+cd "$Z790_WORK/hao-patcher"
+python3.14 pipeline/unpack/unpack-installer --dry-run "$Z790_TAHOE_DMG" "$Z790_UNPACK"
+python3.14 pipeline/unpack/unpack-installer "$Z790_TAHOE_DMG" "$Z790_UNPACK"
+Z790_APFS="$Z790_UNPACK/tree/usr/standalone/i386/apfs_aligned.efi"
+shasum -a 256 "$Z790_APFS"
+```
+
+Use the full unpack only if the dry run shows enough free space and the DMG
+identifies as the intended build. The generator checks both input hashes and
+stops if either differs. Extract the
 matching validator from that OpenCore archive:
 
 ```sh
