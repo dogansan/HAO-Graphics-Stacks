@@ -21,6 +21,10 @@ inputs. BIOS version, GPU PCI path, ACPI namespace, USB map and connector
 routing must be checked on each machine; matching parts alone do not prove
 that the resulting image will boot or accelerate the GPU.
 
+Start with the [exact offline steps](STEP-BY-STEP.md). They cover the pinned
+HAO source, public handoff verification, local EFI generation, checksum
+locking, base-EFI validation and the remaining gates before a physical test.
+
 ## Available now
 
 - [`hao-source-26b131.patch`](hao-source-26b131.patch) adds the experimental

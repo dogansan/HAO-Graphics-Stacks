@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+import plistlib
 import re
 import sys
 
@@ -14,6 +15,7 @@ DRIVERS = ROOT / "drivers"
 HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 STATUSES = {"candidate", "community-tested", "maintainer-tested"}
+Z790_REFERENCE = ROOT / "ports" / "z790-navi21" / "reference"
 
 
 def fail(message: str) -> None:
@@ -77,16 +79,53 @@ def check_driver(directory: Path) -> None:
         fail(f"{directory.name}: Apple-derived binaries cannot be included")
 
 
+def check_z790_reference() -> None:
+    manifest_path = Z790_REFERENCE / "manifest.json"
+    if not manifest_path.exists():
+        return
+    manifest = json.loads(manifest_path.read_text())
+    files = manifest.get("files")
+    if manifest.get("schema") != 1 or not isinstance(files, dict):
+        fail("Z790 reference: invalid manifest")
+    actual = {
+        path.relative_to(Z790_REFERENCE).as_posix()
+        for path in Z790_REFERENCE.rglob("*") if path.is_file() and path != manifest_path
+    }
+    if actual != set(files):
+        fail("Z790 reference: manifest does not list every file")
+    for relative, expected in files.items():
+        path = Z790_REFERENCE / relative
+        if (Path(relative).is_absolute() or ".." in Path(relative).parts
+                or path.is_symlink() or not HEX64.fullmatch(expected)
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected):
+            fail(f"Z790 reference: invalid file or checksum: {relative}")
+    config = plistlib.loads((Z790_REFERENCE / "EFI/OC/config.plist").read_bytes())
+    for section in ("Generic", "DataHub", "PlatformNVRAM", "SMBIOS"):
+        for key, value in config["PlatformInfo"][section].items():
+            if "SerialNumber" in key and value != "SERIAL000000":
+                fail(f"Z790 reference: unsanitized {section}/{key}")
+            if key == "MLB" and value != "00000000000000000":
+                fail(f"Z790 reference: unsanitized {section}/MLB")
+            if key == "SystemUUID" and value != "00000000-0000-0000-0000-000000000000":
+                fail(f"Z790 reference: unsanitized {section}/SystemUUID")
+            if key == "ROM" and value != bytes(6):
+                fail(f"Z790 reference: unsanitized {section}/ROM")
+    apple_nvram = config["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]
+    if "bluetoothInternalControllerInfo" in apple_nvram:
+        fail("Z790 reference: Bluetooth controller identity remains")
+
+
 def main() -> int:
     try:
         check_upstreams()
         directories = sorted(path for path in DRIVERS.iterdir() if path.is_dir())
         for directory in directories:
             check_driver(directory)
+        check_z790_reference()
     except (OSError, ValueError, json.JSONDecodeError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
-    print(f"PASS: {len(directories)} HAO driver package(s), upstream pins and checksums")
+    print(f"PASS: {len(directories)} HAO driver package(s), upstream pins, Z790 reference and checksums")
     return 0
 
 

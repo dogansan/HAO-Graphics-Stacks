@@ -3,7 +3,7 @@
     "EFI/OC/ACPI/SSDT-PC00-RP01-ARPT.aml": "739974dd8d445447827969245b6b6b4d61ff5e1aa02ecad40312d91292fcce91",
     "EFI/OC/ACPI/dogansan.aml": "04b4954feea2ecf1388b87e0eb85abc0ba5072b83bc021756d6653a5012ade84",
     "EFI/OC/config.plist": "47663e5b2625648e4f661bbc0189933b3e2995e1411e897cda9f26240e6bbf56",
-    "README.md": "1c6472831d6eafb5fc9aa1b8677587f57d980b4e1c2067828714712995cbf91c",
+    "README.md": "95d5d6b10aa65ed6ff8d952dba13285ee35908bcfb2a70b9c8b8f37b8d32d02f",
     "acpi-source/SSDT-PC00-RP01-ARPT.dsl": "586eaec2eb5d3fd211c6142306727bf02737e5aa3ad3b9db826087ef2082ee33",
     "acpi-source/dogansan.dsl": "8d9ff97ab549178c5a9cae54324628cfefa423c8513f19122caf547c94b7094e",
     "evidence/navi21-kdk-report-25G429.json": "a0045b42099d6cf49ea348d2d736431b86fc39fc86932787e619ae86ee30340a"

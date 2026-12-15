@@ -48,7 +48,7 @@ python3 tools/navi21_userspace_inventory.py \
   > navi21-userspace-locations.json
 ```
 
-| Navi userspace executable | X299 role | Tahoe cache map |
+| Navi userspace executable | Local `x299-extensions` donor tree | Tahoe dyld cache map |
 | --- | --- | --- |
 | `AMDRadeonX6000MTLDriver` | absent | present |
 | `AMDRadeonX6000Shared` | absent | present |
@@ -57,9 +57,12 @@ python3 tools/navi21_userspace_inventory.py \
 | `AMDRadeonX6000GLDriver` | present (`x86_64h`) | absent |
 | `AMDRadeonVADriver2` | absent | present |
 
-These are location checks, not loader or runtime tests. The GL driver's
-`x86_64h` Mach-O subtype also needs explicit compatibility review on the HAO
-target. The existing [Radeon VII overlay tooling](https://github.com/kgp-macPro/HAO-X299/tree/main/tools/radeon-opencl)
+These are location checks, not loader or runtime tests. In particular,
+`AMDRadeonX6000GLDriver` **is present as a file** in the extensions donor;
+its `absent` cache-map entry does not mean the driver is missing. Its companion
+`ATIRadeonX6000SCLib.dylib` comes from the cache. The offline overlay adjusts
+the GL driver's `x86_64h` Mach-O subtype, but GL loading and rendering on
+the physical HAO target remain unverified. The existing [Radeon VII overlay tooling](https://github.com/kgp-macPro/HAO-X299/tree/main/tools/radeon-opencl)
 and the pinned HAO cache extractor provide a starting implementation, but
 their Radeon VII hashes, paths and behavioral fixes cannot simply be copied
 to Navi 21.

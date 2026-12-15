@@ -24,7 +24,8 @@ The EFI tree intentionally lacks OpenCore, third-party kext and driver
 binaries, resources and the Apple APFS driver. To create a local full hardware
 reference, run [`../make_reference.py`](../make_reference.py) with your own
 working EFI, the clean config, the pinned OpenCore release and the inspected
-Apple driver. Follow the [port guide](../README.md) for the HAO build gates.
+Apple driver. Follow the [step-by-step guide](../STEP-BY-STEP.md) for the HAO
+build gates.
 
 The inherited config still contains conflicting `MacPro7,1`/`Mac15,14`
 PlatformInfo values and a stale CPU display override. It must be reviewed

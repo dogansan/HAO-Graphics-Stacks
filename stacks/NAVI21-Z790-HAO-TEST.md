@@ -5,8 +5,9 @@ is published here.** This plan is for a separate, recoverable HAO test
 installation. The existing Tahoe and other Golden Gate installations remain
 untouched.
 
-The [Z790 source and EFI build path](../ports/z790-navi21/README.md) now
-provides an HAO source patch and a local hardware-reference generator. The
+The [Z790 source and EFI build path](../ports/z790-navi21/README.md) and its
+[step-by-step offline guide](../ports/z790-navi21/STEP-BY-STEP.md) now
+provide an HAO source patch and a local hardware-reference generator. The
 private reference and its HAO base EFI pass OpenCore 1.0.5 static validation;
 neither is a complete boot-qualified HAO EFI.
 
