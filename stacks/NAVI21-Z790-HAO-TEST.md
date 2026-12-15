@@ -68,11 +68,14 @@ with the `25G342` candidate and call it the same build.
 
 1. The private **sanitised** Tahoe `config.plist` was parsed and passed
    `plutil -lint`. Its GPU device path and `73bf` properties match the
-   reported card. Two enabled ACPI entries need their actual AML/source
-   inspected. Three enabled Tahoe kernel patches have no Darwin upper
-   limit; verify their bytes and purpose against the new BootKC rather than
-   carrying them forward blindly. Several enabled Tahoe kext entries have
-   `MaxKernel` below Darwin 27 and will not load in that configuration.
+   reported card. Both enabled ACPI AML files and their disassemblies were
+   received and structurally inspected. The Wi-Fi table injects ARPT; the
+   composite board table includes CPU and GPU bridge branches. Their runtime
+   effect still needs comparison with the board's IORegistry/DSDT. Three
+   enabled Tahoe kernel patches have no Darwin upper limit; verify their
+   bytes and purpose against the new BootKC rather than carrying them
+   forward blindly. Several enabled Tahoe kext entries have `MaxKernel`
+   below Darwin 27 and will not load in that configuration.
 2. The tester reports OpenCore 1.0.9 MOD, but ran `ocvalidate` 1.0.8 MOD.
    Obtain the validator matching the actual bootloader build and rerun it
    on the final private EFI. Keep serial number, MLB, UUID, ROM and raw EFI
@@ -84,9 +87,10 @@ with the `25G342` candidate and call it the same build.
 4. The tester offers an approximately 130 GB APFS volume in the same NVMe
    container as working Tahoe. The existing HAO assembler and X299 deploy
    path accept a new raw image or **whole disk**, not an existing APFS
-   volume. Do not run either deployment command against that NVMe. Arrange
-   a separate disposable disk or develop and validate a volume-only restore
-   method with an independent boot fallback first.
+   volume. Do not run either deployment command against that NVMe. For the
+   planned test, develop and validate a volume-only restore method with an
+   independent boot fallback first; the offered USB flash drive is not the
+   selected test target.
 
 ## Physical gates, in order
 
