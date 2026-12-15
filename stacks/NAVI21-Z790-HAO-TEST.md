@@ -11,11 +11,13 @@ untouched.
 - Reported PCI path: `PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)`.
 - Samsung 3440 x 1440 display on DisplayPort; HDMI is available for a
   separate connector test.
-- Reported ASUS ROG Maximus Z790 Dark Hero and Core i9-14900K. The tester's
-  text says to adjust the CPU model if needed; confirm the exact board and
-  CPU from the working Tahoe system before creating a target.
-- Working Tahoe donor and KDK reported as `25G429`. This is a **different
-  input build** from our checked `25G342` HAO/X299 candidate.
+- ASUS ROG Maximus Z790 Dark Hero and Intel Core i5-14600K, as corrected
+  by the tester using `machdep.cpu.brand_string`. The actual ASUS BIOS
+  version remains unreported; the macOS firmware string is not its substitute.
+- Working Tahoe donor and KDK reported as `25G429`. The tester reports that
+  `navi21_preflight.py` passed on the KDK; its JSON has not been received or
+  inspected here. This is a **different input build** from our checked
+  `25G342` HAO/X299 candidate.
 
 These are tester-supplied starting facts, not verified HAO 26B131 results.
 The earlier NullMoth boot's loaded accelerator, WindowServer and black
@@ -53,16 +55,24 @@ with the `25G342` candidate and call it the same build.
 
 ## Information needed before producing the target
 
-1. Confirm the exact motherboard, CPU and BIOS version on working Tahoe.
-2. Provide a **sanitised** working Tahoe OpenCore `config.plist`, its
-   `ocvalidate` result, and the versions/list of enabled ACPI tables,
-   drivers and kexts. Remove serial number, MLB, UUID, ROM and any other
-   private identifiers before sharing. Keep the actual EFI private.
-3. Confirm which Tahoe `25G342` installer, KDK and cache inputs are
-   available. If only `25G429` is available, provide its local KDK
-   preflight JSON and use the separate donor-variant route above.
-4. Confirm a disposable physical test disk or volume and a known-good
-   boot fallback. Do not overwrite any working installation.
+1. Confirm the actual ASUS BIOS version from firmware setup. The earlier
+   i9-14900K entry was incorrect; the tester now reports an i5-14600K.
+2. Obtain and inspect the **sanitised** Tahoe OpenCore `config.plist`, ACPI
+   sources and exact enabled driver/kext versions. The files described as
+   attached in the tester's message have not been received here. The
+   reported `ocvalidate` binary is version `0.8.8` and warns about 21 newer
+   schema keys. Validate again with the binary matching the OpenCore build
+   before using the EFI.
+   Keep serial number, MLB, UUID, ROM and the actual EFI private.
+3. Obtain and inspect the tester's `25G429` KDK preflight JSON. Confirm
+   whether matching `25G342` installer, KDK and cache inputs are available;
+   otherwise follow the separate `25G429` donor-variant route above.
+4. The tester offers an approximately 130 GB APFS volume in the same NVMe
+   container as working Tahoe. The existing HAO assembler and X299 deploy
+   path accept a new raw image or **whole disk**, not an existing APFS
+   volume. Do not run either deployment command against that NVMe. Arrange
+   a separate disposable disk or develop and validate a volume-only restore
+   method with an independent boot fallback first.
 
 ## Physical gates, in order
 
