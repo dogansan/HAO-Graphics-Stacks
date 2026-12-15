@@ -41,7 +41,7 @@
     "System/Library/Extensions/AMDRadeonX6000GLDriver.bundle/Contents/MacOS/ATIRadeonX6000SCLib.dylib": "6d893c23e36c5035f3abdab57cde8de1c89b70e61251b3270e5062a60b0b2a95",
     "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/MacOS/AMDRadeonX6000MTLDriver": "4259a1fe7a9b6095319ac807932c057e0a1e70d40279a8b6591c7aff5307a850",
     "System/Library/Extensions/AMDRadeonX6000Shared.bundle/Contents/MacOS/AMDRadeonX6000Shared": "b369f2f22bb6881efd2a8fe02a8df5e9b6322da0786059ad664ef1b06ffc3eaa",
-    "System/Library/Extensions/AMDShared.bundle/Contents/MacOS/AMDShared": "a1bb187fe983a65b5a1170220b678ed064592a3a390443b18ff491f50ea9f365",
+    "System/Library/Extensions/AMDShared.bundle/Contents/MacOS/AMDShared": "237b87b22bf826020d95a31229d1842e04f5468a714e8dd2a86bc0f0b4c25c1c",
     "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libAMDIL902.dylib": "e1d3cad8bf7e518771e71cbef5b679f72d7e5ea05fa651670c2a4470f20d844b",
     "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libAMDNTPlugin.dylib": "3c8785e81b1814a73274dd1d3405eb27e265efadc625d971cf2b24e10a84e709",
     "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libGCNASM.dylib": "3d59278b2f940998b6a4cc368f4eedede510efb903c28e885cce20e4dd0bfcf8",

@@ -136,8 +136,13 @@ def main() -> int:
                             magic = source_file.read(4)
                         if magic == b"\xcf\xfa\xed\xfe":
                             sign(path)
-                            files[str(path.relative_to(stage))] = sha(path)
+                            files[str(path.relative_to(stage))] = None
                 sign(bundle_path)
+                run("/usr/bin/codesign", "--verify", "--deep", "--strict", bundle_path)
+            # Signing the outer bundle can rewrite its main executable's
+            # signature. Record the hashes of the final bytes, not the
+            # intermediate signatures from the inner-file pass.
+            files = {relative: sha(stage / relative) for relative in files}
             amd_dependencies = set()
             for relative in files:
                 linked = run("/usr/bin/otool", "-L", stage / relative).stdout
