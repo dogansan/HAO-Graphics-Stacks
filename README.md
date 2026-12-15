@@ -14,7 +14,7 @@ and checksum check; hardware claims require a separate human review.
 | --- | --- | --- |
 | Radeon VII | [Source and tested helper binaries](drivers/radeon-vii-26b131/README.md) and [full X299 build path](stacks/RADEON-VII.md) | **Physically tested** on our X299; local Apple Vega 20 driver inputs required. |
 | RX 580/590; Vega 56/64; RX 5700/5700 XT; RX 6600/6600 XT/6650 XT | [Apple Tahoe donor route](stacks/APPLE-DONOR.md) | Donor IDs inspected; these cards are **not HAO-tested**. |
-| RX 6800/6800 XT/6900 XT/6950 XT | [Navi 21 offline userspace overlay and HAO porting record](stacks/NAVI21.md) | `1002:73bf` kernel donor and userspace candidate checked offline; no installed or HAO-tested RX 6800 stack. |
+| RX 6800/6800 XT/6900 XT/6950 XT | [Navi 21 offline userspace overlay](stacks/NAVI21.md) and [Z790 HAO source/EFI build path](ports/z790-navi21/README.md) | `1002:73bf` kernel donor and userspace candidate checked offline; Z790 base EFI passes static validation, but no installed or HAO-tested RX 6800 stack. |
 | RX 6700/6750; RX 6400/6500 | [NullMoth Navi 22/24 source](stacks/NAVI22-24.md) | Experimental upstream source; **not HAO-tested**. |
 | RX 7000 series, including RX 7700 XT and RX 7800 XT (Navi 32) | [NullMoth RDNA 3 port and RX4Darwin source](stacks/RDNA3.md) | Experimental upstream source; **not HAO-tested**. Navi 32 still has an upstream Vulkan table gap. |
 | RX 9060/9070 families | [RX4Darwin releases and source](stacks/RDNA4.md) | Upstream has its own hardware results; **not HAO-tested**. |

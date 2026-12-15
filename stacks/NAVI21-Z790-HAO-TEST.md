@@ -5,6 +5,11 @@ is published here.** This plan is for a separate, recoverable HAO test
 installation. The existing Tahoe and other Golden Gate installations remain
 untouched.
 
+The [Z790 source and EFI build path](../ports/z790-navi21/README.md) now
+provides an HAO source patch and a local hardware-reference generator. The
+private reference and its HAO base EFI pass OpenCore 1.0.5 static validation;
+neither is a complete boot-qualified HAO EFI.
+
 ## Tester-reported hardware
 
 - Gigabyte RX 6800 XT, PCI `1002:73bf`, revision `0xc1`, subsystem `0x2328`.

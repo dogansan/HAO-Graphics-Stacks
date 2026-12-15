@@ -1,0 +1,474 @@
+diff --git a/docs/building.md b/docs/building.md
+index abe4bba..bdc89d7 100644
+--- a/docs/building.md
++++ b/docs/building.md
+@@ -130,6 +130,12 @@ Apple-firmware boot layout, which non-Apple firmware cannot start). See [layout]
+ `oclp_source`, `ocbinarydata_hfsplus` and `virtualsmc_release`, with the tracked `pipeline/unpack/qemu-reference.plist`
+ (the tested config without a machine identity: opencore-generic makes one per image).
+ 
++A board-specific target can instead select `"efi_build": {"base": "board_reference", "row":
++"<target>_reference_efi"}`. The named row must be locked in the input table and supply that
++board's inspected EFI tree. The builder verifies the model and substitutes the pinned OpenCore
++core; see [target ESP base](layout.md#target-esp-base). This is only a source path for a future
++board target; no Z790 image or boot result follows from choosing the base.
++
+ Before writing anything, `golden-run`, `hao build-image --here`, `tools/qemu-vm` and the builder VM's start check the
+ free disk space (`pipeline/diskguard.py`): a build needs about 175 GB (staged inputs ~82 GB, the workspace ~66 GB, the
+ image commit ~23 GB; an assembly can say more with `disk_need_gb`), a kit alone 90 GB, a QEMU run the size of the disks
+diff --git a/docs/layout.md b/docs/layout.md
+index c0e6b04..7f5fbef 100644
+--- a/docs/layout.md
++++ b/docs/layout.md
+@@ -52,6 +52,15 @@ one, or with another `base`, before staging anything.
+ - `"base": "qemu_reference"` (`generic`): the row `qemu_reference_efi` (OpenCore tested on OVMF:
+   `EFI/BOOT/BOOTx64.efi`, `EFI/OC` with its drivers, kexts and `config.plist`), copied as
+   `tools/kernel-foundation/vm_esp.py` copies it, with the release's binaries. No OCLP configuration; no `settings`.
++- `"base": "board_reference"` (board-specific target): the target's own checksum-locked
++  `<target>_reference_efi` row, containing `EFI/BOOT/BOOTx64.efi`, `EFI/OC/OpenCore.efi`,
++  `EFI/OC/Drivers/OpenRuntime.efi`, `EFI/OC/Drivers/apfs_aligned.efi` and `EFI/OC/config.plist`.
++  The config's `PlatformInfo/Generic/SystemProductName` must equal the target model. The builder
++  rejects symlinks, replaces the OpenCore core from the pinned release, enables the APFS driver
++  and records the output hashes and any EFI binaries the release did not replace. It does not
++  create a board EFI, decide its ACPI or kext set, or validate its bootability. A board-specific
++  reference must be inspected and locked before this base can be used; the image's later HAO
++  recipe binds its BootKC-dependent patches.
+ 
+ ## Sets are generated
+ 
+diff --git a/docs/z790-navi21-offline.md b/docs/z790-navi21-offline.md
+new file mode 100644
+index 0000000..10cdbed
+--- /dev/null
++++ b/docs/z790-navi21-offline.md
+@@ -0,0 +1,79 @@
++# Experimental Z790 / Navi 21 offline candidate
++
++This source branch adds `z790_navi21` as a separate HAO `26B131` / Tahoe
++`25G342` target for dogansan's ASUS ROG Maximus Z790 Dark Hero, Core
++i5-14600K and Gigabyte RX 6800 XT (`1002:73bf`, revision `c1`). The assembly
++is a **build definition**, not a built or booted image. Its profile is marked
++`release: false`. No X299 EFI, Radeon VII adapter or NullMoth artifact is
++selected.
++
++The target uses `board_reference`. A complete, private Z790 EFI was supplied
++after the initial source check, but its main config contains A2X/NullMoth
++components alongside the Tahoe entries. It is not a ready HAO EFI. Four
++alternate configs have unverified identity redaction. The separately supplied
++sanitized Tahoe config and two ACPI tables remain hardware references. Build
++and audit a clean Z790 EFI, then lock it as the
++`z790_navi21_reference_efi` input before image assembly. The contributor has
++approved publishing the derived, sanitized configuration and ACPI tables in
++`HAO-Graphics-Stacks/ports/z790-navi21/reference`; the original archive and
++third-party binaries remain private. Final OpenCore validation and BootKC-dependent binding must
++use the exact candidate image. The Navi 21 userspace overlay remains a separate
++offline candidate in `HAO-Graphics-Stacks`; it is not installed by this
++profile. The HAO image must not be described as accelerated until the
++overlay and kernel collection are integrated and tested on the physical card.
++
++A private clean hardware-reference tree has now been staged from the earlier
++sanitized Tahoe config and only its enabled handoff files. It substitutes
++the pinned OpenCore 1.0.5 core, adds the 25G342 APFS driver and removes
++MOD-only config fields. All serial, MLB, ROM and UUID fields across
++`PlatformInfo` were replaced with placeholders; the supplied Bluetooth
++controller info was removed. Its matching `ocvalidate` passes. The locked
++`z790_navi21_reference_efi` row resolves, and the `board_reference` build
++step produced a base EFI whose config also passes `ocvalidate`. This is not
++yet a Darwin-27-ready HAO EFI and has not booted on the Z790. No raw EFI or
++identity values are in this source checkout.
++
++## Reproduce the completed source checks
++
++From this checkout:
++
++```sh
++python3 -I pipeline/patches.py check
++python3 -I pipeline/patches.py set pipeline/profiles/z790_navi21.json
++python3 -I pipeline/patches.py plan pipeline/profiles/z790_navi21.json \
++  pipeline/targets/z790_navi21.json 26B131/25G342 --skip-optional caches
++python3 -m unittest discover -s pipeline/tests -p test_layout.py
++python3 -m unittest discover -s pipeline/tests -p test_build_efi.py
++```
++
++The generated set is `pipeline/sets/z790_navi21.txt`. It selects the HAO OS
++layer and the model-independent `hao-opencore` binding. The plan excludes
++the `golden-gate-av1-encoder-x86` patch because the i5-14600K has AVX2. The
++CPU feature list is planning data and still needs the tester's direct
++`machdep.cpu.features` / `leaf7_features` capture.
++
++## Image-build gates
++
++Before running `hao build-image`, provide and verify:
++
++1. The staged clean Z790 hardware reference is checksum-locked in the private
++   `25G342` input store. Its Darwin-27 kext review and final-image binding
++   remain. The A2X/NullMoth entries and MOD OpenCore core have been excluded
++   from the reference; this does not establish a bootable HAO EFI. Keep actual
++   SMBIOS values and the raw EFI out of the public repository.
++2. The pinned HAO `25G342` installer and every required donor artifact in
++   the local store. The available staging store has the installer, KDK and
++   locked reference EFI, but lacks the required userspace and
++   native/extension/boot/DriverKit/Recovery donor artifact paths. The current
++   patch plan therefore cannot assemble an image from this store.
++3. A separately validated Navi 21 bundle install, kernel-collection rebuild,
++   and image verification step. The signed userspace bundles alone do not
++   prove display output, Metal or RenderBox.
++4. A tested volume-only restore and independent boot fallback before using
++   the offered internal APFS volume. Existing HAO deployment commands write
++   a whole disk; do not point them at the shared Tahoe/Windows/Linux disk.
++
++A conventional macOS guest has no physical RX 6800 XT or its DisplayPort
++connector. A VM can test the generic HAO OS layer and EFI mechanics, but it
++cannot qualify this graphics stack. No QEMU executable or completed Z790
++image was available for a VM run on this host during this offline check.
+diff --git a/pipeline/assemblies/z790-navi21-26B131.json b/pipeline/assemblies/z790-navi21-26B131.json
+new file mode 100644
+index 0000000..f4b89c0
+--- /dev/null
++++ b/pipeline/assemblies/z790-navi21-26B131.json
+@@ -0,0 +1,19 @@
++{
++  "schema": 1,
++  "target": "z790_navi21",
++  "golden_build": "26B131",
++  "donor_build": "25G342",
++  "oclp": "fd83bda09",
++  "patch_set": "z790_navi21",
++  "name": "macOS",
++  "size_bytes": 107374182400,
++  "inputs": {
++    "native": "tahoe_native_donors",
++    "extensions": "tahoe_extensions_donors",
++    "boot": "tahoe_boot_donors",
++    "driverkit": "tahoe_driverkit_donors",
++    "recovery": "tahoe_recovery_donors"
++  },
++  "workspace_size_bytes": 171798691840,
++  "repo": "store/images/z790-navi21-26B131"
++}
+diff --git a/pipeline/golden-run b/pipeline/golden-run
+index 4591276..c072524 100755
+--- a/pipeline/golden-run
++++ b/pipeline/golden-run
+@@ -230,8 +230,9 @@ def hardware_overlay(recipe, inputs=True):
+ 
+ def efi_build_of(recipe):
+     """The target's "efi_build" (the base ESP stages/build-efi.py makes with the pinned OpenCore release: base "oclp",
+-    the default, from the pinned OCLP source; base "qemu_reference" from the qemu_reference_efi row; the set's post
+-    recipes then complete it), or a refusal naming what is missing or unknown. Checked before anything is staged. The
++    the default, from the pinned OCLP source; base "qemu_reference" from the qemu_reference_efi row; base
++    "board_reference" from the target-named locked row; the set's post recipes then complete it), or a refusal
++    naming what is missing or unknown. Checked before anything is staged. The
+     image's ESP never comes from another target's data: a target without "efi_build" has no ESP yet."""
+     t=target_json(recipe)
+     if 'efi_build' in t:
+@@ -249,6 +250,15 @@ def efi_build_of(recipe):
+     raise ValueError('target %s has no "efi_build": stages/build-efi.py cannot make its ESP' % recipe['target'])
+ 
+ 
++def efi_reference_row(efi_build):
++    """The one locked row allowed to supply a target's reference EFI, if it uses one."""
++    if efi_build.get('base') == 'qemu_reference':
++        return 'qemu_reference_efi'
++    if efi_build.get('base') == 'board_reference':
++        return efi_build['row']
++    return None
++
++
+ def stage_target(recipe, share):
+     """Write the target's platform_data into the kit (SHARE/target-data.json); the model goes in the environment."""
+     write(share/TARGET_DATA,target_of(recipe)[1])
+@@ -511,8 +521,8 @@ def run(recipe_path, repository, work=None, record=None, base=None, timeout=1440
+             state['optional']=json.loads((share/'optional.json').read_text());write(record/'build.json',state)
+             shutil.copy2(share/'optional.json',record/'optional.json')
+             opencore_row=opencore_row_of(recipe)
+-            # base qemu_reference: the ESP's base tree is the qemu_reference_efi row
+-            reference_row='qemu_reference_efi' if efi_build.get('base')=='qemu_reference' else None
++            # A reference EFI comes only from the target's locked row, never another target's ESP.
++            reference_row=efi_reference_row(efi_build)
+             used_rows=set(recipe['inputs'].values()) | {'kdk','python_arm64','python_x86_64','python_site','fl',opencore_row}
+             if reference_row:used_rows.add(reference_row)
+             for line in (share/'patches.txt').read_text().splitlines():
+diff --git a/pipeline/inputs/25G342/z790_navi21_reference_efi b/pipeline/inputs/25G342/z790_navi21_reference_efi
+new file mode 100644
+index 0000000..edb2514
+--- /dev/null
++++ b/pipeline/inputs/25G342/z790_navi21_reference_efi
+@@ -0,0 +1,4 @@
++# Private, sanitized Tahoe Z790 hardware-reference EFI for the experimental
++# board_reference build. No SMBIOS credentials. This is not a boot-qualified
++# HAO EFI; the post recipes must bind the final image-specific BootKC.
++b026f0785922b3c2e8679f221d1f57109ba226fed82718e1b04dddd91477e3ad store/artifacts/z790-navi21-reference-efi-20261215-sanitized-root
+diff --git a/pipeline/profiles/z790_navi21.json b/pipeline/profiles/z790_navi21.json
+new file mode 100644
+index 0000000..ba1a57f
+--- /dev/null
++++ b/pipeline/profiles/z790_navi21.json
+@@ -0,0 +1,7 @@
++{
++  "comment": "Offline planning profile for an experimental Z790 / Navi 21 HAO 26B131 build. Not a release profile and not boot-qualified. The board-specific reference EFI and Navi 21 overlay are separate, locked inputs; no X299 EFI or Radeon VII adapter is selected.",
++  "target": "z790_navi21",
++  "packs": [],
++  "recipes": [],
++  "release": false
++}
+diff --git a/pipeline/sets/z790_navi21.txt b/pipeline/sets/z790_navi21.txt
+new file mode 100644
+index 0000000..fa0c045
+--- /dev/null
++++ b/pipeline/sets/z790_navi21.txt
+@@ -0,0 +1,17 @@
++darwin27-kernel
++golden-gate-userspace
++hao-runtime
++golden-gate-dyld-internal
++golden-gate-launchd-warm
++golden-gate-windowserver-filter
++golden-gate-corespotlight-compat
++golden-gate-native-identities
++hao-opencore
++golden-gate-user-seed
++golden-gate-user-template
++golden-gate-font-registry
++golden-gate-icon-caches
++golden-gate-update-policy
++golden-gate-deep-sleep-off
++golden-gate-unsupported-daemons
++hao-command
+diff --git a/pipeline/stages/build-efi.py b/pipeline/stages/build-efi.py
+index b0cf661..8fb8421 100644
+--- a/pipeline/stages/build-efi.py
++++ b/pipeline/stages/build-efi.py
+@@ -9,6 +9,9 @@ The target's "efi_build" says which base:
+   EFI/BOOT/BOOTx64.efi and EFI/OC with OpenCore.efi, Drivers, Kexts and its config.plist), copied as
+   tools/kernel-foundation vm_esp.py copies it, its *.efi replaced by the release's, its apfs_aligned.efi loaded as
+   vm_esp.py loads it. No OCLP configuration is generated; "settings" is refused.
++- "base": "board_reference": a target-specific EFI tree from the checksum-locked row named by "efi_build.row".
++  The model is checked and the selected OpenCore release replaces its core binaries. The assembly's HAO post
++  recipe later binds its final BootKC. The reference is never another target's EFI.
+ The set's post recipes then complete the ESP (opencore-<model>, hao-opencore).
+ """
+ import argparse
+@@ -28,7 +31,7 @@ import types
+ ROOT = Path(__file__).resolve().parents[2]
+ SETTINGS = {'sip_status', 'secure_status', 'serial_settings', 'opencore_debug',
+             'showpicker', 'oc_timeout', 'disable_mediaanalysisd', 'boot_efi'}
+-BASES = ('oclp', 'qemu_reference')
++BASES = ('oclp', 'qemu_reference', 'board_reference')
+ REFERENCE_KEYS = {'base', 'comment'}
+ 
+ 
+@@ -42,6 +45,13 @@ def base_of(recipe, name):
+     if base == 'qemu_reference' and set(recipe['efi_build']) - REFERENCE_KEYS:
+         raise ValueError('target %s: "efi_build" base qemu_reference takes no %s' % (
+             name, ', '.join(sorted(set(recipe['efi_build']) - REFERENCE_KEYS))))
++    if base == 'board_reference':
++        value = recipe['efi_build']
++        row = value.get('row')
++        if (set(value) - (REFERENCE_KEYS | {'row'}) or not isinstance(row, str)
++                or not re.fullmatch(r'[a-z][a-z0-9_]*_reference_efi', row)
++                or row != name+'_reference_efi'):
++            raise ValueError('target %s: board_reference needs its locked %s_reference_efi row' % (name, name))
+     return base
+ 
+ 
+@@ -97,6 +107,57 @@ def build_reference(recipe, target, opencore, selected, reference, out):
+                 scope='base EFI; image-specific hao additions are applied during image assembly')
+ 
+ 
++def build_board_reference(recipe, target, opencore, selected, reference, out):
++    """Use a target's checked board EFI, replacing its OpenCore core with the pinned release."""
++    if reference is None:
++        raise ValueError('target %s: board_reference needs --reference (%s)' %
++                         (target.stem, recipe['efi_build']['row']))
++    if Path(reference).is_symlink():
++        raise ValueError('board reference root is a symbolic link')
++    reference = Path(reference).resolve()
++    if not reference.is_dir():
++        raise ValueError('board reference is not a directory')
++    required = ('EFI/BOOT/BOOTx64.efi', 'EFI/OC/OpenCore.efi',
++                'EFI/OC/Drivers/OpenRuntime.efi', 'EFI/OC/config.plist',
++                'EFI/OC/Drivers/apfs_aligned.efi')
++    for path in reference.rglob('*'):
++        if path.is_symlink():
++            raise ValueError('board reference contains a symbolic link: %s' % path.relative_to(reference))
++    for name in required:
++        if not (reference/name).is_file():
++            raise ValueError('board reference is missing '+name)
++    config = plistlib.loads((reference/'EFI/OC/config.plist').read_bytes())
++    if config.get('PlatformInfo', {}).get('Generic', {}).get('SystemProductName') != recipe['model']:
++        raise ValueError('board reference model differs from target')
++    lock = runpy.run_path(str(ROOT/'pipeline/lock.py'))
++    before = lock['content_sha256'](str(reference))
++    out.parent.mkdir(parents=True, exist_ok=True)
++    with tempfile.TemporaryDirectory(prefix='efi-build-', dir=out.parent) as temporary:
++        work = Path(temporary)/'esp'
++        shutil.copytree(reference/'EFI', work/'EFI')
++        replaced = release_binaries(work, opencore)
++        core = {'EFI/BOOT/BOOTx64.efi', 'EFI/OC/OpenCore.efi', 'EFI/OC/Drivers/OpenRuntime.efi'}
++        if not core.issubset(replaced):
++            raise ValueError('selected OpenCore release lacks a required core EFI binary')
++        unreplaced = sorted(str(path.relative_to(work)) for path in work.rglob('*.efi')
++                            if str(path.relative_to(work)) not in replaced)
++        vm_esp = runpy.run_path(str(ROOT/'tools/kernel-foundation/vm_esp.py'))
++        vm_esp['add_apfs_driver'](config, work, work/'EFI/OC/Drivers/apfs_aligned.efi')
++        for driver in config['UEFI']['Drivers']:
++            if driver['Path'] == 'apfs_aligned.efi':
++                driver['Enabled'] = True
++        (work/'EFI/OC/config.plist').write_bytes(plistlib.dumps(config))
++        shutil.copytree(work, out)
++    return dict(schema=1, operation='board-reference-base-efi', base='board_reference',
++                row=recipe['efi_build']['row'], model=recipe['model'],
++                builder_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
++                opencore_version=selected[1], opencore_variant=selected[2],
++                opencore_archive_sha256=hashlib.sha256(opencore.read_bytes()).hexdigest(),
++                opencore_replaced=replaced, opencore_unreplaced=unreplaced, reference_sha256=before,
++                target_sha256=hashlib.sha256(target.read_bytes()).hexdigest(), files=files_of(out),
++                scope='board reference EFI; image-specific HAO additions follow during assembly')
++
++
+ def build(source, site, target, revision, opencore, out, reference=None):
+     target, out = Path(target), Path(out).resolve()
+     opencore=Path(opencore)
+@@ -108,8 +169,10 @@ def build(source, site, target, revision, opencore, out, reference=None):
+         raise ValueError('EFI output must be new')
+     if base == 'qemu_reference':
+         return build_reference(recipe, target, opencore, selected, reference, out)
++    if base == 'board_reference':
++        return build_board_reference(recipe, target, opencore, selected, reference, out)
+     if reference is not None:
+-        raise ValueError('target %s: --reference is for "efi_build" base qemu_reference only' % target.stem)
++        raise ValueError('target %s: --reference is for a reference EFI base only' % target.stem)
+     source = Path(source).resolve()
+     settings = recipe['efi_build']['settings']
+     if set(settings) - SETTINGS:
+diff --git a/pipeline/targets/z790_navi21.json b/pipeline/targets/z790_navi21.json
+new file mode 100644
+index 0000000..6a57dfc
+--- /dev/null
++++ b/pipeline/targets/z790_navi21.json
+@@ -0,0 +1,21 @@
++{
++  "model": "MacPro7,1",
++  "board_id": "Mac-27AD2F918AE68F61",
++  "gpu": "Gigabyte Radeon RX 6800 XT (1002:73bf, revision c1)",
++  "comment": "Experimental ASUS ROG Maximus Z790 Dark Hero / Core i5-14600K target for dogansan's separate HAO 26B131 test. Hardware facts are tester-reported; no HAO boot or display output has been verified. This is not the X299 target or EFI.",
++  "efi_build": {
++    "base": "board_reference",
++    "row": "z790_navi21_reference_efi",
++    "comment": "A private, sanitized Z790 Tahoe hardware reference is checksum-locked. It is an input to the HAO image build, not a boot-qualified HAO EFI; the final BootKC and EFI must be bound and tested together."
++  },
++  "facts": {
++    "gpu": ["amd-navi"],
++    "firmware": "none",
++    "cpu": {
++      "class": "Raptor Lake Refresh",
++      "why": "Conservative planning features of the tester-reported Core i5-14600K; obtain machdep.cpu.features and leaf7_features from the test machine before final EFI or boot qualification.",
++      "flags": ["SSSE3", "SSE4.1", "SSE4.2", "POPCNT", "AVX1.0", "AVX2", "F16C"]
++    }
++  },
++  "platform_data": {}
++}
+diff --git a/pipeline/tests/test_build_efi.py b/pipeline/tests/test_build_efi.py
+index 374bd67..f407cdb 100644
+--- a/pipeline/tests/test_build_efi.py
++++ b/pipeline/tests/test_build_efi.py
+@@ -106,7 +106,7 @@ class QemuReference(unittest.TestCase):
+                 build(dict(model='iMac20,1', efi_build=dict(base='qemu_reference', settings={})))
+             with self.assertRaisesRegex(ValueError, 'needs --reference'):
+                 build(dict(model='iMac20,1', efi_build=dict(base='qemu_reference')), reference=None)
+-            with self.assertRaisesRegex(ValueError, '--reference is for "efi_build" base qemu_reference only'):
++            with self.assertRaisesRegex(ValueError, '--reference is for a reference EFI base only'):
+                 build(dict(model='MacBookPro9,2', efi_build=dict(settings={})))
+             (ref/'EFI/BOOT/BOOTx64.efi').unlink()
+             with self.assertRaisesRegex(ValueError, 'has no EFI/BOOT/BOOTx64.efi'):
+@@ -131,5 +131,61 @@ class QemuReference(unittest.TestCase):
+             self.assertFalse((esp/'System').exists())
+ 
+ 
++class BoardReference(unittest.TestCase):
++    def test_locked_board_reference_replaces_core_and_checks_model(self):
++        with tempfile.TemporaryDirectory() as folder:
++            root = Path(folder)
++            ref, archive, target = fixtures(root)
++            target = target.rename(root/'z790.json')
++            target.write_text(json.dumps(dict(model='MacPro7,1',
++                efi_build=dict(base='board_reference', row='z790_reference_efi'))))
++            config_path = ref/'EFI/OC/config.plist'
++            config = plistlib.loads(config_path.read_bytes())
++            config['PlatformInfo'] = {'Generic': {'SystemProductName': 'MacPro7,1'}}
++            config_path.write_bytes(plistlib.dumps(config))
++            before = LOCK['content_sha256'](str(ref))
++            record = BUILD['build'](None, None, target, 'r', archive, root/'out', reference=ref)
++            out = root/'out'
++            self.assertEqual((out/'EFI/OC/OpenCore.efi').read_bytes(), b'release core')
++            self.assertEqual((out/'EFI/BOOT/BOOTx64.efi').read_bytes(), b'release boot')
++            self.assertEqual((out/'EFI/OC/Drivers/OpenRuntime.efi').read_bytes(), b'release runtime')
++            result = plistlib.loads((out/'EFI/OC/config.plist').read_bytes())
++            self.assertTrue(result['UEFI']['APFS']['GlobalConnect'])
++            self.assertTrue(any(x['Path']=='apfs_aligned.efi' and x['Enabled']
++                                for x in result['UEFI']['Drivers']))
++            self.assertEqual(record['row'], 'z790_reference_efi')
++            self.assertEqual(record['reference_sha256'], before)
++            self.assertEqual(record['opencore_unreplaced'], ['EFI/OC/Drivers/HfsPlus.efi',
++                                                            'EFI/OC/Drivers/apfs_aligned.efi'])
++            self.assertEqual(LOCK['content_sha256'](str(ref)), before)
++            self.assertFalse((out/'build.json').exists())
++            config['PlatformInfo']['Generic']['SystemProductName'] = 'iMac20,1'
++            config_path.write_bytes(plistlib.dumps(config))
++            with self.assertRaisesRegex(ValueError, 'model differs'):
++                BUILD['build'](None, None, target, 'r', archive, root/'other', reference=ref)
++            self.assertFalse((root/'other').exists())
++
++    def test_refuses_bad_row_and_symlink(self):
++        with tempfile.TemporaryDirectory() as folder:
++            root = Path(folder)
++            ref, archive, target = fixtures(root)
++            target = target.rename(root/'z790.json')
++            for row in ('../other', 'x299_reference_efi/other', 'x299_reference_efi', 'z790'):
++                target.write_text(json.dumps(dict(model='iMac20,1',
++                    efi_build=dict(base='board_reference', row=row))))
++                with self.assertRaisesRegex(ValueError, 'its locked z790_reference_efi'):
++                    BUILD['build'](None, None, target, 'r', archive, root/'out', reference=ref)
++            self.assertFalse((root/'out').exists())
++            target.write_text(json.dumps(dict(model='iMac20,1',
++                efi_build=dict(base='board_reference', row='z790_reference_efi'))))
++            (root/'linked').symlink_to(ref, target_is_directory=True)
++            with self.assertRaisesRegex(ValueError, 'root is a symbolic link'):
++                BUILD['build'](None, None, target, 'r', archive, root/'out', reference=root/'linked')
++            (ref/'EFI/OC/Kexts/linked').symlink_to(root/'outside', target_is_directory=True)
++            with self.assertRaisesRegex(ValueError, 'contains a symbolic link'):
++                BUILD['build'](None, None, target, 'r', archive, root/'out', reference=ref)
++            self.assertFalse((root/'out').exists())
++
++
+ if __name__ == '__main__':
+     unittest.main()
+diff --git a/pipeline/tests/test_golden_run.py b/pipeline/tests/test_golden_run.py
+index 3e62b94..6fff5a9 100644
+--- a/pipeline/tests/test_golden_run.py
++++ b/pipeline/tests/test_golden_run.py
+@@ -282,6 +282,9 @@ class GoldenRun(unittest.TestCase):
+         # The generic target's ESP is the qemu_reference_efi tree with the pinned OpenCore release, not OCLP's build.
+         generic=json.loads((TOP/'pipeline/assemblies/generic-26B131.json').read_text())
+         self.assertEqual(RUN['efi_build_of'](generic)['base'],'qemu_reference')
++        self.assertEqual(RUN['efi_reference_row'](RUN['efi_build_of'](generic)), 'qemu_reference_efi')
++        self.assertEqual(RUN['efi_reference_row'](dict(base='board_reference', row='z790_reference_efi')),
++                         'z790_reference_efi')
+         self.assertNotIn('base',RUN['efi_build_of'](nine))             # the 9,2: OCLP's build, as before
+         with tempfile.TemporaryDirectory() as folder:
+             targets=Path(folder)/'pipeline/targets';targets.mkdir(parents=True)
+diff --git a/tools/oclp-hardware/profiles/z790_navi21.json b/tools/oclp-hardware/profiles/z790_navi21.json
+new file mode 100644
+index 0000000..b4d257f
+--- /dev/null
++++ b/tools/oclp-hardware/profiles/z790_navi21.json
+@@ -0,0 +1,9 @@
++{
++  "schema": 1,
++  "name": "z790-navi21-no-oclp-patchsets",
++  "model": "MacPro7,1",
++  "comment": "Experimental board-reference target. No OCLP GPU, Wi-Fi or audio patch set is assumed from the Tahoe EFI or the separate NullMoth boot. Navi 21 userspace is staged separately and requires physical qualification.",
++  "patchset_order": [],
++  "patches": {},
++  "entries": []
++}

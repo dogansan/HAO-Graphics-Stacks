@@ -1,0 +1,80 @@
+{
+  "bundles": {
+    "AMDRadeonX6000.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.kext.AMDRadeonX6000",
+      "executable_sha256": "a7d84e6f35e19f92b2369a401f080d465f1bcd2a3ea31b569b8caf6158568b74",
+      "pci_match": "0x73bf1002",
+      "personality": "AMDNavi21GraphicsAccelerator",
+      "version": "7.0.1"
+    },
+    "AMDRadeonX6000Framebuffer.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.kext.AMDRadeonX6000Framebuffer",
+      "executable_sha256": "ba29e405117380681d17b74459c5f8a65ac906d24411a2866e550c1580906d20",
+      "pci_match": "0x73bf1002",
+      "personality": "AMDRadeonNavi21Controller",
+      "version": "7.0.1"
+    },
+    "AMDRadeonX6000HWServices.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.kext.AMDRadeonX6000HWServices",
+      "executable_sha256": "6c7519a2ae09129bc2b9384da5aed393b8df23c106f2fe5b2303e2c5d1219204",
+      "pci_match": "0x73bf1002",
+      "personality": "AMD Radeon X6000 HW Services",
+      "version": "7.0.1"
+    },
+    "AMDRadeonX6000HWServices.kext/Contents/PlugIns/AMDRadeonX6000HWLibs.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.kext.AMDRadeonX6000HWLibs",
+      "executable_sha256": "1cc9b126fa3828391ada977287909501a5e949cfa830f0c76751ca8c6cbade06",
+      "version": "1.0"
+    },
+    "AMDSupport.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.kext.AMDSupport",
+      "executable_sha256": "6f9b27ecfabc650b4795710d3d2bef4959145b585e69a7b860d48a6463d7f523",
+      "version": "7.0.1"
+    },
+    "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDeviceControl.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.AppleGraphicsDeviceControl",
+      "executable_sha256": "ddad420c625720b91987bc0141d52ff226bb4c404dd22c444cf92156d9f49887",
+      "version": "8.1.12"
+    },
+    "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDevicePolicy.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.driver.AppleGraphicsDevicePolicy",
+      "executable_sha256": "3aa844637ab33e2848dd36f740572d47e9d6c1b8dc79c7f0737b04002981ce1d",
+      "version": "8.1.12"
+    },
+    "AppleGraphicsPowerManagement.kext": {
+      "architectures": [
+        "x86_64",
+        "x86_64h",
+        "arm64e"
+      ],
+      "bundle_id": "com.apple.driver.AGPM",
+      "executable_sha256": "0e43f521459ee76ce8a7f963b23b22bd4fba288481344c7bb392ff400d790d2d",
+      "version": "137.1"
+    }
+  },
+  "device": "1002:73bf",
+  "kdk_directory": "KDK_26.7.4_25G429.kdk",
+  "scope": "read-only KDK inspection; no HAO integration, userspace or hardware claim",
+  "status": "donor-kernel-preflight-passed"
+}

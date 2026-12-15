@@ -1,0 +1,112 @@
+# Z790 / RX 6800 XT HAO port: source and EFI build path
+
+**Experimental source candidate for bringing up Golden Gate on Z790.** The
+board-reference EFI build step and OpenCore schema validation pass offline.
+No complete HAO `26B131` Z790 image, physical boot, visible RX 6800 XT output
+or accelerated graphics result has been verified. This is not a finished
+Navi 21 graphics stack. Do not install the staged base EFI as a standalone
+boot EFI.
+
+This port targets dogansan's ASUS ROG Maximus Z790 Dark Hero, Core i5-14600K,
+and Gigabyte RX 6800 XT (`1002:73bf`, revision `c1`). The macOS target is
+Golden Gate `27.2.1 (26B131)` with Tahoe `25G342` donor inputs. The separate
+[Navi 21 page](../../stacks/NAVI21.md) contains the kernel/userspace inventory,
+offline overlay and RenderBox probe. The [test handoff](../../stacks/NAVI21-Z790-HAO-TEST.md)
+records the board facts and physical gates.
+
+The recipe was prepared for dogansan's machine. Others with the same board,
+CPU and GPU family can reproduce the offline checks and try a separate,
+recoverable build, but must supply their own identity, EFI binaries and Apple
+inputs. BIOS version, GPU PCI path, ACPI namespace, USB map and connector
+routing must be checked on each machine; matching parts alone do not prove
+that the resulting image will boot or accelerate the GPU.
+
+## Available now
+
+- [`hao-source-26b131.patch`](hao-source-26b131.patch) adds the experimental
+  `z790_navi21` HAO target, assembly, patch set and a checksum-locked
+  `board_reference` EFI input to pinned HAO Patcher commit
+  `b3367205d7244fb4289a186cb487fea3f3a40235`. It also adds focused
+  source tests. The patch applies cleanly to that commit; source tests pass.
+- [`make_reference.py`](make_reference.py) stages a sanitized Z790 Tahoe
+  hardware reference from the user's **own** working Tahoe EFI and a selected
+  clean Tahoe config. It copies only enabled ACPI, driver and kext paths,
+  replaces the OpenCore core with the pinned 1.0.5 RELEASE archive, adds the
+  inspected `25G342` APFS driver, removes known MOD-only false-valued fields,
+  replaces serial, MLB, ROM and UUID values throughout `PlatformInfo` with
+  fixed placeholders, removes the supplied Bluetooth controller information,
+  and runs the matching `ocvalidate`. It never copies alternate config files.
+  Its output is a reference for HAO's image builder, not a finished HAO EFI.
+- [`reference/EFI/OC/config.plist`](reference/EFI/OC/config.plist) and the
+  [ACPI tables and disassemblies](reference/) are a **derived, sanitized
+  reference** from the EFI and ACPI handoff originally supplied by dogansan.
+  They are published with his consent. The [25G429 KDK report](reference/evidence/navi21-kdk-report-25G429.json)
+  is tester-reported donor evidence; the HAO recipe currently targets the
+  separate `25G342` donor set. File hashes are in
+  [`reference/manifest.json`](reference/manifest.json).
+
+The original EFI archive, alternate configs, third-party kext and driver
+binaries, Apple donor binaries and personal identifiers are not included.
+The public `reference/EFI/OC` tree is therefore **not a complete or bootable
+EFI**; use the local generator and the documented HAO build steps to assemble
+one from properly sourced inputs.
+
+## Inherited settings that still need review
+
+The supplied Tahoe config mixes `MacPro7,1` in `PlatformInfo/Generic` with
+`Mac15,14` in other PlatformInfo sections. It also retains an older
+`Intel Core i9-14900K` display override although the tester reports an
+`i5-14600K`. These values were preserved in the published reference so the
+handoff can be audited accurately. They need a board-specific decision before
+physical HAO testing. Several enabled kexts are limited to Darwin 26, and
+the retained Tahoe kernel patches have not been rebound to the Golden Gate
+BootKC. Do not copy this config directly onto a boot volume.
+
+## Reproduce the offline EFI check
+
+Obtain OpenCore `1.0.5` RELEASE, its matching `ocvalidate`, and the Tahoe
+`25G342` `apfs_aligned.efi` locally. The script checks the archive and APFS
+driver against their recorded SHA-256 values. Supply a working Tahoe EFI for
+the **same board**, with a clean Tahoe `config.plist`; the A2X/NullMoth test
+config is rejected. Run from this repository:
+
+```sh
+python3 ports/z790-navi21/make_reference.py \
+  --source-efi /path/to/your/EFI \
+  --config /path/to/clean-Tahoe-config.plist \
+  --opencore /path/to/OpenCore-1.0.5-RELEASE.zip \
+  --apfs-driver /path/to/25G342/apfs_aligned.efi \
+  --ocvalidate /path/to/OpenCore-1.0.5/ocvalidate \
+  --out /path/to/private/z790-reference
+```
+
+The private output has `EFI/` and `manifest.json`. On the inspected handoff,
+it contained 456 files, all enabled paths were present, and OpenCore 1.0.5
+`ocvalidate` reported no issues. These checks cover file presence, hashes and
+OpenCore schema; they do not prove a boot or Darwin-27 kext compatibility.
+
+Apply the HAO patch in a clean checkout of the pinned HAO commit. Put the
+reference at the `z790_navi21_reference_efi` row's `store/` path and use
+`pipeline/lock.py seal` to record your own reference's content hash. The
+checked-in hash is for the inspected private reference; a different board
+or local kext set needs its own hash. `pipeline/stages/build-efi.py` then
+generates the base EFI and enables `apfs_aligned.efi`. HAO's `hao-opencore`
+step must subsequently bind its repairs, IntelCommpage and HaoExec to the
+**final image's own BootKC**. The resulting image and EFI must be tested
+together, with an independent boot fallback.
+
+## Remaining build gates
+
+The Tahoe reference still carries settings that HAO's strict configuration
+audit does not yet accept: 66 enabled elements lack target-specific reasons
+and 17 enabled kext bundles lack matching provenance or bytes. The Z790 port
+must prune or justify these entries and pin retained kext sources before
+the final HAO EFI is built. The local store also lacks several derived
+`25G342` donor artifacts needed for complete image assembly. The Navi 21
+overlay has not been installed in an HAO Z790 image. A VM cannot establish
+physical DisplayPort output or Metal readback on the RX 6800 XT.
+
+The first physical milestones are a recoverable HAO boot, visible DisplayPort
+output with an attached display/EDID, then Metal render and compute readback.
+Until those pass, this is a source and EFI **build path**, not a working GPU
+package.
