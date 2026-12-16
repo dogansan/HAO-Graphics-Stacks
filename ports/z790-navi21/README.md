@@ -7,6 +7,14 @@ or accelerated graphics result has been verified. This is not a finished
 Navi 21 graphics stack. Do not install the staged base EFI as a standalone
 boot EFI.
 
+**December 16 first-boot update:** The [complete sanitized first-boot
+source and handoff](firstboot/README.md) now include the six-kext candidate,
+private-identity generator, 32 provisional Z790 reasons, exact retained-kext
+file hashes, input-row inventory, guarded image-only launcher and final EFI
+comparison. Static OpenCore and HAO configuration checks pass. The original
+Tahoe-reference audit below remains useful for explaining what was removed;
+its 67 missing reasons and 17 kext gaps do **not** describe the new candidate.
+
 This port targets dogansan's ASUS ROG Maximus Z790 Dark Hero, Core i5-14600K,
 and Gigabyte RX 6800 XT (`1002:73bf`, revision `c1`). The macOS target is
 Golden Gate `27.2.1 (26B131)` with Tahoe `25G342` donor inputs. The separate
@@ -62,6 +70,8 @@ must be possible without BE200 Wi-Fi.
   is tester-reported donor evidence; the HAO recipe currently targets the
   separate `25G342` donor set. File hashes are in
   [`reference/manifest.json`](reference/manifest.json).
+- [`firstboot/`](firstboot/README.md) contains the updated candidate and
+  source for every local transformation and the later image/EFI checks.
 
 The original EFI archive, alternate configs, third-party kext and driver
 binaries, Apple donor binaries and personal identifiers are not included.
@@ -117,13 +127,13 @@ together, with an independent boot fallback.
 
 ## Remaining build gates
 
-The Tahoe reference still carries settings that HAO's strict configuration
-audit does not yet accept: 67 public-reference elements lack target-specific reasons
-and 17 enabled kext bundles lack matching provenance or bytes. The Z790 port
-must prune or justify these entries and pin retained kext sources before
-the final HAO EFI is built. The local store also lacks several derived
-`25G342` donor artifacts needed for complete image assembly. The Navi 21
-overlay has not been installed in an HAO Z790 image. A VM cannot establish
+The older Tahoe reference still has 67 unexplained elements and 17 kext
+provenance gaps. The new [first-boot candidate](firstboot/README.md) reduces
+the EFI to six retained kexts, records 32 **provisional** board reasons and
+passes the static audit. Neither that result nor the supplied Apple archives
+provide the complete derived HAO input store. The final BootKC and its
+image-specific kernel repairs must be built and checked together. The Navi
+21 overlay has not been installed in an HAO Z790 image. A VM cannot establish
 physical DisplayPort output or Metal readback on the RX 6800 XT.
 
 The first physical milestones are a recoverable HAO boot, visible DisplayPort

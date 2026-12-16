@@ -1,0 +1,139 @@
+# Z790 first-boot EFI and image-only handoff
+
+This is the public source for the **experimental** HAO Golden Gate `26B131`
+first-boot path prepared for dogansan's ASUS ROG Maximus Z790 Dark Hero,
+i5-14600K and Gigabyte RX 6800 XT (`1002:73bf`, revision `c1`). Dogansan
+consented to publication of the sanitized hardware material. Other owners
+must check their own ACPI, USB map, PCI paths and firmware settings.
+
+**Current result:** The source patch and HAO plan pass offline. A local
+422-file candidate made from dogansan's full sanitized Tahoe reference passes
+OpenCore 1.0.5 `ocvalidate`. The HAO configuration audit has zero untraced
+elements after 32 board-specific, explicitly provisional explanations and
+exact inventories for the six retained kexts. A synthetic identity test
+showed that HAO's `board_reference` builder carries four private SMBIOS
+fields into its output. **No complete Z790 Golden Gate image, VM Finder,
+physical boot, RX 6800 XT display output or acceleration is verified.**
+
+The first boot uses `-radvesa` for a software framebuffer. The separate
+[Navi 21 overlay](../../../stacks/NAVI21.md) is a later graphics test, not a
+prerequisite for preparing this base image.
+
+## Published files
+
+| File | Purpose |
+| --- | --- |
+| [`manifest.json`](manifest.json) | SHA-256 lock for every file in this public first-boot handoff; `tools/verify_repo.py` checks it. |
+| [`make_gg_candidate.py`](make_gg_candidate.py) | Derive the six-kext Golden Gate first-boot reference from a **local sanitized full Tahoe EFI** made by the [existing Z790 guide](../STEP-BY-STEP.md). Remove inherited BE200 spoof, old GPU injection, Tahoe kernel patches and stale NVRAM overrides. |
+| [`firstboot-config.plist`](firstboot-config.plist) | Expected sanitized config from the inspected handoff; SHA-256 `0643beed4705fbf7d262ba36d215eabc44668ff88503c086e334e5502c60e669`. It has dummy identifiers and no runnable EFI binaries. |
+| [`personalize_z790_efi.py`](personalize_z790_efi.py) | Locally copy only `SystemSerialNumber`, `MLB`, `SystemUUID` and `ROM` from the owner's working private EFI into a new private candidate. It refuses to overwrite an existing output. Never publish that output. |
+| [`write_z790_audit.py`](write_z790_audit.py) and [`z790-target-audit.json`](z790-target-audit.json) | Generate and show the 32 provisional Z790 reasons and file hashes for the six retained kexts. The checked JSON has SHA-256 `eb97f2f883be3b11237df2c0027a200d5e04f5af41aa790075dc9d2a7c686ca4`. |
+| [`check_z790_input_rows.py`](check_z790_input_rows.py) | Read-only presence inventory of core HAO input rows; `--hash` also rechecks existing rows and may read many gigabytes. It flags local X299-named repair inputs for review. |
+| [`build_z790_image_only.sh`](build_z790_image_only.sh) | Guarded, later **file-backed** build launcher. It accepts no physical disk identifier and passes no `--disk` flag. Do not run until every input and final BootKC repair path is checked. |
+| [`verify_exact_efi.py`](verify_exact_efi.py) | After a final image build and target EFI copy, compare the built and installed EFI trees byte for byte, excluding only Finder/FAT32 metadata. A differing or extra substantive file fails. |
+
+No Apple binaries, third-party kexts, private identifiers or complete boot
+EFI are shipped here. The complete EFI must be generated locally from the
+owner's inputs and then modified by HAO's **image-specific** post step.
+
+## Reproduce the offline first-boot check
+
+Complete [Steps 1–4 of the Z790 guide](../STEP-BY-STEP.md) first. Those steps
+produce `hardware-reference/EFI` from a working Tahoe EFI, pinned OpenCore
+1.0.5 and the exact `25G342` `apfs_aligned.efi`. Use a clean HAO checkout at
+`b3367205d7244fb4289a186cb487fea3f3a40235` with
+[`hao-source-26b131.patch`](../hao-source-26b131.patch) applied. The paths
+below assume the guide's `$HOME/z790-hao-work` layout:
+
+```sh
+Z790_WORK="$HOME/z790-hao-work"
+Z790_GRAPHICS="$Z790_WORK/HAO-Graphics-Stacks/ports/z790-navi21/firstboot"
+Z790_HAO="$Z790_WORK/hao-patcher"
+
+python3 "$Z790_GRAPHICS/make_gg_candidate.py" \
+  --source-efi "$Z790_WORK/hardware-reference/EFI" \
+  --output "$Z790_WORK/gg-firstboot-sanitized"
+shasum -a 256 "$Z790_WORK/gg-firstboot-sanitized/EFI/OC/config.plist"
+"$Z790_WORK/ocvalidate" \
+  "$Z790_WORK/gg-firstboot-sanitized/EFI/OC/config.plist"
+```
+
+For dogansan's inspected reference, the config SHA should equal the value
+above. Different hardware inputs require review, not a forced hash match.
+The helper rejects non-placeholder identities in its source.
+
+The owner's real identifiers are inserted **only on that owner's Mac**. Use
+the private EFI already booting Tahoe as the identity source; never send it
+or the output to us:
+
+```sh
+umask 077
+python3 "$Z790_GRAPHICS/personalize_z790_efi.py" \
+  --sanitized "$Z790_WORK/gg-firstboot-sanitized" \
+  --private-efi /path/to/your/working/private/EFI \
+  --output "$Z790_WORK/gg-firstboot-private"
+"$Z790_WORK/ocvalidate" \
+  "$Z790_WORK/gg-firstboot-private/EFI/OC/config.plist"
+```
+
+Use **that private reference**, not the published dummy config or an older
+Tahoe EFI, as HAO's locked `z790_navi21_reference_efi` input. In the patched
+HAO checkout:
+
+```sh
+cd "$Z790_HAO"
+printf '%s\n' "- $Z790_WORK/gg-firstboot-private" \
+  > pipeline/inputs/25G342/z790_navi21_reference_efi
+python3 pipeline/lock.py seal pipeline/inputs/25G342 z790_navi21_reference_efi
+
+python3 "$Z790_GRAPHICS/write_z790_audit.py" \
+  --hao "$PWD" \
+  --efi "$Z790_WORK/gg-firstboot-sanitized/EFI/OC" \
+  --audit-output "$Z790_WORK/z790-target-audit.json"
+python3 patches/hao-opencore/src/config_reasons.py check \
+  "$Z790_WORK/gg-firstboot-private/EFI/OC/config.plist" \
+  --kexts "$Z790_WORK/gg-firstboot-private/EFI/OC/Kexts" \
+  --target-data "$Z790_WORK/z790-target-audit.json"
+python3 -I pipeline/patches.py check
+python3 -I pipeline/patches.py plan pipeline/profiles/z790_navi21.json \
+  pipeline/targets/z790_navi21.json 26B131/25G342 --skip-optional caches
+python3 "$Z790_GRAPHICS/check_z790_input_rows.py" --hao "$PWD"
+```
+
+The reason and kext-provenance check passed locally for the synthetic private
+candidate. A different actual EFI must pass on its own machine. Share only
+the **sanitized** candidate manifest and the command results; the private
+EFI, its manifest and SMBIOS values stay local.
+
+## Gate before building an image
+
+The three pinned Apple downloads are necessary but do **not** fill HAO's
+derived input rows. The five Tahoe donor trees, Golden Gate kernel and
+userspace, Intel Runtime, helper shims and kernel repair/IntelCommpage inputs
+must be produced and checksum-locked. See the [HAO input producers](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/docs/inputs.md)
+and the [measured Intel X299 build path](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md)
+for source and provenance. The X299 repair artifact recorded in our local
+assembly experiment names an X299 BootKC. Its suitability for a Z790 final
+BootKC is **unproven**; it must not be copied as an assumed Z790 result.
+
+Our 25G342 Tahoe Recovery VM probe reached `launchd` and `loginwindow` but
+the virtual screen remained black, including during a 900-second run. No
+Finder or Golden Gate image was observed. This virtual-display limitation
+cannot qualify a real RX 6800 XT. A full, recoverable image build and a
+physical DisplayPort/EDID test are separate gates.
+
+Only after all inputs and the repair binding are checked, stage a new kit
+using HAO's `pipeline/golden-run --stage-kit --link-on-target` and build an
+image file with `build_z790_image_only.sh`. A completed image must be checked
+with its **own** final BootKC and HAO-generated EFI. The private identifiers
+are preserved from the locked reference, but HAO replaces OpenCore core files
+and adds image-specific repairs, so the final boot EFI is the build output,
+not the earlier first-boot reference. Once that EFI is copied to a dedicated
+target's ESP, run `verify_exact_efi.py --expected /path/to/built/EFI --actual
+/path/to/mounted/EFI` and require `EFI MATCH`.
+
+There is **no** whole-disk write in this source handoff. Dogansan's ADATA
+SU630 still contains other systems until its backup is complete. Any later
+write must target the verified **entire** dedicated ADATA drive by its freshly
+read model, serial and capacity; `diskN` alone is not a stable identity.
+The USB flash drive is excluded for the first physical test.

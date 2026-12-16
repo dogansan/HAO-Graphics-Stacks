@@ -6,6 +6,12 @@ dogansan's ASUS ROG Maximus Z790 Dark Hero, Core i5-14600K and Gigabyte RX
 enable Navi 21 acceleration. The source target is experimental and has not
 booted on this board. Use macOS with Git, Python 3 and `unzip`.
 
+**Updated first-boot path:** After Steps 1–4 have generated the full local
+Tahoe hardware reference, continue with the [December 16 first-boot source
+and exact commands](firstboot/README.md). Steps 5–6 below document the older
+Tahoe-reference base EFI and its 67/17 audit findings; they are retained as a
+baseline, not the current six-kext Golden Gate candidate.
+
 ## 1. Get the two exact source trees
 
 Choose an empty work area. These commands create new folders and do not touch

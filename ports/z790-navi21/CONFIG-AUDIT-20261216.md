@@ -1,5 +1,12 @@
 # Z790 OpenCore audit: inherited Tahoe reference
 
+**Current candidate:** The [December 16 first-boot source](firstboot/README.md)
+prunes the inherited Tahoe EFI to six enabled kexts and publishes 32
+provisional board reasons plus exact kext-file inventories. Its static
+`config_reasons.py check` passes with zero untraced elements. The 67/17
+findings below describe the **earlier Tahoe reference**, not that candidate.
+No complete Z790 image or physical Golden Gate boot has been verified.
+
 This is the decision record for dogansan's **sanitized Tahoe reference**, not
 a boot-qualified Golden Gate EFI. The reference and the locally generated
 base EFI pass OpenCore 1.0.5 `ocvalidate`; HAO's stricter

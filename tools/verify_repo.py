@@ -16,6 +16,7 @@ HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 STATUSES = {"candidate", "community-tested", "maintainer-tested"}
 Z790_REFERENCE = ROOT / "ports" / "z790-navi21" / "reference"
+Z790_FIRSTBOOT = ROOT / "ports" / "z790-navi21" / "firstboot"
 
 
 def fail(message: str) -> None:
@@ -115,6 +116,58 @@ def check_z790_reference() -> None:
         fail("Z790 reference: Bluetooth controller identity remains")
 
 
+def check_z790_firstboot() -> None:
+    manifest_path = Z790_FIRSTBOOT / "manifest.json"
+    if not manifest_path.is_file():
+        fail("Z790 firstboot: missing manifest")
+    manifest = json.loads(manifest_path.read_text())
+    files = manifest.get("files")
+    if manifest.get("schema") != 1 or not isinstance(files, dict):
+        fail("Z790 firstboot: invalid manifest")
+    actual = {
+        path.relative_to(Z790_FIRSTBOOT).as_posix()
+        for path in Z790_FIRSTBOOT.rglob("*") if path.is_file() and path != manifest_path
+    }
+    if actual != set(files):
+        fail("Z790 firstboot: manifest does not list every file")
+    for relative, expected in files.items():
+        path = Z790_FIRSTBOOT / relative
+        if (Path(relative).is_absolute() or ".." in Path(relative).parts
+                or path.is_symlink() or not path.is_file()
+                or not isinstance(expected, str) or not HEX64.fullmatch(expected)
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected):
+            fail(f"Z790 firstboot: invalid file or checksum: {relative}")
+    config = plistlib.loads((Z790_FIRSTBOOT / "firstboot-config.plist").read_bytes())
+    for section in ("Generic", "DataHub", "PlatformNVRAM", "SMBIOS"):
+        for key, value in config["PlatformInfo"][section].items():
+            if "SerialNumber" in key and value != "SERIAL000000":
+                fail(f"Z790 firstboot: unsanitized {section}/{key}")
+            if key == "MLB" and value != "00000000000000000":
+                fail(f"Z790 firstboot: unsanitized {section}/MLB")
+            if key == "SystemUUID" and value != "00000000-0000-0000-0000-000000000000":
+                fail(f"Z790 firstboot: unsanitized {section}/SystemUUID")
+            if key == "ROM" and value != bytes(6):
+                fail(f"Z790 firstboot: unsanitized {section}/ROM")
+    if config["PlatformInfo"]["Generic"]["SystemProductName"] != "MacPro7,1":
+        fail("Z790 firstboot: wrong model")
+    enabled = {entry["BundlePath"] for entry in config["Kernel"]["Add"] if entry["Enabled"]}
+    expected_kexts = {"Lilu.kext", "VirtualSMC.kext", "WhateverGreen.kext",
+                      "NVMeFix.kext", "AppleIGC.kext", "USBMap.kext"}
+    if enabled != expected_kexts or config["Kernel"]["Patch"]:
+        fail("Z790 firstboot: unexpected kexts or kernel patches")
+    apple_nvram = config["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]
+    if "bluetoothInternalControllerInfo" in apple_nvram or "-radvesa" not in apple_nvram["boot-args"].split():
+        fail("Z790 firstboot: Bluetooth identity or boot arguments changed")
+    audit = json.loads((Z790_FIRSTBOOT / "z790-target-audit.json").read_text())
+    if len(audit.get("opencore_reasons", {})) != 32 or set(audit.get("kext_provenance", {})) != expected_kexts:
+        fail("Z790 firstboot: audit reasons or kext inventory changed")
+    for bundle in audit["kext_provenance"].values():
+        if not isinstance(bundle.get("files"), dict) or not bundle["files"]:
+            fail("Z790 firstboot: empty kext inventory")
+        if any(not isinstance(value, str) or not HEX64.fullmatch(value) for value in bundle["files"].values()):
+            fail("Z790 firstboot: invalid kext file hash")
+
+
 def main() -> int:
     try:
         check_upstreams()
@@ -122,10 +175,11 @@ def main() -> int:
         for directory in directories:
             check_driver(directory)
         check_z790_reference()
+        check_z790_firstboot()
     except (OSError, ValueError, json.JSONDecodeError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
-    print(f"PASS: {len(directories)} HAO driver package(s), upstream pins, Z790 reference and checksums")
+    print(f"PASS: {len(directories)} HAO driver package(s), upstream pins, Z790 reference, firstboot and checksums")
     return 0
 
 
