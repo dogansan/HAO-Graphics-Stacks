@@ -12,7 +12,12 @@ OpenCore 1.0.5 `ocvalidate`. The HAO configuration audit has zero untraced
 elements after 32 board-specific, explicitly provisional explanations and
 exact inventories for the six retained kexts. A synthetic identity test
 showed that HAO's `board_reference` builder carries four private SMBIOS
-fields into its output. **No complete Z790 Golden Gate image, VM Finder,
+fields into its output. Dogansan independently repeated the offline checks
+with his private reference: the sanitized first-boot config hash and Z790
+audit hash matched the values below, and `ocvalidate` passed. A separate local
+`--stage-kit --link-on-target` experiment completed and its base EFI passed
+`ocvalidate`; it used available X299-named repair seed rows and has **not**
+been assembled into a Z790 image. **No complete Z790 Golden Gate image, VM Finder,
 physical boot, RX 6800 XT display output or acceleration is verified.**
 
 The first boot uses `-radvesa` for a software framebuffer. The separate
@@ -122,9 +127,19 @@ Finder or Golden Gate image was observed. This virtual-display limitation
 cannot qualify a real RX 6800 XT. A full, recoverable image build and a
 physical DisplayPort/EDID test are separate gates.
 
-Only after all inputs and the repair binding are checked, stage a new kit
-using HAO's `pipeline/golden-run --stage-kit --link-on-target` and build an
-image file with `build_z790_image_only.sh`. A completed image must be checked
+The separate local kit-staging experiment used the pinned 26B131 / 25G342
+recipe, selected `z790_navi21`, stopped at `status: kit staged`, and recorded
+`kit.json` SHA-256 `f84a2a35a13127d31c7413496c56df1d1fabd96c488f06ef5e9e2b8249e633a7`.
+Its generated base EFI passed OpenCore 1.0.5 `ocvalidate`. This checks the
+staging path, not whether the borrowed repair seeds bind to the final Z790
+BootKC. It did not write an image or disk.
+
+Dogansan reports that his ADATA SU630 backup is complete and verified by a
+SHA-256 of the compressed image. On his separate Tahoe host, the next gate is
+to produce and checksum-check the remaining 24 core input rows from the
+pinned sources, then stage **his own** kit. Our local X299-named repair rows
+are not a substitute for that check. After a successful final BootKC binding,
+build an image file with `build_z790_image_only.sh`. A completed image must be checked
 with its **own** final BootKC and HAO-generated EFI. The private identifiers
 are preserved from the locked reference, but HAO replaces OpenCore core files
 and adds image-specific repairs, so the final boot EFI is the build output,
@@ -132,8 +147,8 @@ not the earlier first-boot reference. Once that EFI is copied to a dedicated
 target's ESP, run `verify_exact_efi.py --expected /path/to/built/EFI --actual
 /path/to/mounted/EFI` and require `EFI MATCH`.
 
-There is **no** whole-disk write in this source handoff. Dogansan's ADATA
-SU630 still contains other systems until its backup is complete. Any later
+There is **no** whole-disk write in this source handoff. Dogansan plans to
+dedicate the entire 240.1 GB ADATA SU630 after his backup. Any later
 write must target the verified **entire** dedicated ADATA drive by its freshly
 read model, serial and capacity; `diskN` alone is not a stable identity.
 The USB flash drive is excluded for the first physical test.
