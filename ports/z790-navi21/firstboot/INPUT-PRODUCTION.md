@@ -20,26 +20,35 @@ the row to claim it is the canonical asset is not verification.
 ## First producer run on the Tahoe host
 
 Dogansan can begin with the 26B131 userspace producer. His complete IPSW is
-already under `$HOME/z790-hao-work/downloads`; `/Volumes/Eros` is the
-reported APFS scratch volume, **not** the ADATA SU630 installation target.
-After updating the public Graphics checkout, run this on his Tahoe 25G429
-host with the existing patched HAO checkout:
+already under `$HOME/z790-hao-work/downloads`. He selected the internal APFS
+`/Volumes/HAOBUILD` volume for this input stage; it is **not** the ADATA SU630
+installation target. After updating the public Graphics checkout, run this
+on his Tahoe 25G429 host with the existing patched HAO checkout:
 
 ```sh
 git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
-/bin/sh "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/start_input_production.sh"
+Z790_SCRATCH=/Volumes/HAOBUILD /bin/sh \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/start_input_production.sh"
 ```
 
 [`start_input_production.sh`](start_input_production.sh) checks the exact IPSW
-SHA-256, pinned HAO commit, Z790 patch, Intel Tahoe host, APFS scratch volume
-and nonexisting output before invoking HAO. The producer itself checks that
-blacktop `ipsw` is version `3.1.737` and stops if it is missing or different.
-A successful run ends with `First source input complete`; its output is in
-`/Volumes/Eros/z790-hao-inputs/golden-gate-userspace-26B131`. If it stops,
-send the exact command, its output, and the final `build.json` status/error
-privately; do not rerun it into the same output folder. Do not copy this
-output into a pinned HAO row until its hashes and provenance have been
-reviewed. The ADATA remains untouched throughout this input-production stage.
+SHA-256, pinned HAO commit, Z790 patch, Intel Tahoe host and APFS scratch
+volume. It fetches the HAO-pinned blacktop `ipsw` **3.1.737** archive from
+the URL and SHA-256 in `pipeline/release-classes.json` and
+`pipeline/inputs/common/ipsw_tool`, then passes that archive to the producer
+without changing the host's newer `ipsw`. The 3.1.758 version-check stop left
+only empty `payload/` and `sources/` folders; this revision removes them
+**only** if both are empty and no other file exists. It refuses to delete
+any producer data. A successful run ends with `First source input complete`;
+its output is in
+`/Volumes/HAOBUILD/z790-hao-inputs/golden-gate-userspace-26B131`. If it
+stops, send the exact command, its output, and the `build.json` status/error
+if the producer had created that record. Do not copy this output into a
+pinned HAO row until its hashes and provenance have been reviewed. The ADATA
+remains untouched throughout this input-production stage. The reported
+216 GiB free on HAOBUILD was for **this input stage**, not an approval to
+assemble the final image there; the later image launcher's separate scratch
+space guard still applies.
 
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
