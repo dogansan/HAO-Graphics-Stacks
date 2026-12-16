@@ -1,17 +1,22 @@
 # HAO Graphics Stacks
 
-Discrete AMD graphics for the [HAO-X299 Golden Gate project](https://github.com/kgp-macPro/HAO-X299).
+Graphics sources and test results for the [HAO-X299 Golden Gate project](https://github.com/kgp-macPro/HAO-X299)
+and other HAO machines.
 This separate repository collects **HAO-specific graphics work** and physical
 test results. An upstream driver is not an HAO driver merely because its
-source is linked here. Only the Radeon VII helpers have a physical HAO X299
-result today. Other cards are porting targets, not installable HAO packages.
+source is linked here. The Radeon VII helpers have a physical result on our
+X299; Intel results are attributed to their original testers. This repository
+does not provide an installable EFI for every listed GPU.
 
 For maintenance and contributions, see [UPDATING](UPDATING.md) and
 [CONTRIBUTING](CONTRIBUTING.md). Every PR receives an offline manifest, licence
 and checksum check; hardware claims require a separate human review.
 
-| Card family | Get the driver or input | HAO Golden Gate result |
+| GPU | Source and implementation | HAO Golden Gate result |
 | --- | --- | --- |
+| Intel HD Graphics 4000 (Ivy Bridge) | [HAO's HD 4000 source and Apple/OCLP input map](stacks/INTEL-IGPU.md#intel-hd-graphics-4000-ivy-bridge) | **Upstream physically tested** by lythka on MacBookPro9,2, `26B131`; no independent test by this repository. |
+| Intel HD Graphics 630 (`8086:5912`, Kaby Lake) | [litemint09's ProDesk source and test record](stacks/INTEL-IGPU.md#intel-hd-graphics-630-kaby-lake) | **Contributor-reported visible desktop** on one HP ProDesk with the HAO generic image, `26B131`; Metal render/compute qualification remains open. |
+| Intel HD Graphics 5500 (Broadwell) | [test requirements](stacks/INTEL-IGPU.md#intel-hd-graphics-5500-broadwell) | litemint09 has the hardware; no Golden Gate result or source has been supplied yet. |
 | Radeon VII | [Source and tested helper binaries](drivers/radeon-vii-26b131/README.md) and [full X299 build path](stacks/RADEON-VII.md) | **Physically tested** on our X299; local Apple Vega 20 driver inputs required. |
 | RX 580/590; Vega 56/64; RX 5700/5700 XT; RX 6600/6600 XT/6650 XT | [Apple Tahoe donor route](stacks/APPLE-DONOR.md) | Donor IDs inspected; these cards are **not HAO-tested**. |
 | RX 6800/6800 XT/6900 XT/6950 XT | [Navi 21 offline userspace overlay](stacks/NAVI21.md), [Z790 HAO source/EFI build path](ports/z790-navi21/README.md) and [reproducible first-boot source](ports/z790-navi21/firstboot/README.md) | `1002:73bf` kernel donor and userspace candidate checked offline; Z790 first-boot EFI passes static validation, but no installed or HAO-tested RX 6800 stack. |
@@ -24,7 +29,7 @@ and checksum check; hardware claims require a separate human review.
 1. If your card is Radeon VII, use its package with the matching
    [HAO-X299 build guide](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md)
    and your own Apple donor inputs.
-2. For another card, read its page as a **porting brief**. Obtain the pinned
+2. For another GPU, read its page as a **porting brief**. Obtain the pinned
    upstream source and make the macOS 27.2.1 / HAO compatibility changes on a
    separate, recoverable installation. This repository does not supply a
    universal EFI or claim that upstream binaries boot Golden Gate.
@@ -35,8 +40,8 @@ and checksum check; hardware claims require a separate human review.
 The Radeon VII directory contains our **finished x86_64 helper binaries**,
 their hashes and exact scope. They do not replace Apple's Vega 20 driver, so
 the complete local graphics stack still needs the owner's Apple donor inputs.
-Other cards currently link to their original authors; their driver binaries
-have not been qualified on HAO Golden Gate. A future HAO-specific package
+Other GPU entries link to their original authors and specify each reported
+test scope. A future HAO-specific package in this repository
 will include source and build instructions in Git, with the corresponding
 binary and hashes in a release only after a physical result and a
 component-by-component licence review. Candidate research may be recorded
@@ -44,8 +49,10 @@ here before hardware validation, always labelled as such.
 
 ## Scope and licences
 
-This repository covers discrete AMD cards, not Ryzen APUs or integrated laptop
-graphics. Our original documentation and helpers are [MIT-licensed](LICENSE).
+This repository covers the documented AMD and Intel GPU paths. An Intel
+result is specific to its graphics generation and machine; the HD 4000,
+HD 5500 and HD 630 paths are not interchangeable. Ryzen APUs remain outside
+the documented scope. Our original documentation and helpers are [MIT-licensed](LICENSE).
 Each new driver directory retains its own licence and notices. Upstream
 driver code, firmware and Apple files retain their own terms; see
 [third-party sources and notices](THIRD-PARTY.md). Nothing in this repository
@@ -58,7 +65,9 @@ changes the licensing of NullMoth, RX4Darwin or Apple software.
   were carried out with **Codex** as an assistant.
 - **lythka and HAO contributors:** [HAO Patcher](https://github.com/lythka/hao-patcher)
   and [HAO Runtime](https://github.com/lythka/hao-runtime), the translation
-  foundation for the X299 project.
+  foundation for the X299 project and the physically tested HD 4000 stack.
+- **litemint09:** [Kaby Lake HD Graphics 630 ProDesk port](https://github.com/Litemint09/HaoPatcher-HP-Prodesk-400-G3-Mini),
+  its scripts, physical desktop report and follow-up diagnostics.
 - **NullMoth Systems:** [Liberator](https://github.com/nullmoth/liberator)
   informed our RenderBox comparison; its separate GPU research is linked as
   an upstream porting candidate.

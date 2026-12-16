@@ -5,7 +5,11 @@
   Development, source review and documentation were carried out with **Codex**.
 - **lythka and HAO contributors:** [HAO Patcher](https://github.com/lythka/hao-patcher)
   and [HAO Runtime](https://github.com/lythka/hao-runtime), the translation
-  foundation used by the X299 project. Their code is not relicensed here.
+  foundation used by the X299 project, and the [HD 4000 implementation](stacks/INTEL-IGPU.md#intel-hd-graphics-4000-ivy-bridge)
+  physically tested on MacBookPro9,2. Their code is not relicensed here.
+- **litemint09:** [Kaby Lake HD Graphics 630 ProDesk port](https://github.com/Litemint09/HaoPatcher-HP-Prodesk-400-G3-Mini),
+  source scripts, diagnostic record and visible-desktop report. His HD 5500
+  hardware is a proposed future test, with no reported Golden Gate result yet.
 - **NullMoth Systems:** [Liberator](https://github.com/nullmoth/liberator)
   informed the RenderBox comparison. NullMoth's
   [Navi 22/24 and RDNA 3 work](https://github.com/nullmoth/nvidia-macos-driver)

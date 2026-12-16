@@ -1,6 +1,18 @@
 {
   "format": 1,
   "sources": {
+    "hao-hd4000-26b131": {
+      "url": "https://github.com/lythka/hao",
+      "commit": "b3367205d7244fb4289a186cb487fea3f3a40235",
+      "license": "MIT for original HAO source; Apple and OCLP inputs retain their terms",
+      "role": "Upstream physically tested Ivy Bridge HD 4000 stack; source and probes linked, no binaries imported"
+    },
+    "litemint09-hd630-26b131": {
+      "url": "https://github.com/Litemint09/HaoPatcher-HP-Prodesk-400-G3-Mini",
+      "commit": "d056d06687281f3ef8f39d206e777b67e335d74e",
+      "license": "MIT for original scripts and documentation; Apple and third-party inputs retain their terms",
+      "role": "Contributor-reported Kaby Lake HD 630 visible-desktop port; source linked, Metal qualification pending"
+    },
     "nullmoth-v3.3": {
       "url": "https://github.com/nullmoth/nvidia-macos-driver",
       "commit": "8e5351e1367fa00663312415f3a371cf7aebfa05",
