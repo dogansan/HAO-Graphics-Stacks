@@ -34,8 +34,9 @@ prerequisite for preparing this base image.
 | [`personalize_z790_efi.py`](personalize_z790_efi.py) | Locally copy only `SystemSerialNumber`, `MLB`, `SystemUUID` and `ROM` from the owner's working private EFI into a new private candidate. It refuses to overwrite an existing output. Never publish that output. |
 | [`write_z790_audit.py`](write_z790_audit.py) and [`z790-target-audit.json`](z790-target-audit.json) | Generate and show the 32 provisional Z790 reasons and file hashes for the six retained kexts. The checked JSON has SHA-256 `eb97f2f883be3b11237df2c0027a200d5e04f5af41aa790075dc9d2a7c686ca4`. |
 | [`check_z790_input_rows.py`](check_z790_input_rows.py) | Read-only presence inventory of core HAO input rows; `--hash` also rechecks existing rows and may read many gigabytes. It flags local X299-named repair inputs for review. |
-| [`check_z790_kit.py`](check_z790_kit.py) | Read-only check that a staged kit names the Z790 26B131 assembly and has no physical-disk target; it does not certify the inputs or final BootKC. |
-| [`build_z790_image_only.sh`](build_z790_image_only.sh) | Guarded, later **file-backed** build launcher. It accepts no physical disk identifier and passes no `--disk` flag. Do not run until every input and final BootKC repair path is checked. |
+| [`canonical-input-hashes.json`](canonical-input-hashes.json) | The 25 core row pins from the public HAO `b3367205` source after applying the published Z790 patch; one tracked source file uses HAO's `-` pin. |
+| [`check_z790_kit.py`](check_z790_kit.py) | Read-only check of the staged kit, its `golden-run` build record, the HAO source checkout, and the 25 pinned input hashes. It still cannot certify the final BootKC or a physical boot. |
+| [`build_z790_image_only.sh`](build_z790_image_only.sh) | Guarded, later **file-backed** build launcher. It requires the kit, build record and HAO checkout; it accepts no physical disk identifier and passes no `--disk` flag. Do not run until every input and final BootKC repair path is checked. |
 | [`verify_exact_efi.py`](verify_exact_efi.py) | After a final image build and target EFI copy, compare the built and installed EFI trees byte for byte, excluding only Finder/FAT32 metadata. A differing or extra substantive file fails. |
 
 No Apple binaries, third-party kexts, private identifiers or complete boot
@@ -122,6 +123,14 @@ for source and provenance. The X299 repair artifact recorded in our local
 assembly experiment names an X299 BootKC. Its suitability for a Z790 final
 BootKC is **unproven**; it must not be copied as an assumed Z790 result.
 
+The upstream HAO and hao-assets repositories currently have no release
+carrying the pinned 26B131 inputs; [HAO issue 103](https://github.com/lythka/hao/issues/103)
+also records the unavailable assets. Several source-owned helpers require
+the pinned Xcode 27.2 toolchain, while HAO's kernel repair inputs do not yet
+have a complete public `asset-build` recipe. This is a reproducibility
+blocker, not a request for dogansan to substitute the X299 files or erase
+his ADATA drive. The guarded image launcher rejects such substitutions.
+
 Our 25G342 Tahoe Recovery VM probe reached `launchd` and `loginwindow` but
 the virtual screen remained black, including during a 900-second run. No
 Finder or Golden Gate image was observed. This virtual-display limitation
@@ -139,6 +148,22 @@ native, extension, boot and Recovery donors; display, CoreWiFi, code identity,
 WindowServer and CoreSpotlight helpers; HAO runtime; and the kernel repair EFI
 and binding. This kit is **not** a distributable or installable Z790 build.
 It did not write an image or disk.
+
+For a future staged kit, the read-only gate must pass before starting the
+file-backed build. It compares all 25 core input pins, hashes the 24
+content-pinned rows, and ties the kit to its build record and HAO checkout:
+
+```sh
+python3 "$Z790_GRAPHICS/check_z790_kit.py" \
+  "$Z790_WORK/z790-kit-work/share" \
+  "$Z790_WORK/z790-kit-record" \
+  "$Z790_HAO"
+```
+
+The local X299-substituted kit fails this gate. The image launcher takes
+those same three paths followed by a new output directory; it runs the
+gate again before creating anything. A passing gate still leaves the final
+BootKC and image-specific EFI for verification after the build.
 
 Dogansan reports that his ADATA SU630 backup is complete and verified by a
 SHA-256 of the compressed image. On his separate Tahoe host, the next gate is

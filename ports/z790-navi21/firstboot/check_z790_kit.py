@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
-"""Read-only structural check before a file-backed Z790 HAO image build."""
+"""Read-only kit, build-record and canonical input check before a Z790 image build."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
+import runpy
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kit", type=Path)
+    parser.add_argument("record", type=Path, help="golden-run record directory")
+    parser.add_argument("hao", type=Path, help="HAO checkout used to stage the kit")
     args = parser.parse_args()
     kit = args.kit.resolve(strict=True)
+    record = args.record.resolve(strict=True)
+    hao = args.hao.resolve(strict=True)
     data = json.loads((kit / "kit.json").read_text())
+    build = json.loads((record / "build.json").read_text())
     config = data.get("config", {})
     if data.get("schema") != 1 or data.get("assembly") != "z790-navi21-26B131":
         parser.error("this is not the pinned Z790 26B131 assembly kit")
@@ -27,7 +34,42 @@ def main():
                      "py-x86_64/bin/python3.12", "assembly-source/esp/EFI/OC/config.plist"):
         if not (kit / relative).is_file():
             parser.error(f"kit file missing: {relative}")
-    print("Z790 KIT STRUCTURE: PASS; file-backed build still needs final BootKC binding")
+    if build.get("status") != "kit staged" or build.get("recipe", {}).get("target") != "z790_navi21":
+        parser.error("record does not describe a staged Z790 kit")
+    if build.get("recipe", {}).get("golden_build") != "26B131" or build.get("recipe", {}).get("donor_build") != "25G342":
+        parser.error("record has different Apple build inputs")
+    if build.get("commit") != "b3367205d7244fb4289a186cb487fea3f3a40235":
+        parser.error("record has a different pinned HAO source commit")
+    if Path(build.get("workspace", "/missing")).resolve() != hao:
+        parser.error("record does not name this HAO checkout")
+    if Path(build.get("work", "/missing")).resolve() / "share" != kit:
+        parser.error("record does not name this kit")
+    for relative in ("golden-assemble.sh", "esp/EFI/OC/config.plist"):
+        expected = build.get("source_files", {}).get(relative)
+        actual = kit / "assembly-source" / relative
+        if not expected or hashlib.sha256(actual.read_bytes()).hexdigest() != expected:
+            parser.error(f"kit differs from build record: {relative}")
+
+    canonical = json.loads((Path(__file__).with_name("canonical-input-hashes.json")).read_text())
+    if canonical.get("hao_commit") != build["commit"]:
+        parser.error("canonical input manifest belongs to a different HAO commit")
+    lock = runpy.run_path(str(hao / "pipeline/lock.py"))
+    for name, spec in canonical["rows"].items():
+        folder = hao / spec["folder"]
+        row = lock["rows"](str(folder)).get(name)
+        if row is None or row[0] != spec["sha256"]:
+            parser.error(f"HAO input pin differs from public source: {name}")
+    for name, spec in canonical["rows"].items():
+        folder = hao / spec["folder"]
+        _, path = lock["rows"](str(folder))[name]
+        if not Path(path).exists():
+            parser.error(f"HAO input is missing: {name}")
+        if spec["sha256"] != "-" and lock["row_hash"](str(folder), name, str(path)) != spec["sha256"]:
+            parser.error(f"HAO input failed its published hash: {name}")
+        problems = lock["check_row"](str(folder), name, str(path))
+        if problems:
+            parser.error(f"HAO input failed its published hash: {name}: {'; '.join(problems)}")
+    print("Z790 KIT AND PINNED INPUTS: PASS; final BootKC binding remains an image-build gate")
 
 
 if __name__ == "__main__":

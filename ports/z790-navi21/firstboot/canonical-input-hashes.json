@@ -1,0 +1,106 @@
+{
+  "hao_commit": "b3367205d7244fb4289a186cb487fea3f3a40235",
+  "rows": {
+    "codeid_carrier": {
+      "folder": "pipeline/inputs/common",
+      "sha256": "16120d970182b199587ceb963fe718d907eca038826126097e18a30db7e7cb7d"
+    },
+    "corespotlight_compat_shim": {
+      "folder": "pipeline/inputs/25G342",
+      "sha256": "7f7f5fcc7a732a7bcc04401ce8adf8361f15d6d41c64ab7b078ccbdb8e509200"
+    },
+    "corewifi_compat": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "ce944f715e31d8eec567f811c2b903be3bdb99b8a870bccb63b5a3b5b67c708b"
+    },
+    "darwin27_kernel": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "3c9317518535791503970fbec322b9bba70e91f3a233536205ccd77b047ffc83"
+    },
+    "display_install_helper": {
+      "folder": "pipeline/inputs/25G342",
+      "sha256": "-"
+    },
+    "display_state_shim": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "187c53cd08ac6ab27ece99fb1fdd8d154e7153b5d85f7e0dffdc0ba876c8d636"
+    },
+    "golden_gate_userspace": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "060bd378064461f4778fb3c312dffc7f181a1a0d3f534bdf76fefb4ba7798038"
+    },
+    "hao_runtime": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "a9fff2dada2fde376028c86a11c66a406fa1fa42aafda5bc1e2b900e40896bdc"
+    },
+    "intel_commpage_abi": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "9e389c17303fd438746e5e15b5c2853292f704b0c10f3cca3775cc9427f54d15"
+    },
+    "kernel_repair_binding": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "8f87fb25bae662e55c64789a1410438ff84c105ec5e73eed68086f7e046c6c5d"
+    },
+    "kernel_repair_efi": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "acc92dff3821f849e34d244a639a385ff77c20c29fd9b27dfb48b87f42f21d38"
+    },
+    "oclp_source": {
+      "folder": "pipeline/inputs/common",
+      "sha256": "ff509df01f179a2d4281372115d6e637a11fa76e2fb7cdb1c643b30f9fc91e08"
+    },
+    "opencore_release": {
+      "folder": "pipeline/inputs/25G342",
+      "sha256": "2608743afe81001114a85b6fba6555edbc43813b82538e1f70220aeb0662d8be"
+    },
+    "python_arm64": {
+      "folder": "pipeline/inputs/common",
+      "sha256": "9763f43db2481a6af36af82ec40302aab7a73632f880129d07a6e81aec846277"
+    },
+    "python_site": {
+      "folder": "pipeline/inputs/common",
+      "sha256": "caf664fc41345fe3a1a711d01da97bc312a982a1890a313b614692c1059ef81f"
+    },
+    "python_x86_64": {
+      "folder": "pipeline/inputs/common",
+      "sha256": "0d6a4a299908123f00bc844df737603f047ff9eba14fda6cad83f3cf3cb3a2af"
+    },
+    "tahoe_basesystem": {
+      "folder": "pipeline/inputs/25G342",
+      "sha256": "a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b"
+    },
+    "tahoe_boot_donors": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "02a2dd2a6f8d15f2d3bd8b812180e3893e5b224ccdb85230a004f7932932a794"
+    },
+    "tahoe_driverkit_donors": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "2d8f0993f870a0d6594e1fbd53d8dd045e99911051e79dbf2392614e7764e31f"
+    },
+    "tahoe_extensions_donors": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "e0b2c6cf2180a8614d914114d4413ee4a8e0ebf6b19850a1d01ce922fb0a8595"
+    },
+    "tahoe_kc_builder": {
+      "folder": "pipeline/inputs/25G342",
+      "sha256": "a8653d9b46c5fb90bca8625565558406549f3097d171c566ccb23ff0ba3c69ef"
+    },
+    "tahoe_kmutil": {
+      "folder": "pipeline/inputs/25G342",
+      "sha256": "8117f0996bd735792bac41c5a4233e41d12562a7e81170e5ef81e93a352179f9"
+    },
+    "tahoe_native_donors": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "b29646a7bd3ece9ae72213911848a7012f5eae72fa7e05b1c3454c74619b547b"
+    },
+    "tahoe_recovery_donors": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "7e0517e90b972d1d60267359901092082cf43e53e4e54ac07c27b30fb6e330a8"
+    },
+    "windowserver_filter_shim": {
+      "folder": "pipeline/inputs/golden/26B131",
+      "sha256": "6cc11d3b15a93ef971448dd6bcfdecc23b3775d2573fc6a9d639cdf6e4653cf0"
+    }
+  },
+  "schema": 1
+}
