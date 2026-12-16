@@ -17,6 +17,30 @@ with `pipeline/lock.py` before using it. A local output with a different hash
 is a **variant requiring a recorded source, input hashes and review**; editing
 the row to claim it is the canonical asset is not verification.
 
+## First producer run on the Tahoe host
+
+Dogansan can begin with the 26B131 userspace producer. His complete IPSW is
+already under `$HOME/z790-hao-work/downloads`; `/Volumes/Eros` is the
+reported APFS scratch volume, **not** the ADATA SU630 installation target.
+After updating the public Graphics checkout, run this on his Tahoe 25G429
+host with the existing patched HAO checkout:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+/bin/sh "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/start_input_production.sh"
+```
+
+[`start_input_production.sh`](start_input_production.sh) checks the exact IPSW
+SHA-256, pinned HAO commit, Z790 patch, Intel Tahoe host, APFS scratch volume
+and nonexisting output before invoking HAO. The producer itself checks that
+blacktop `ipsw` is version `3.1.737` and stops if it is missing or different.
+A successful run ends with `First source input complete`; its output is in
+`/Volumes/Eros/z790-hao-inputs/golden-gate-userspace-26B131`. If it stops,
+send the exact command, its output, and the final `build.json` status/error
+privately; do not rerun it into the same output folder. Do not copy this
+output into a pinned HAO row until its hashes and provenance have been
+reviewed. The ADATA remains untouched throughout this input-production stage.
+
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |
