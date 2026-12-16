@@ -43,6 +43,16 @@ No Apple binaries, third-party kexts, private identifiers or complete boot
 EFI are shipped here. The complete EFI must be generated locally from the
 owner's inputs and then modified by HAO's **image-specific** post step.
 
+**Storage sizes:** The Z790 recipe declares a **100 GiB target image file**;
+dogansan's dedicated **240.1 GB ADATA SU630** is large enough for that image.
+The current experimental image-only launcher separately checks for 220 GiB
+free in the selected *Tahoe build folder*, to allow temporary assembly files
+and a margin. That is a conservative launcher guard, not an ADATA capacity
+requirement or a measured Z790 peak. Choose and measure the build location
+before using this launcher; the 16 TB backup drive may be a candidate if its
+filesystem, free space and backup separation are suitable. No second 220 GiB
+installation disk is required.
+
 ## Reproduce the offline first-boot check
 
 Complete [Steps 1–4 of the Z790 guide](../STEP-BY-STEP.md) first. Those steps

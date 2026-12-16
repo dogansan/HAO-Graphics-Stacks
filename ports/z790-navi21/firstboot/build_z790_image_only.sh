@@ -24,7 +24,9 @@ case "$out" in /*) ;; *) echo "Output must be an absolute path" >&2; exit 2 ;; e
 parent=${out%/*}
 [ -d "$parent" ] || { echo "Output parent missing" >&2; exit 2; }
 free_kib=$(df -kP "$parent" | awk 'NR==2 {print $4}')
-[ "$free_kib" -ge 230686720 ] || { echo "Need at least 220 GiB free on the output volume" >&2; exit 2; }
+# This is free space for temporary image assembly on the Tahoe build host.
+# It is not the 100 GiB target image size or the ADATA SSD capacity.
+[ "$free_kib" -ge 230686720 ] || { echo "Build-folder free space is below this experimental launcher's conservative 220 GiB guard; the target image is 100 GiB. No disk was touched." >&2; exit 2; }
 mkdir "$out"
 umask 077
 printf 'Build log: %s/build.log\n' "$out"
