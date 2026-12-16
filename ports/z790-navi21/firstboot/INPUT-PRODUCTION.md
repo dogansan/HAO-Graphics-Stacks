@@ -4,7 +4,7 @@ This is the source-build checklist for dogansan's **first, software-framebuffer
 boot** on the ASUS Z790 Dark Hero. It is not a Navi 21 acceleration stack.
 The three complete Apple archives have been reported with matching SHA-256
 values. The private first-boot EFI and OpenCore configuration checks passed.
-At the last report, HAO still found **24 absent core input rows**: 21
+At the last report, HAO still found **22 absent core input rows**: 19
 machine-independent inputs and three BootKC-dependent repair inputs. An absent
 row can mean an available archive has not yet been registered; it does not
 necessarily mean another download is required.
@@ -16,8 +16,17 @@ necessarily mean another download is required.
 userspace images ready: `141-12228-174.dmg.aea` (filesystem),
 `141-12293-176.dmg.aea` (SystemOS), `141-12233-179.dmg` (AppOS) and
 `141-12278-177.dmg` (RosettaOS). This is the tester's terminal report; the
-payload on his host has **not yet** been independently row-hashed or
-registered. The second run below performs that check. No ADATA write occurred.
+payload was subsequently independently row-hashed and registered, as recorded
+below. No ADATA write occurred.
+
+**Second producer result reported by dogansan:** On 17 December, the second
+run verified and registered `golden_gate_userspace` at
+`060bd378064461f4778fb3c312dffc7f181a1a0d3f534bdf76fefb4ba7798038`
+and `darwin27_kernel` at
+`3c9317518535791503970fbec322b9bba70e91f3a233536205ccd77b047ffc83`.
+The immediately following full input inventory reported **22 missing, zero
+mismatches, zero X299-bound repair inputs**. These are his terminal results;
+the private host store has not been independently inspected from this machine.
 
 The exact row names and SHA-256 pins are in
 [`canonical-input-hashes.json`](canonical-input-hashes.json). The producer
@@ -92,12 +101,55 @@ python3.14 -I \
 ```
 
 It is expected to exit with status 1 while other input rows remain missing.
-If the previous count was still 24 missing, successful registration of these
-two rows should leave 22 missing and zero mismatches; send the complete
-inventory output, including any discrepancy. Additional Tahoe donor and
-runtime rows remain separate work after this step. Every completed producer
-and its observed result will be recorded here before the next stage is
-issued.
+The observed 22 missing and zero mismatches match the expected two-row
+reduction. Additional Tahoe donor and runtime rows remain separate work.
+
+## Third run: produce the 25G342 Tahoe donor group
+
+The next file-only producer groups **eight core HAO rows**: `tahoe_basesystem`,
+`tahoe_kmutil`, `tahoe_kc_builder` and the five native, extensions, DriverKit,
+boot and Recovery donor roles. It also checks and registers the Tahoe OS cache
+needed to derive the native role and collection builder. Run on dogansan's
+Tahoe 25G429 host after the two Golden Gate rows above are present:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/produce_tahoe_donors.py"
+```
+
+[`produce_tahoe_donors.py`](produce_tahoe_donors.py) verifies the complete
+25G342 `InstallAssistant.pkg` and matching KDK by their published SHA-256
+values. If either file has another location, pass its exact path with
+`--installer` or `--kdk`; the same hash check still applies. The script checks
+the pinned HAO source and APFS scratch location, requires at
+least 80 GiB free, and reads the already registered 26B131 userspace. It
+lists the Rosetta x86_64 cache, compiles HAO's `ripatch`, mounts the Golden
+Gate System image read-only, and runs HAO's target-first `donor-inputs` with
+the exact `intel-donors.json` recipe. It then verifies each Tahoe result
+against HAO's canonical input pin **before** adding a link to the local HAO
+store. It refuses to overwrite an existing output or different store item;
+if a producer stops, preserve the partial folder and send the full output
+plus its `report.txt` when present. It does not write an image, EFI, snapshot
+or physical disk. The ADATA remains untouched.
+
+On a clean continuation from 22 missing rows, eight matching core rows would
+leave **14 missing**. This is a target for interpreting the next inventory,
+not an installation authorization. The private donor payload and any KDK
+content must remain on dogansan's Tahoe host. Record the observed hashes and
+inventory here before issuing the next build stage. After the producer prints
+`Eight core Tahoe input rows plus the OS cache verified`, run:
+
+```sh
+python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/check_z790_input_rows.py" \
+  --hao "$HOME/z790-hao-work/hao-patcher" --hash
+```
+
+Its exit status remains 1 while the other rows are absent. Send the complete
+producer and inventory output, and `report.txt` from
+`/Volumes/HAOBUILD/z790-hao-inputs/donor-inputs-25G342-26B131` if extraction
+reports a missing requirement.
 
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
@@ -145,7 +197,7 @@ issued.
 The published HAO patch and EFI path pass offline checks. The local X299
 workspace has 22 core rows present but **three X299-named repair rows**;
 its staged Z790 kit has no prelinked BootKC and is not an installable image.
-Dogansan's last report has 24 missing rows. Neither workspace has completed
+Dogansan's last report has 22 missing rows. Neither workspace has completed
 steps 1–4 above for his board. There is no verified Z790 image, final EFI,
 Finder boot or physical Z790 result to release. The X299 host lacks a complete
 local 26B131 IPSW and is currently booted into Golden Gate, while dogansan's
