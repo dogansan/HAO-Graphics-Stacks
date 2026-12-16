@@ -28,8 +28,11 @@ git apply --check "$Z790_WORK/HAO-Graphics-Stacks/ports/z790-navi21/hao-source-2
 git apply "$Z790_WORK/HAO-Graphics-Stacks/ports/z790-navi21/hao-source-26b131.patch"
 ```
 
-The patch adds the `z790_navi21` target and a board-reference EFI build path
-to that pinned HAO commit. Do not apply it to a different HAO revision without
+The patch adds the `z790_navi21` target, a board-reference EFI build path,
+and a nonbootable `dev-z790-bootstrap` assembly for deriving this board's
+BootKC-dependent kernel repairs. It does not supply those repairs. Do not
+use the X299 repair artifacts as Z790 inputs. The patch targets the pinned
+HAO commit. Do not apply it to a different HAO revision without
 reviewing the diff and rerunning the source checks.
 
 ## 2. Verify the public handoff and source plan

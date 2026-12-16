@@ -120,6 +120,30 @@ index 0000000..10cdbed
 +connector. A VM can test the generic HAO OS layer and EFI mechanics, but it
 +cannot qualify this graphics stack. No QEMU executable or completed Z790
 +image was available for a VM run on this host during this offline check.
+diff --git a/pipeline/assemblies/dev-z790-bootstrap.json b/pipeline/assemblies/dev-z790-bootstrap.json
+new file mode 100644
+index 0000000..1978a7b
+--- /dev/null
++++ b/pipeline/assemblies/dev-z790-bootstrap.json
+@@ -0,0 +1,18 @@
++{
++  "schema": 1,
++  "target": "z790_navi21",
++  "golden_build": "26B131",
++  "donor_build": "25G342",
++  "oclp": "fd83bda09",
++  "patch_set": "dev-z790-bootstrap",
++  "name": "macOS",
++  "size_bytes": 107374182400,
++  "inputs": {
++    "native": "tahoe_native_donors",
++    "extensions": "tahoe_extensions_donors",
++    "boot": "tahoe_boot_donors",
++    "driverkit": "tahoe_driverkit_donors",
++    "recovery": "tahoe_recovery_donors"
++  },
++  "workspace_size_bytes": 171798691840
++}
 diff --git a/pipeline/assemblies/z790-navi21-26B131.json b/pipeline/assemblies/z790-navi21-26B131.json
 new file mode 100644
 index 0000000..f4b89c0
@@ -211,6 +235,16 @@ index 0000000..ba1a57f
 +  "recipes": [],
 +  "release": false
 +}
+diff --git a/pipeline/sets/dev-z790-bootstrap.txt b/pipeline/sets/dev-z790-bootstrap.txt
+new file mode 100644
+index 0000000..b89e899
+--- /dev/null
++++ b/pipeline/sets/dev-z790-bootstrap.txt
+@@ -0,0 +1,4 @@
++# Nonbootable Z790 bootstrap: link this board's 26B131 BootKC before building
++# IntelCommpage and the kernel repairs. No X299 repair input belongs here.
++darwin27-kernel
++golden-gate-userspace
 diff --git a/pipeline/sets/z790_navi21.txt b/pipeline/sets/z790_navi21.txt
 new file mode 100644
 index 0000000..fa0c045

@@ -118,18 +118,27 @@ The three pinned Apple downloads are necessary but do **not** fill HAO's
 derived input rows. The five Tahoe donor trees, Golden Gate kernel and
 userspace, Intel Runtime, helper shims and kernel repair/IntelCommpage inputs
 must be produced and checksum-locked. See the [HAO input producers](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/docs/inputs.md)
-and the [measured Intel X299 build path](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md)
+and the [measured Intel X299 repair chain](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/KERNEL-REPAIRS-26B131.md)
 for source and provenance. The X299 repair artifact recorded in our local
 assembly experiment names an X299 BootKC. Its suitability for a Z790 final
 BootKC is **unproven**; it must not be copied as an assumed Z790 result.
 
 The upstream HAO and hao-assets repositories currently have no release
 carrying the pinned 26B131 inputs; [HAO issue 103](https://github.com/lythka/hao/issues/103)
-also records the unavailable assets. Several source-owned helpers require
-the pinned Xcode 27.2 toolchain, while HAO's kernel repair inputs do not yet
-have a complete public `asset-build` recipe. This is a reproducibility
-blocker, not a request for dogansan to substitute the X299 files or erase
-his ADATA drive. The guarded image launcher rejects such substitutions.
+also records the unavailable assets. This blocks the **canonical release
+asset path**. It did not prevent our X299 build: we produced local donor,
+helper, runtime and kernel-repair variants from pinned source and Apple
+inputs, recorded their actual hashes, and verified the resulting image.
+Those X299 variants cannot be relabeled as Z790 inputs.
+
+The source patch now includes `dev-z790-bootstrap.json` and
+`dev-z790-bootstrap.txt`. Their plan links a **nonbootable Z790 BootKC without
+the three kernel-repair rows**. Once produced from dogansan's own Tahoe
+reference and HAO inputs, that collection is the input to HAO's
+`commpage-kext`, `build-repairs` and `repair-binding profile` producers.
+The final image then binds the resulting repairs to its own BootKC. This is
+the local source-build route used on X299; it has not yet been executed or
+qualified on Z790.
 
 Our 25G342 Tahoe Recovery VM probe reached `launchd` and `loginwindow` but
 the virtual screen remained black, including during a 900-second run. No
@@ -149,9 +158,9 @@ WindowServer and CoreSpotlight helpers; HAO runtime; and the kernel repair EFI
 and binding. This kit is **not** a distributable or installable Z790 build.
 It did not write an image or disk.
 
-For a future staged kit, the read-only gate must pass before starting the
-file-backed build. It compares all 25 core input pins, hashes the 24
-content-pinned rows, and ties the kit to its build record and HAO checkout:
+The current image launcher is the **strict canonical-pin route**. Its
+read-only gate compares all 25 core input pins, hashes the 24 content-pinned
+rows, and ties the kit to its build record and HAO checkout:
 
 ```sh
 python3 "$Z790_GRAPHICS/check_z790_kit.py" \
@@ -160,18 +169,23 @@ python3 "$Z790_GRAPHICS/check_z790_kit.py" \
   "$Z790_HAO"
 ```
 
-The local X299-substituted kit fails this gate. The image launcher takes
-those same three paths followed by a new output directory; it runs the
-gate again before creating anything. A passing gate still leaves the final
-BootKC and image-specific EFI for verification after the build.
+The local X299-substituted kit fails this gate. For the source-built Z790
+variant route, record every actual input hash and producer as in the
+[X299 build record](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md),
+then qualify a Z790 bootstrap collection and repairs before using a variant
+image launcher. A passing input gate still leaves the final BootKC and
+image-specific EFI for verification after the build.
 
 Dogansan reports that his ADATA SU630 backup is complete and verified by a
 SHA-256 of the compressed image. On his separate Tahoe host, the next gate is
 to produce and checksum-check the remaining 24 core input rows from the
-pinned sources, then stage **his own** kit. Our local substitutions are not a
-substitute for that check. Build a file-backed image with
-`build_z790_image_only.sh`; the build must bind repairs to its **own** final
-BootKC and produce the matching HAO-generated EFI. The private identifiers
+pinned sources, allowing documented, source-built Z790 variants as on X299.
+First produce a nonbootable bootstrap image and its BootKC, then derive this
+board's repairs and stage **his own** complete kit. Our local X299 artifacts
+are not a substitute. The final file-backed image build must bind repairs
+to its **own** BootKC and produce the matching HAO-generated EFI. The strict
+`build_z790_image_only.sh` currently accepts only canonical pins; a Z790
+variant requires its own audited launcher before use. The private identifiers
 are preserved from the locked reference, but HAO replaces OpenCore core files
 and adds image-specific repairs, so the final boot EFI is the build output,
 not the earlier first-boot reference. Once that EFI is copied to a dedicated
