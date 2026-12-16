@@ -74,7 +74,7 @@ Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
 [`register_userspace_and_kernel.py`](register_userspace_and_kernel.py) first
 checks the completed producer record and independently hashes the full
 `golden_gate_userspace` payload against HAO's locked
-`060bd378064461f4778fbec322b9bba70e91f3a233536205ccd77b047ffc83`.
+`060bd378064461f4778fb3c312dffc7f181a1a0d3f534bdf76fefb4ba7798038`.
 It then attaches `filesystem.dmg` **read-only**, checks that its Intel kernel
 has SHA-256 `3c9317518535791503970fbec322b9bba70e91f3a233536205ccd77b047ffc83`,
 and runs HAO's `tools/kernel-foundation/make kernel`. It verifies that output
