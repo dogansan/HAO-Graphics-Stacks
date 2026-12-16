@@ -32,7 +32,8 @@ inherited Tahoe entries that must be resolved before an image build.
 supports BE200 on Tahoe with OCLP-CustoMac's matching Ventura Legacy wireless
 root patches. Neither dependency has been brought up and verified on Golden
 Gate. The supplied Tahoe EFI contains a disabled, Darwin-26-limited
-`AirportItlwm.kext` entry and additional inherited Wi-Fi settings; it does
+`AirportItlwm.kext` entry and additional inherited Wi-Fi settings; dogansan
+reports no loaded Wi-Fi kext on his current Tahoe boot. It does
 not establish a working BE200 path for the HAO Z790 candidate. See the
 [Wi-Fi audit](CONFIG-AUDIT-20261216.md#be200-wi-fi-is-a-separate-golden-gate-port)
 before carrying over any Wi-Fi setting. The first boot and graphics tests
@@ -70,7 +71,9 @@ one from properly sourced inputs.
 
 ## Inherited settings that still need review
 
-The supplied Tahoe config mixes `MacPro7,1` in `PlatformInfo/Generic` with
+The updated supplied Tahoe config includes dogansan's reported four-path
+Gen5 NVMe ASPM-off properties and passes OpenCore 1.0.5 `ocvalidate`. It
+still mixes `MacPro7,1` in `PlatformInfo/Generic` with
 `Mac15,14` in other PlatformInfo sections. It also retains an older
 `Intel Core i9-14900K` display override although the tester reports an
 `i5-14600K`. These values were preserved in the published reference so the
@@ -115,7 +118,7 @@ together, with an independent boot fallback.
 ## Remaining build gates
 
 The Tahoe reference still carries settings that HAO's strict configuration
-audit does not yet accept: 66 enabled elements lack target-specific reasons
+audit does not yet accept: 67 public-reference elements lack target-specific reasons
 and 17 enabled kext bundles lack matching provenance or bytes. The Z790 port
 must prune or justify these entries and pin retained kext sources before
 the final HAO EFI is built. The local store also lacks several derived

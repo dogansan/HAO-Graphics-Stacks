@@ -3,30 +3,58 @@
 This is the decision record for dogansan's **sanitized Tahoe reference**, not
 a boot-qualified Golden Gate EFI. The reference and the locally generated
 base EFI pass OpenCore 1.0.5 `ocvalidate`; HAO's stricter
-`config_reasons.py check` reports **66 elements without Z790 reasons** in
-the private generated base EFI (65 in the public reference, which omits the
-supplied Bluetooth controller information). Its
-first failure masks a second check: among the enabled kext bundles, 13 have
+`config_reasons.py check` reports **67 elements without Z790 reasons** on
+the updated public reference. The previously generated private base EFI
+reported 66 with the earlier reference, including one supplied Bluetooth
+controller-information entry that the public reference omits. A fresh base
+EFI and its audit are still needed. The first audit failure masks a second
+check: among the enabled kext bundles, 13 have
 no HAO provenance record and four differ from the HAO-pinned bytes. Do not
 add generic or `UNTRACED` reasons merely to make the check pass.
 
-The audit was run against the public
-[`reference/EFI/OC/config.plist`](reference/EFI/OC/config.plist) and the
-private, locally generated base EFI. The public config has dummy identity
+The current audit was run against the updated public
+[`reference/EFI/OC/config.plist`](reference/EFI/OC/config.plist); the earlier
+private base EFI was audited before the ASPM update. The public config has dummy identity
 values. No private serial, MLB, ROM, UUID or third-party binary belongs in
 this repository. `hao-opencore` changes the EFI again after the base step;
 its final exported EFI needs a **second** audit against the exact built
 BootKC. No HAO Z790 image has been built or booted.
 
+## December 16 Tahoe evidence update
+
+Dogansan supplied a second sanitized Tahoe `25G429` config. We downloaded
+the 50,129-byte file from his transfer, verified SHA-256
+`4785c40f632ae4764f0254eb0fa93bc41ce11fd14d9f20e1991b1742a964e3e6`,
+confirmed that its identity placeholders match the existing public reference,
+and ran the pinned OpenCore 1.0.5 `ocvalidate` with **no issues found**. A
+recursive comparison with the earlier reference finds only four additions:
+`pci-aspm-default=<00000000>` on the root port and endpoint of each reported
+Gen5 NVMe. The new config is now the public
+[`reference/EFI/OC/config.plist`](reference/EFI/OC/config.plist). It remains a
+Tahoe reference with 21 enabled kext entries, mixed PlatformInfo models,
+the old CPU display override and the old Wi-Fi spoof. Dogansan's proposed
+minimal `MacPro7,1` Golden Gate configuration is **not** contained in it.
+
+His read-only Tahoe IORegistry report identifies an Intel BE200 (`8086:272b`)
+at the ARPT path, the Crucial T700 (`c0a9:5419`) and TeamGroup Z540
+(`1987:5026`) on the two Gen5 paths, Intel I226-V (`8086:125c`) at the
+Ethernet path, Intel VMD (`8086:a77f`) at `Pci(0xE,0x0)`, and Intel Z790 SATA
+AHCI (`8086:7a62`) at `Pci(0x17,0x0)`. He reports that `AppleIGC` 1.8d1 binds
+the I226-V as `en0` on **Tahoe**; this is not yet a Golden Gate result. He
+reports no active Tahoe Wi-Fi kext or Wi-Fi interface and confirms that the
+Broadcom-looking BE200 properties were left over from an older card. These
+hardware and binding observations are tester reports; we have not reproduced
+them on the physical Z790.
+
 ## Decisions before producing an image
 
 | Inherited item | Decision and evidence still needed |
 | --- | --- |
-| `PlatformInfo`: `MacPro7,1` Generic but `Mac15,14` DataHub/SMBIOS | Make the four model/board representations consistent with the chosen `MacPro7,1` target. Preserve real identity values **only** in dogansan's private EFI. Revalidate with the selected OpenCore release. |
+| `PlatformInfo`: `MacPro7,1` Generic but `Mac15,14` DataHub/SMBIOS | Dogansan proposes consistent `MacPro7,1` with `Automatic=true`, board ID `Mac-27AD2F918AE68F61`, BoardType 11 and ChassisType 7. Implement and validate that proposal in a **new** Golden Gate candidate; it is not in the supplied updated Tahoe config. Preserve real identity values **only** in his private EFI. |
 | `revcpu=1`, `revcpuname=Intel Core i9-14900K`, duplicate `revpatch` values | Remove the stale 14900K display override; the tester confirmed an i5-14600K. Select one RestrictEvents namespace/value only after checking whether that kext is enabled for Darwin 27. |
 | `csr-active-config=ff0f0000` | Do not carry this broad Tahoe value into the HAO image. Compare the final HAO security policy and record the precise value in the final EFI audit. |
-| `PciRoot(0x0)/Pci(0x1C,0x0)/Pci(0x0,0x0)` | The reference labels this path `BE200` but also carries `IOName=pci14e4,43a0` (a Broadcom PCI ID) and a text `device-id` (`0xa0, 0x43`). The purpose of those properties is not established by the config alone; do not call them an error or change dogansan's working Tahoe EFI. Compare the actual PCI ID, Tahoe IORegistry and the intended Wi-Fi recipe before deciding which properties belong in a new Golden Gate candidate. |
-| `PciRoot(0x0)/Pci(0x6,0x0)` and `PciRoot(0x0)/Pci(0x1A,0x0)` | Dogansan reports that `pci-aspm-default=<00000000>` on both root ports and endpoints, with NVMeFix 1.1.4 and no NVMeBlocker, stopped his Tahoe IONVMeFamily panic. The published reference predates that test: obtain the updated, sanitized config and confirm all four PCI paths and property types before transferring this change. |
+| `PciRoot(0x0)/Pci(0x1C,0x0)/Pci(0x0,0x0)` | Dogansan now identifies the physical card as Intel BE200 (`8086:272b`) and the `IOName=pci14e4,43a0` plus text `device-id` as an unused Broadcom spoof left from a prior card. Omit those properties and all BE200 Wi-Fi entries from the first Golden Gate candidate; leave his working Tahoe EFI untouched. |
+| `PciRoot(0x0)/Pci(0x6,0x0)` and `PciRoot(0x0)/Pci(0x1A,0x0)` | The updated sanitized reference contains `pci-aspm-default=<00000000>` as Data on both root ports and endpoints. Dogansan reports that this, with NVMeFix 1.1.4 and no NVMeBlocker, stopped his Tahoe IONVMeFamily panic. Carry the four-path layout into the offline candidate and verify both devices and panic behavior on Golden Gate. |
 | Five inherited Kernel/Patch entries | Three are old Hyper-Threading edits and two stub RTC/ACPI functions. None has a recorded 26B131 BootKC match. Disable or remove them from the first candidate unless a specific required function is independently rebound and verified against that exact BootKC. HAO's own BootKC-bound repairs are separate. |
 | Darwin-26-limited kext entries | `AppleALC`, `RestrictEvents`, `SMCSuperIO`, `CPUFriend`, `CPUFriendDataProvider`, `IOSkywalkFamily`, `IO80211FamilyLegacy` and its AirPort plug-in, `BlueToolFixup`, `IntelBluetoothFirmware`, and `IntelBTPatcher` cannot load on Darwin 27 under the reference's `MaxKernel`. Do not describe the corresponding features as supplied by this EFI. A later Golden Gate-specific path needs its own source, range, dependency and physical test. `AMFIPass` is limited to Darwin 25. |
 | `XhciPortLimit`, `ReleaseUsbOwnership`, board `USBMap.kext` | Keep only the settings justified by this board's mapped controller and physical USB test. The actual USB map and firmware handoff must be reviewed together. |
@@ -46,14 +74,15 @@ entry is **disabled** and limited to Darwin 26 (`MaxKernel=26.99.99`). It also
 has enabled `IOSkywalkFamily.kext`, `IO80211FamilyLegacy.kext`, and
 `AirPortBrcmNIC.kext` entries limited to Darwin 26; the
 `IOSkywalkFamily` block labelled for the OCLP Wi-Fi fix ends at Darwin 25.
-Those entries and the BE200/Broadcom-labelled PCI properties do not prove
-which Wi-Fi path was active on Tahoe. Keep the original Tahoe EFI as the
-working reference. For the first HAO Golden Gate candidate, do not claim or
-depend on BE200 Wi-Fi. Assess it separately after recording the actual PCI
+Dogansan now reports that no Wi-Fi kext was loaded on that Tahoe boot;
+I226-V Ethernet was his active `en0`. He identifies the
+Broadcom-looking PCI properties as an obsolete spoof. Keep the original Tahoe
+EFI as his working reference. For the first HAO Golden Gate candidate, do not claim or
+depend on BE200 Wi-Fi. Assess it separately using the now identified PCI
 binding, the exact Tahoe driver build and the OCLP root-patch inputs, then
 port and validate both dependencies on a recoverable Golden Gate test system.
 
-## Element-by-element disposition for the 66 reported entries
+## Element-by-element disposition for the 67 public-reference entries
 
 `Review` means a **blocking decision**, not approval. `Candidate` means the
 Tahoe value can be carried into an offline candidate with a Z790-specific
@@ -86,17 +115,19 @@ real Z790 before declaring it qualified.
 | `booter-quirk:SetupVirtualMap` | Candidate; verify runtime-service virtual map. |
 | `booter-quirk:SyncRuntimePermissions` | Review firmware memory-attribute requirements. |
 
-### Device properties (7)
+### Device properties (9)
 
 | Element | Disposition |
 | --- | --- |
 | `device:PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)` | Candidate RX 6800 XT path and `1002:73bf`; confirm path, revision and every injected property on HAO. The inherited `ATY,BelknapParent` value is not proof of framebuffer attachment. |
-| `device:PciRoot(0x0)/Pci(0x17,0x0)` | Identify SATA controller and justify its `built-in` injection or remove it. |
-| `device:PciRoot(0x0)/Pci(0x1A,0x0)/Pci(0x0,0x0)` | Confirm the reported Gen5 NVMe path and new ASPM-off result. |
-| `device:PciRoot(0x0)/Pci(0x1C,0x0)/Pci(0x0,0x0)` | Record the actual BE200 PCI identity and the source and purpose of each inherited property. Do not transfer a Tahoe Wi-Fi injection into the Golden Gate candidate without its corresponding driver and root-patch path. Do not edit the working Tahoe EFI. |
-| `device:PciRoot(0x0)/Pci(0x1C,0x3)/Pci(0x0,0x0)` | Confirm Intel I226-V `8086:125c` path and AppleIGC attachment. |
-| `device:PciRoot(0x0)/Pci(0x6,0x0)/Pci(0x0,0x0)` | Confirm the second reported Gen5 NVMe path and new ASPM-off result. |
-| `device:PciRoot(0x0)/Pci(0xE,0x0)` | Identify the controller before retaining `built-in`. |
+| `device:PciRoot(0x0)/Pci(0x17,0x0)` | Identified as Intel Z790 PCH SATA AHCI `8086:7a62`, using AppleAHCI on Tahoe. Decide whether its `built-in` injection is needed in the candidate. |
+| `device:PciRoot(0x0)/Pci(0x1A,0x0)` | Root port for the reported TeamGroup Z540; the updated reference adds ASPM-off Data here. Retest on Golden Gate. |
+| `device:PciRoot(0x0)/Pci(0x1A,0x0)/Pci(0x0,0x0)` | Reported TeamGroup T-FORCE Z540 `1987:5026`; four-path ASPM-off data is now in the reference. Retest on Golden Gate. |
+| `device:PciRoot(0x0)/Pci(0x1C,0x0)/Pci(0x0,0x0)` | Physical Intel BE200 `8086:272b`; tester confirms inherited Broadcom spoof is stale. Omit Wi-Fi properties from the initial candidate. Do not edit the working Tahoe EFI. |
+| `device:PciRoot(0x0)/Pci(0x1C,0x3)/Pci(0x0,0x0)` | Intel I226-V `8086:125c` bound to AppleIGC 1.8d1 as `en0` on Tahoe. Retest binding and link on Golden Gate. |
+| `device:PciRoot(0x0)/Pci(0x6,0x0)` | Root port for the reported Crucial T700; the updated reference adds ASPM-off Data here. Retest on Golden Gate. |
+| `device:PciRoot(0x0)/Pci(0x6,0x0)/Pci(0x0,0x0)` | Reported Crucial T700 `c0a9:5419`; four-path ASPM-off data is now in the reference. Retest on Golden Gate. |
+| `device:PciRoot(0x0)/Pci(0xE,0x0)` | Identified as Intel Raptor Lake VMD `8086:a77f`; review whether `built-in` is needed. |
 
 ### Kernel patches (5)
 
@@ -191,24 +222,39 @@ reference. An upstream release URL, exact version, bundle-file hashes and
 licence are required for each retained third-party bundle. A local handoff
 hash alone records what was received; it does not establish upstream origin.
 
-## Next evidence from dogansan
+## Remaining integration actions
 
-1. A newly sanitized config from the **current working Tahoe EFI**, after
-   the four-path ASPM change and removal of `NVMeBlocker`, plus a redacted
-   PCI/IORegistry listing for the BE200/Broadcom-labelled path, both Gen5
-   NVMe paths, the I226-V and the unknown `PciRoot(0x0)/Pci(0xE,0x0)`.
-   For Wi-Fi, include the loaded-kext and interface identification from the
-   working Tahoe boot; the current reference has `AirportItlwm.kext` disabled.
-2. The release/source URLs and exact versions for the kexts he wants in the
-   first Golden Gate boot; include hashes of their full bundles. Confirm
-   whether a second NIC needs `IntelMausiEthernet` and whether the ASMedia
-   controller and USB map are in use.
-3. His proposed `MacPro7,1` SMBIOS layout **without credentials**, BIOS CFG
-   Lock/VT-d/USB handoff settings, and a read-only CPU feature/topology report.
+Dogansan proposes a first-boot kext set limited to `Lilu`, `VirtualSMC`,
+`WhateverGreen`, `NVMeFix`, `AppleIGC`, and his board `USBMap`, with
+`SMCProcessor` optional. He proposes removing `IntelMausiEthernet`,
+`ASMedia`, `AppleALC`, `CPUFriend*`, `SMCSuperIO`, `RestrictEvents` and all
+Wi-Fi/Bluetooth entries from that first candidate. The supplied config has
+**not** made those changes. The single SHA-256 value he provided for each
+bundle has not yet been matched to a defined packaging or tree-hash method
+and exact upstream release/tag; no byte-level provenance gate has passed.
 
-After those inputs are checked, construct a **new** private candidate
-reference, lock its hash, rerun `build-efi.py`, `ocvalidate` and the target
-audit, and only then prepare the full HAO input store. The three newly
-downloaded Apple archives are necessary but do not by themselves create the
-native, extension, boot, DriverKit, Recovery, runtime or prelinked-kernel
-artifacts required by `golden-run`.
+1. Build a **new**, private Golden Gate candidate from the updated Tahoe
+   reference. Apply the agreed minimal kext selection, remove the stale
+   BE200/Broadcom spoof, old CPU display override and unbound Tahoe kernel
+   patches, and make all PlatformInfo model fields consistent. Preserve the
+   physical Tahoe EFI and private SMBIOS values as the rollback baseline.
+2. Resolve and record exact upstream release identities and full-file hashes
+   for each retained third-party kext, plus the local USBMap source and port
+   layout. Test `WhateverGreen`, `NVMeFix` and `AppleIGC` on the exact Golden
+   Gate target; their Tahoe binding is not a Darwin-27 result.
+3. Check CPU topology before claiming it in the target: [Intel specifies](https://www.intel.com/content/www/us/en/products/sku/236799/intel-core-i5-processor-14600k-24m-cache-up-to-5-30-ghz/specifications.html)
+   the i5-14600K as **14 physical cores, 20 threads** (6 P + 8 E), while the
+   tester's reported `machdep.cpu.core_count=20` may describe macOS's exposed
+   topology rather than physical cores. Record the raw CPU report and its
+   source. Review CFG Lock, VT-d/`DisableIoMapper`, USB handoff and VMD
+   settings against the final candidate rather than copying the Tahoe quirks.
+4. Ask whether a compatible Broadcom card is available for a later SimpleBCM
+   test and whether the BE200 can be disabled in BIOS for the first HAO boot.
+   Neither is required to complete the offline build; the first boot must not
+   depend on Wi-Fi.
+
+Lock the new candidate hash, rerun `build-efi.py`, `ocvalidate` and the HAO
+audit, and only then prepare the full HAO input store. The three Apple
+archives are necessary but do not by themselves create the native,
+extension, boot, DriverKit, Recovery, runtime or prelinked-kernel artifacts
+required by `golden-run`.

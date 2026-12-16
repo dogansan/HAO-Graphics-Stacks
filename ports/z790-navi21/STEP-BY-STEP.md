@@ -180,7 +180,7 @@ python3 patches/hao-opencore/src/config_reasons.py check \
 ```
 
 This check currently **fails as expected** on the inspected Tahoe baseline:
-66 enabled elements lack target-specific reasons and 17 kext bundles lack
+67 enabled public-reference elements lack target-specific reasons and 17 kext bundles lack
 matching provenance or bytes. The exact count may change with another
 input EFI. Review each entry, the inherited `MacPro7,1`/`Mac15,14` mix, the
 stale CPU display override, Darwin-26-limited kexts and Tahoe kernel patch
@@ -188,7 +188,7 @@ bytes. Keep or remove entries based on the actual Z790 hardware and explain
 every retained one. Do not bypass the audit to make an image appear ready.
 
 The [Z790 configuration audit ledger](CONFIG-AUDIT-20261216.md) records all
-66 reported elements by category, the concrete mismatches and the evidence
+67 reported public-reference elements by category, the concrete mismatches and the evidence
 needed from the current Tahoe configuration. The Step 6 check is an **early
 base-EFI review**: HAO's post-build `hao-opencore` step changes the config,
 and the final exported EFI is checked again. A passing base check would not
