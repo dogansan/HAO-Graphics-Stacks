@@ -1,7 +1,7 @@
 {
   "files": {
-    "INPUT-PRODUCTION.md": "4865549d81529031a0c3d27fa775c3b1e44932208e4bd1c91fd6e03378e3a721",
-    "README.md": "d5df23179f227ad5e721ddef2f5678653f91d2d1a78b990678d747be40dab838",
+    "INPUT-PRODUCTION.md": "72c72dddae92b367df5f639f3e3ba2b8506f4fa318063a5b9dfe6456a7988f94",
+    "README.md": "d81ca828014b65ba52bc9401d1602338f6ceea3292e2f3f66e5eaea42a090195",
     "build_z790_image_only.sh": "0d2e8602459bf688f863f9e2fda4c4968beb71cfd4bf462363c60c4793e126bf",
     "canonical-input-hashes.json": "0edacf9b9e63c64c33a644ef788933b12dcf4a7da9b4787cb62631827d9aa9ef",
     "check_z790_input_rows.py": "8e180b5da5e57fe0d9938f0747b069761a9b2e5d7e94d3b528f8d0dbd437e548",
@@ -9,6 +9,7 @@
     "firstboot-config.plist": "0643beed4705fbf7d262ba36d215eabc44668ff88503c086e334e5502c60e669",
     "make_gg_candidate.py": "891333309f9cfff7488898ccf30b1a8c2c01ae82b7f1a2990ed7dff296ef11ae",
     "personalize_z790_efi.py": "9388827f9dade4dde5a1099ca281798963258e68477fdc62ac356a668e8e560a",
+    "register_userspace_and_kernel.py": "e980c9e94ee7ba54c7b2f551c7042aff68ba0c5d404ac9f4249475de56375821",
     "start_input_production.sh": "250c6fe25f7052566c754eee0e994b9b2546ae25d81ae23fec3d2e65e37d7d65",
     "verify_exact_efi.py": "41a9fccdc0e25a6357dd5403f8ab3b3dd3d4e8a80f0ade1562089d36e37a87d9",
     "write_z790_audit.py": "3e7edfabfe50bdb66b1fd2b6d33155baa3dfd7370c4db6eb07a5c676b4fbd122",

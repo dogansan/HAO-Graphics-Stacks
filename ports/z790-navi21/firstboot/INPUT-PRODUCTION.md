@@ -9,6 +9,16 @@ machine-independent inputs and three BootKC-dependent repair inputs. An absent
 row can mean an available archive has not yet been registered; it does not
 necessarily mean another download is required.
 
+**First producer result reported by dogansan:** On 16 December, the revised
+`start_input_production.sh` completed on Tahoe 25G429 with
+`Z790_SCRATCH=/Volumes/HAOBUILD`. It fetched and verified pinned blacktop
+`ipsw` 3.1.737, rechecked the complete 26B131 IPSW and reported all four
+userspace images ready: `141-12228-174.dmg.aea` (filesystem),
+`141-12293-176.dmg.aea` (SystemOS), `141-12233-179.dmg` (AppOS) and
+`141-12278-177.dmg` (RosettaOS). This is the tester's terminal report; the
+payload on his host has **not yet** been independently row-hashed or
+registered. The second run below performs that check. No ADATA write occurred.
+
 The exact row names and SHA-256 pins are in
 [`canonical-input-hashes.json`](canonical-input-hashes.json). The producer
 commands and accepted options must come from the **pinned** HAO source commit
@@ -49,6 +59,32 @@ remains untouched throughout this input-production stage. The reported
 216 GiB free on HAOBUILD was for **this input stage**, not an approval to
 assemble the final image there; the later image launcher's separate scratch
 space guard still applies.
+
+## Second run: register userspace and package the Intel kernel
+
+After the first command reports `First source input complete`, update the
+Graphics checkout and run **one command for two HAO input rows**:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/register_userspace_and_kernel.py"
+```
+
+[`register_userspace_and_kernel.py`](register_userspace_and_kernel.py) first
+checks the completed producer record and independently hashes the full
+`golden_gate_userspace` payload against HAO's locked
+`060bd378064461f4778fbec322b9bba70e91f3a233536205ccd77b047ffc83`.
+It then attaches `filesystem.dmg` **read-only**, checks that its Intel kernel
+has SHA-256 `3c9317518535791503970fbec322b9bba70e91f3a233536205ccd77b047ffc83`,
+and runs HAO's `tools/kernel-foundation/make kernel`. It verifies that output
+against the locked `darwin27_kernel` row and adds two symlinks under the
+**local** HAO store, so the 23 GiB userspace payload remains on HAOBUILD.
+Tracked source files, boot EFI, installed macOS and ADATA are not modified.
+The output `Two HAO input rows verified` is this step's success marker. Send
+the full output; if it stops, send the exact failure, without replacing an
+existing artifact. Additional Tahoe donor and runtime rows remain separate
+work after this step.
 
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
