@@ -183,6 +183,33 @@ stale CPU display override, Darwin-26-limited kexts and Tahoe kernel patch
 bytes. Keep or remove entries based on the actual Z790 hardware and explain
 every retained one. Do not bypass the audit to make an image appear ready.
 
+Dogansan reported on 16 December that his `25G342` APFS driver matched the
+pin exactly, Steps 4 and 5 passed, and this expected Step 6 audit stopped the
+offline build. In his base EFI the audit names the inherited board ACPI,
+firmware quirks, device properties, kernel patches, kexts and NVRAM entries.
+That is a **configuration review**, not an APFS or OpenCore schema failure.
+`ocvalidate` does not replace it. The base EFI must not be booted as a HAO
+Golden Gate EFI while this review and the final BootKC binding are open.
+
+## 7. Obtain the remaining pinned Apple inputs locally
+
+The build calls for a Golden Gate **IPSW**, not a 26B131
+`InstallAssistant.pkg`. The exact sources and SHA-256 values are defined in
+[HAO's pinned input list](https://github.com/lythka/hao/blob/b3367205d7244fb4289a186cb487fea3f3a40235/docs/inputs.md)
+and `pipeline/release-classes.json` of the same checkout:
+
+| Input | Download | SHA-256 |
+| --- | --- | --- |
+| Golden Gate 27.2.1 `UniversalMac_27.2.1_26B131_Restore.ipsw` | [Apple CDN](https://updates.cdn-apple.com/2026FallFCS/c202a724-db7e-4d56-917b-110aa0226507/UniversalMac_27.2.1_26B131_Restore.ipsw) | `233e85a09887579d47d0b195e7db72be7f204261059c6946f719acf6b300814f` |
+| Tahoe 26.7.3 `InstallAssistant.pkg`, product `142-54128` | [Apple CDN](https://swcdn.apple.com/content/downloads/02/21/142-54128-A_OWMUBNYT6S/xlorkwl2msc8dgn34ayr8dk2jm8xka68z3/InstallAssistant.pkg) | `3d9551b7a18c1fa2f86e7002a132ec3db34d7915fa842cb1e890480b51be4ef3` |
+| Tahoe 26.7.3 `Kernel_Debug_Kit_26.7.3_build_25G342.dmg` | [Dortania KDK mirror](https://github.com/dortania/KdkSupportPkg/releases/download/25G342/Kernel_Debug_Kit_26.7.3_build_25G342.dmg) or [Apple Developer downloads](https://developer.apple.com/download/all/?q=Kernel%20Debug%20Kit) | `219f27c7e039b6ab3426496e0d5852d55a31d00b3d3984d855cba04377c5dba0` |
+
+Run `shasum -a 256 FILE` on each complete local archive before placing it
+in the HAO input store. Having `SharedSupport.dmg` proves that one Tahoe
+payload is available; it does not by itself prove the complete pinned
+`InstallAssistant.pkg` is present. No Golden Gate KDK is required. Do not
+substitute `25G429` artifacts into the `25G342` input rows.
+
 The complete HAO `26B131` image also requires locally prepared and pinned
 `25G342` native, extension, boot, DriverKit, Recovery and userspace inputs.
 Those derived inputs are not in the public reference. The separate
