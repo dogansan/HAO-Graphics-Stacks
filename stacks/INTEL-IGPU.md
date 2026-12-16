@@ -53,13 +53,22 @@ remain part of this result.
 
 ## Intel HD Graphics 5500 (Broadwell)
 
-litemint09 reports having HD Graphics 5500 hardware, but his pinned
-ProDesk repository contains no HD 5500 Golden Gate implementation or test
-record. Broadwell needs its own driver and compiler input audit; the HD 4000
-and HD 630 edits cannot simply be relabelled for it.
+**Source and test owner:** litemint09's [Broadwell Golden Gate walkthrough at
+`f27091f`](https://github.com/Litemint09/HowTo-Hao-Patcher/tree/f27091f4681fe59669c3660a634413e88b5fa9e6).
+It records a laptop with Core i5-5200U, HD Graphics 5500 (`8086:1616`),
+4 GB RAM and a 120 GB NVMe drive. Its published
+[`release.json`](https://github.com/Litemint09/HowTo-Hao-Patcher/blob/f27091f4681fe59669c3660a634413e88b5fa9e6/release.json)
+reports no matching GPU pack. The owner says Golden Gate `26B131` boots via
+HAO's **generic** image, but is slow and has glitches. His separate
+[ThinkPad X250 repository](https://github.com/Litemint09/ThinkpadX250-Sonoma-Hackintosh/tree/c555af6c4f1c806119a7fb237cb9bb4cdec984a2)
+documents the earlier Sonoma hardware baseline, not a Golden Gate graphics
+stack.
 
-To prepare a reproducible port, we need the exact machine/CPU, iGPU PCI
-device and revision ID, display connector, working Tahoe or older-macOS EFI
-and donor build, Golden Gate/HAO commits, and a redacted boot/graphics report.
-The first physical milestones are visible output, a Metal render/readback
-probe, restart and sleep/wake. Until then this is a **proposed test target**.
+This establishes a **contributor-reported generic boot**, not HD 5500
+hardware acceleration. The HAO generic profile uses software graphics here;
+no HD 5500 driver/compiler adaptation, Metal render/readback probe, connector
+test or sleep/wake result is published in those repositories. Broadwell needs
+its own driver and compiler input audit; the HD 4000 and HD 630 edits cannot
+simply be relabelled for it. To advance the port, the useful next evidence is
+his current HD 5500 graphics status, exact display connection, loaded kexts,
+Metal probe result and redacted boot/graphics logs.

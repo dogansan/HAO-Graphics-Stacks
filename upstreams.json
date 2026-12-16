@@ -13,6 +13,12 @@
       "license": "MIT for original scripts and documentation; Apple and third-party inputs retain their terms",
       "role": "Contributor-reported Kaby Lake HD 630 visible-desktop port; source linked, Metal qualification pending"
     },
+    "litemint09-hd5500-generic-26b131": {
+      "url": "https://github.com/Litemint09/HowTo-Hao-Patcher",
+      "commit": "f27091f4681fe59669c3660a634413e88b5fa9e6",
+      "license": "No repository licence stated at this pin; link only",
+      "role": "Contributor-reported Broadwell HD 5500 HAO generic boot with software graphics; no GPU stack imported"
+    },
     "nullmoth-v3.3": {
       "url": "https://github.com/nullmoth/nvidia-macos-driver",
       "commit": "8e5351e1367fa00663312415f3a371cf7aebfa05",
