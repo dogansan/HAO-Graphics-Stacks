@@ -1,0 +1,191 @@
+# Z790 OpenCore audit: inherited Tahoe reference
+
+This is the decision record for dogansan's **sanitized Tahoe reference**, not
+a boot-qualified Golden Gate EFI. The reference and the locally generated
+base EFI pass OpenCore 1.0.5 `ocvalidate`; HAO's stricter
+`config_reasons.py check` reports **66 elements without Z790 reasons** in
+the private generated base EFI (65 in the public reference, which omits the
+supplied Bluetooth controller information). Its
+first failure masks a second check: among the enabled kext bundles, 13 have
+no HAO provenance record and four differ from the HAO-pinned bytes. Do not
+add generic or `UNTRACED` reasons merely to make the check pass.
+
+The audit was run against the public
+[`reference/EFI/OC/config.plist`](reference/EFI/OC/config.plist) and the
+private, locally generated base EFI. The public config has dummy identity
+values. No private serial, MLB, ROM, UUID or third-party binary belongs in
+this repository. `hao-opencore` changes the EFI again after the base step;
+its final exported EFI needs a **second** audit against the exact built
+BootKC. No HAO Z790 image has been built or booted.
+
+## Decisions before producing an image
+
+| Inherited item | Decision and evidence still needed |
+| --- | --- |
+| `PlatformInfo`: `MacPro7,1` Generic but `Mac15,14` DataHub/SMBIOS | Make the four model/board representations consistent with the chosen `MacPro7,1` target. Preserve real identity values **only** in dogansan's private EFI. Revalidate with the selected OpenCore release. |
+| `revcpu=1`, `revcpuname=Intel Core i9-14900K`, duplicate `revpatch` values | Remove the stale 14900K display override; the tester confirmed an i5-14600K. Select one RestrictEvents namespace/value only after checking whether that kext is enabled for Darwin 27. |
+| `csr-active-config=ff0f0000` | Do not carry this broad Tahoe value into the HAO image. Compare the final HAO security policy and record the precise value in the final EFI audit. |
+| `PciRoot(0x0)/Pci(0x1C,0x0)/Pci(0x0,0x0)` | The reference says `model=BE200` while `IOName=pci14e4,43a0` names a Broadcom PCI ID; `device-id` is a text string (`0xa0, 0x43`). Remove or correct this contradictory injection after a fresh PCI/IORegistry identification. Do not infer the installed wireless card from this entry. |
+| `PciRoot(0x0)/Pci(0x6,0x0)` and `PciRoot(0x0)/Pci(0x1A,0x0)` | Dogansan reports that `pci-aspm-default=<00000000>` on both root ports and endpoints, with NVMeFix 1.1.4 and no NVMeBlocker, stopped his Tahoe IONVMeFamily panic. The published reference predates that test: obtain the updated, sanitized config and confirm all four PCI paths and property types before transferring this change. |
+| Five inherited Kernel/Patch entries | Three are old Hyper-Threading edits and two stub RTC/ACPI functions. None has a recorded 26B131 BootKC match. Disable or remove them from the first candidate unless a specific required function is independently rebound and verified against that exact BootKC. HAO's own BootKC-bound repairs are separate. |
+| Darwin-26-limited kext entries | `AppleALC`, `RestrictEvents`, `SMCSuperIO`, `CPUFriend`, `CPUFriendDataProvider`, `IOSkywalkFamily`, `IO80211FamilyLegacy` and its AirPort plug-in, `BlueToolFixup`, `IntelBluetoothFirmware`, and `IntelBTPatcher` cannot load on Darwin 27 under the reference's `MaxKernel`. Do not describe the corresponding features as supplied by this EFI. A later Golden Gate-specific path needs its own source, range, dependency and physical test. `AMFIPass` is limited to Darwin 25. |
+| `XhciPortLimit`, `ReleaseUsbOwnership`, board `USBMap.kext` | Keep only the settings justified by this board's mapped controller and physical USB test. The actual USB map and firmware handoff must be reviewed together. |
+| EFI kext provenance | Pin exact upstream release/source and SHA-256 for every kext retained for the Golden Gate candidate. A matching version string is insufficient; the HAO audit compares every file. See the table below. |
+
+## Element-by-element disposition for the 66 reported entries
+
+`Review` means a **blocking decision**, not approval. `Candidate` means the
+Tahoe value can be carried into an offline candidate with a Z790-specific
+reason and source evidence; physical Golden Gate behavior remains untested.
+
+### ACPI (2)
+
+| Element | Disposition |
+| --- | --- |
+| `acpi:SSDT-PC00-RP01-ARPT.aml` | Review the ARPT bridge against this BIOS 2301 ACPI namespace and actual wireless PCI path. |
+| `acpi:dogansan.aml` | Review its CPU/GPU bridge objects against a fresh Z790 IORegistry/DSDT dump. Keep the original AML hash and disassembly paired. |
+
+### Booter quirks (10)
+
+These are inherited from a working Tahoe firmware configuration, not from
+the generic QEMU EFI. Record the indicated firmware reason for each retained
+setting in target `platform_data`; validate the complete combination on the
+real Z790 before declaring it qualified.
+
+| Element | Disposition |
+| --- | --- |
+| `booter-quirk:AllowRelocationBlock` | Review memory-map requirement on BIOS 2301. |
+| `booter-quirk:AvoidRuntimeDefrag` | Candidate for PC UEFI runtime services; check with this firmware. |
+| `booter-quirk:DevirtualiseMmio` | Review MMIO map and any board-specific whitelist. |
+| `booter-quirk:EnableSafeModeSlide` | Candidate; verify safe-mode slide if needed. |
+| `booter-quirk:FixupAppleEfiImages` | Candidate; verify Apple EFI loader compatibility. |
+| `booter-quirk:ProtectUefiServices` | Review UEFI runtime-service mapping. |
+| `booter-quirk:ProvideCustomSlide` | Candidate; verify boot slide with this firmware. |
+| `booter-quirk:RebuildAppleMemoryMap` | Review the board's actual UEFI memory map. |
+| `booter-quirk:SetupVirtualMap` | Candidate; verify runtime-service virtual map. |
+| `booter-quirk:SyncRuntimePermissions` | Review firmware memory-attribute requirements. |
+
+### Device properties (7)
+
+| Element | Disposition |
+| --- | --- |
+| `device:PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)` | Candidate RX 6800 XT path and `1002:73bf`; confirm path, revision and every injected property on HAO. The inherited `ATY,BelknapParent` value is not proof of framebuffer attachment. |
+| `device:PciRoot(0x0)/Pci(0x17,0x0)` | Identify SATA controller and justify its `built-in` injection or remove it. |
+| `device:PciRoot(0x0)/Pci(0x1A,0x0)/Pci(0x0,0x0)` | Confirm the reported Gen5 NVMe path and new ASPM-off result. |
+| `device:PciRoot(0x0)/Pci(0x1C,0x0)/Pci(0x0,0x0)` | Correct or remove contradictory BE200/Broadcom properties. |
+| `device:PciRoot(0x0)/Pci(0x1C,0x3)/Pci(0x0,0x0)` | Confirm Intel I226-V `8086:125c` path and AppleIGC attachment. |
+| `device:PciRoot(0x0)/Pci(0x6,0x0)/Pci(0x0,0x0)` | Confirm the second reported Gen5 NVMe path and new ASPM-off result. |
+| `device:PciRoot(0x0)/Pci(0xE,0x0)` | Identify the controller before retaining `built-in`. |
+
+### Kernel patches (5)
+
+| Element | Disposition |
+| --- | --- |
+| `kernel-patch:Disable ACPI logging` | Remove from initial 26B131 candidate; no target-byte proof. |
+| `kernel-patch:Disable RTC wake scheduling` | Remove from initial 26B131 candidate; no target-byte proof. |
+| `kernel-patch:force HT enabled for High Sierra or earlier (untested)` | Remove from Golden Gate-only candidate; version range excludes Darwin 27. |
+| `kernel-patch:force HT enabled for Mojave to Sonoma` | Remove from Golden Gate-only candidate; version range excludes Darwin 27. |
+| `kernel-patch:force HT enabled for Sequoia or later` | Remove pending 26B131 BootKC byte verification and a CPU-specific reason. |
+
+### Kernel and UEFI quirks (8)
+
+| Element | Disposition |
+| --- | --- |
+| `kernel-quirk:AppleXcpmCfgLock` | Review BIOS CFG Lock state; candidate only if the lock is present. |
+| `kernel-quirk:CustomSMBIOSGuid` | Review with the selected `MacPro7,1` spoof mode. |
+| `kernel-quirk:DisableIoMapper` | Review actual VT-d/DMAR firmware state. |
+| `kernel-quirk:DisableRtcChecksum` | Review RTC/CMOS behavior on BIOS 2301. |
+| `kernel-quirk:PowerTimeoutKernelPanic` | Review any measured device power timeout and desired panic policy. |
+| `kernel-quirk:ProvideCurrentCpuInfo` | Candidate for the 14th-gen CPU; verify CPU identity and topology after boot. |
+| `kernel-quirk:XhciPortLimit` | Review against board USB map; do not carry merely because Tahoe did. |
+| `uefi-quirk:ReleaseUsbOwnership` | Review BIOS USB handoff and USBMap together. |
+
+### Kext reasons (14)
+
+Every **retained** entry also requires byte-level provenance; an entry
+disabled for Darwin 27 should be removed from a Golden Gate-only EFI rather
+than counted as working hardware.
+
+| Element | Disposition |
+| --- | --- |
+| `kext:ASMedia.kext` | Identify the actual ASMedia controller and pin the injector source before retaining. |
+| `kext:AppleALC.kext` | Remove from first candidate: reference `MaxKernel=26.99.99`; qualify audio separately. |
+| `kext:AppleIGC.kext` | Candidate for reported I226-V; pin 1.8d1 source/bytes and test link on HAO. |
+| `kext:CPUFriend.kext` | Remove from first candidate: `MaxKernel=26.99.99`; its data provider also needs a CPU-specific source. |
+| `kext:CPUFriendDataProvider.kext` | Remove with CPUFriend until a Darwin-27 CPU power profile is justified. |
+| `kext:IntelBTPatcher.kext` | Remove from first candidate: `MaxKernel=26.99.99`; test Bluetooth separately. |
+| `kext:IntelBluetoothFirmware.kext` | Remove from first candidate: `MaxKernel=26.99.99`; test Bluetooth separately. |
+| `kext:IntelMausiEthernet.kext` | Identify a second supported Ethernet controller or remove; I226-V is reported on AppleIGC. |
+| `kext:NVMeFix.kext` | Candidate for Gen5 NVMe/ASPM path; pin 1.1.4 source/bytes and retest on HAO. |
+| `kext:SMCProcessor.kext` | Optional VirtualSMC sensor plug-in; pin source or omit for first boot. |
+| `kext:SMCSuperIO.kext` | Remove from first candidate: `MaxKernel=26.99.99`. |
+| `kext:USBMap.kext` | Candidate board USB map; confirm ports/controllers, retain source and exact hash. |
+| `kext:VirtualSMC.kext` | Required PC SMC emulation candidate; pin the actual 1.3.9 release bytes. |
+| `kext:WhateverGreen.kext` | Candidate Navi 21/Lilu companion; pin actual 1.7.2 bytes and test the exact boot args on 26B131. |
+
+### NVRAM Add and Delete (19)
+
+The GUID prefix below is part of the full audit element. `4D1...` is
+`4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102`; `7C4...` is
+`7C436110-AB2A-4BBB-A880-FE41995C9F82`.
+
+| Element | Disposition |
+| --- | --- |
+| `nvram-add:4D1...:revcpu` | Remove stale CPU override. |
+| `nvram-add:4D1...:revcpuname` | Remove stale 14900K name. |
+| `nvram-add:4D1...:revpatch=sbvmm,cpuname` | Remove `cpuname`; record any remaining `sbvmm` purpose. |
+| `nvram-add:4D1...:rtc-blacklist` | Empty data in reference; remove unless board RTC evidence requires it. |
+| `nvram-add:7C4...:ForceDisplayRotationInEFI` | Zero value; remove unless a tested display reason exists. |
+| `nvram-add:7C4...:SystemAudioVolume` | Review user preference; not a graphics/boot requirement. |
+| `nvram-add:7C4...:bluetoothExternalDongleFailed` | Remove stale Bluetooth state from candidate. |
+| `nvram-add:7C4...:bluetoothInternalControllerInfo` | Remove supplied controller cache; generator already removes its data. |
+| `nvram-add:7C4...:csr-active-config=ff0f0000` | Replace with explicitly reviewed HAO value before image assembly. |
+| `nvram-add:7C4...:prev-lang:kbd` | Empty in reference; remove or set a tested language preference. |
+| `nvram-add:7C4...:revpatch=cpuname,sbvmm` | Remove duplicate/stale namespace and `cpuname`. |
+| `nvram-add:7C4...:run-efi-updater` | Candidate `No` for non-Apple firmware; keep matching Delete entry if retained. |
+| `nvram-delete:4D1...:rtc-blacklist` | Remove with its empty Add value unless RTC evidence exists. |
+| `nvram-delete:7C4...:ForceDisplayRotationInEFI` | Remove with the corresponding Add value. |
+| `nvram-delete:7C4...:SystemAudioVolume` | Remove or retain only with reviewed Add policy. |
+| `nvram-delete:7C4...:bluetoothExternalDongleFailed` | Remove with stale Bluetooth Add value. |
+| `nvram-delete:7C4...:bluetoothInternalControllerInfo` | Review whether clearing old controller state is required on a first Golden Gate boot. |
+| `nvram-delete:7C4...:prev-lang:kbd` | Remove or retain only with reviewed Add policy. |
+| `nvram-delete:7C4...:run-efi-updater` | Candidate: enforce the `No` value above at boot. |
+
+### Misc security (1)
+
+| Element | Disposition |
+| --- | --- |
+| `security:ExposeSensitiveData=7` | Review exactly which OpenCore data HAO tooling needs; the generic reference records 15, but copying its value without a Z790 reason is not an audit. |
+
+## Kext provenance gate
+
+The private generated base EFI currently has **13 enabled top-level bundles
+without an HAO provenance record**: `AppleALC`, `WhateverGreen`,
+`SMCProcessor`, `SMCSuperIO`, `IntelMausiEthernet`, `CPUFriend`,
+`CPUFriendDataProvider`, `NVMeFix`, `ASMedia`, `AppleIGC`, `USBMap`,
+`IntelBluetoothFirmware`, and `IntelBTPatcher`. Four more have a HAO entry
+but different files: `Lilu`, `VirtualSMC`, `RestrictEvents`, and
+`BlueToolFixup`. The latter two are already limited below Darwin 27 in the
+reference. An upstream release URL, exact version, bundle-file hashes and
+licence are required for each retained third-party bundle. A local handoff
+hash alone records what was received; it does not establish upstream origin.
+
+## Next evidence from dogansan
+
+1. A newly sanitized config from the **current working Tahoe EFI**, after
+   the four-path ASPM change and removal of `NVMeBlocker`, plus a redacted
+   PCI/IORegistry listing for the BE200/Broadcom-labelled path, both Gen5
+   NVMe paths, the I226-V and the unknown `PciRoot(0x0)/Pci(0xE,0x0)`.
+2. The release/source URLs and exact versions for the kexts he wants in the
+   first Golden Gate boot; include hashes of their full bundles. Confirm
+   whether a second NIC needs `IntelMausiEthernet` and whether the ASMedia
+   controller and USB map are in use.
+3. His proposed `MacPro7,1` SMBIOS layout **without credentials**, BIOS CFG
+   Lock/VT-d/USB handoff settings, and a read-only CPU feature/topology report.
+
+After those inputs are checked, construct a **new** private candidate
+reference, lock its hash, rerun `build-efi.py`, `ocvalidate` and the target
+audit, and only then prepare the full HAO input store. The three newly
+downloaded Apple archives are necessary but do not by themselves create the
+native, extension, boot, DriverKit, Recovery, runtime or prelinked-kernel
+artifacts required by `golden-run`.

@@ -183,6 +183,13 @@ stale CPU display override, Darwin-26-limited kexts and Tahoe kernel patch
 bytes. Keep or remove entries based on the actual Z790 hardware and explain
 every retained one. Do not bypass the audit to make an image appear ready.
 
+The [Z790 configuration audit ledger](CONFIG-AUDIT-20261216.md) records all
+66 reported elements by category, the concrete mismatches and the evidence
+needed from the current Tahoe configuration. The Step 6 check is an **early
+base-EFI review**: HAO's post-build `hao-opencore` step changes the config,
+and the final exported EFI is checked again. A passing base check would not
+replace that final audit or a physical boot test.
+
 Dogansan reported on 16 December that his `25G342` APFS driver matched the
 pin exactly, Steps 4 and 5 passed, and this expected Step 6 audit stopped the
 offline build. In his base EFI the audit names the inherited board ACPI,
@@ -209,6 +216,18 @@ in the HAO input store. Having `SharedSupport.dmg` proves that one Tahoe
 payload is available; it does not by itself prove the complete pinned
 `InstallAssistant.pkg` is present. No Golden Gate KDK is required. Do not
 substitute `25G429` artifacts into the `25G342` input rows.
+The **Tahoe 25G342 KDK** supplies the matching Intel-capable extension
+donors for HAO's kernel-collection build; the Golden Gate IPSW alone does
+not replace that role.
+
+Dogansan reported on 16 December that **all three complete archives above
+are now present locally and match their pinned hashes**. The earlier missing
+KDK and IPSW downloads are therefore resolved on his machine. This does not
+yet fill the HAO input store: its `25G342` native, extension, boot,
+DriverKit and Recovery donor trees, Golden Gate userspace, runtime and
+kernel-repair artifacts are separate locked rows produced from the inputs
+by HAO's [input preparation process](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/docs/inputs.md).
+Review the producer and hash of every required row before `golden-run`.
 
 The complete HAO `26B131` image also requires locally prepared and pinned
 `25G342` native, extension, boot, DriverKit, Recovery and userspace inputs.

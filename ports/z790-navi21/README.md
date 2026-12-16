@@ -24,6 +24,8 @@ that the resulting image will boot or accelerate the GPU.
 Start with the [exact offline steps](STEP-BY-STEP.md). They cover the pinned
 HAO source, public handoff verification, local EFI generation, checksum
 locking, base-EFI validation and the remaining gates before a physical test.
+The [configuration audit ledger](CONFIG-AUDIT-20261216.md) itemizes the
+inherited Tahoe entries that must be resolved before an image build.
 
 ## Available now
 
