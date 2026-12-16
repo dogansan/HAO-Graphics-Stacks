@@ -27,6 +27,17 @@ locking, base-EFI validation and the remaining gates before a physical test.
 The [configuration audit ledger](CONFIG-AUDIT-20261216.md) itemizes the
 inherited Tahoe entries that must be resolved before an image build.
 
+**BE200 Wi-Fi remains a separate port.** KGP's
+[AirportItlwm-Tahoe](https://github.com/kgp-macPro/AirportItlwm-Tahoe)
+supports BE200 on Tahoe with OCLP-CustoMac's matching Ventura Legacy wireless
+root patches. Neither dependency has been brought up and verified on Golden
+Gate. The supplied Tahoe EFI contains a disabled, Darwin-26-limited
+`AirportItlwm.kext` entry and additional inherited Wi-Fi settings; it does
+not establish a working BE200 path for the HAO Z790 candidate. See the
+[Wi-Fi audit](CONFIG-AUDIT-20261216.md#be200-wi-fi-is-a-separate-golden-gate-port)
+before carrying over any Wi-Fi setting. The first boot and graphics tests
+must be possible without BE200 Wi-Fi.
+
 ## Available now
 
 - [`hao-source-26b131.patch`](hao-source-26b131.patch) adds the experimental

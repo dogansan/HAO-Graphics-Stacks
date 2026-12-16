@@ -25,12 +25,33 @@ BootKC. No HAO Z790 image has been built or booted.
 | `PlatformInfo`: `MacPro7,1` Generic but `Mac15,14` DataHub/SMBIOS | Make the four model/board representations consistent with the chosen `MacPro7,1` target. Preserve real identity values **only** in dogansan's private EFI. Revalidate with the selected OpenCore release. |
 | `revcpu=1`, `revcpuname=Intel Core i9-14900K`, duplicate `revpatch` values | Remove the stale 14900K display override; the tester confirmed an i5-14600K. Select one RestrictEvents namespace/value only after checking whether that kext is enabled for Darwin 27. |
 | `csr-active-config=ff0f0000` | Do not carry this broad Tahoe value into the HAO image. Compare the final HAO security policy and record the precise value in the final EFI audit. |
-| `PciRoot(0x0)/Pci(0x1C,0x0)/Pci(0x0,0x0)` | The reference says `model=BE200` while `IOName=pci14e4,43a0` names a Broadcom PCI ID; `device-id` is a text string (`0xa0, 0x43`). Remove or correct this contradictory injection after a fresh PCI/IORegistry identification. Do not infer the installed wireless card from this entry. |
+| `PciRoot(0x0)/Pci(0x1C,0x0)/Pci(0x0,0x0)` | The reference labels this path `BE200` but also carries `IOName=pci14e4,43a0` (a Broadcom PCI ID) and a text `device-id` (`0xa0, 0x43`). The purpose of those properties is not established by the config alone; do not call them an error or change dogansan's working Tahoe EFI. Compare the actual PCI ID, Tahoe IORegistry and the intended Wi-Fi recipe before deciding which properties belong in a new Golden Gate candidate. |
 | `PciRoot(0x0)/Pci(0x6,0x0)` and `PciRoot(0x0)/Pci(0x1A,0x0)` | Dogansan reports that `pci-aspm-default=<00000000>` on both root ports and endpoints, with NVMeFix 1.1.4 and no NVMeBlocker, stopped his Tahoe IONVMeFamily panic. The published reference predates that test: obtain the updated, sanitized config and confirm all four PCI paths and property types before transferring this change. |
 | Five inherited Kernel/Patch entries | Three are old Hyper-Threading edits and two stub RTC/ACPI functions. None has a recorded 26B131 BootKC match. Disable or remove them from the first candidate unless a specific required function is independently rebound and verified against that exact BootKC. HAO's own BootKC-bound repairs are separate. |
 | Darwin-26-limited kext entries | `AppleALC`, `RestrictEvents`, `SMCSuperIO`, `CPUFriend`, `CPUFriendDataProvider`, `IOSkywalkFamily`, `IO80211FamilyLegacy` and its AirPort plug-in, `BlueToolFixup`, `IntelBluetoothFirmware`, and `IntelBTPatcher` cannot load on Darwin 27 under the reference's `MaxKernel`. Do not describe the corresponding features as supplied by this EFI. A later Golden Gate-specific path needs its own source, range, dependency and physical test. `AMFIPass` is limited to Darwin 25. |
 | `XhciPortLimit`, `ReleaseUsbOwnership`, board `USBMap.kext` | Keep only the settings justified by this board's mapped controller and physical USB test. The actual USB map and firmware handoff must be reviewed together. |
 | EFI kext provenance | Pin exact upstream release/source and SHA-256 for every kext retained for the Golden Gate candidate. A matching version string is insufficient; the HAO audit compares every file. See the table below. |
+
+## BE200 Wi-Fi is a separate Golden Gate port
+
+KGP's [AirportItlwm-Tahoe](https://github.com/kgp-macPro/AirportItlwm-Tahoe)
+includes BE200 support for **Tahoe** and requires OCLP-CustoMac's matching
+Ventura Legacy wireless root patches. The driver alone does not supply that
+environment. Neither this BE200 driver path nor its OCLP dependency has been
+ported and physically qualified on Golden Gate. The X299 SimpleBCM result
+concerns a Broadcom card and does not establish Z790 BE200 support.
+
+The supplied Z790 Tahoe EFI contains `AirportItlwm.kext`, but its OpenCore
+entry is **disabled** and limited to Darwin 26 (`MaxKernel=26.99.99`). It also
+has enabled `IOSkywalkFamily.kext`, `IO80211FamilyLegacy.kext`, and
+`AirPortBrcmNIC.kext` entries limited to Darwin 26; the
+`IOSkywalkFamily` block labelled for the OCLP Wi-Fi fix ends at Darwin 25.
+Those entries and the BE200/Broadcom-labelled PCI properties do not prove
+which Wi-Fi path was active on Tahoe. Keep the original Tahoe EFI as the
+working reference. For the first HAO Golden Gate candidate, do not claim or
+depend on BE200 Wi-Fi. Assess it separately after recording the actual PCI
+binding, the exact Tahoe driver build and the OCLP root-patch inputs, then
+port and validate both dependencies on a recoverable Golden Gate test system.
 
 ## Element-by-element disposition for the 66 reported entries
 
@@ -72,7 +93,7 @@ real Z790 before declaring it qualified.
 | `device:PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)` | Candidate RX 6800 XT path and `1002:73bf`; confirm path, revision and every injected property on HAO. The inherited `ATY,BelknapParent` value is not proof of framebuffer attachment. |
 | `device:PciRoot(0x0)/Pci(0x17,0x0)` | Identify SATA controller and justify its `built-in` injection or remove it. |
 | `device:PciRoot(0x0)/Pci(0x1A,0x0)/Pci(0x0,0x0)` | Confirm the reported Gen5 NVMe path and new ASPM-off result. |
-| `device:PciRoot(0x0)/Pci(0x1C,0x0)/Pci(0x0,0x0)` | Correct or remove contradictory BE200/Broadcom properties. |
+| `device:PciRoot(0x0)/Pci(0x1C,0x0)/Pci(0x0,0x0)` | Record the actual BE200 PCI identity and the source and purpose of each inherited property. Do not transfer a Tahoe Wi-Fi injection into the Golden Gate candidate without its corresponding driver and root-patch path. Do not edit the working Tahoe EFI. |
 | `device:PciRoot(0x0)/Pci(0x1C,0x3)/Pci(0x0,0x0)` | Confirm Intel I226-V `8086:125c` path and AppleIGC attachment. |
 | `device:PciRoot(0x0)/Pci(0x6,0x0)/Pci(0x0,0x0)` | Confirm the second reported Gen5 NVMe path and new ASPM-off result. |
 | `device:PciRoot(0x0)/Pci(0xE,0x0)` | Identify the controller before retaining `built-in`. |
@@ -176,6 +197,8 @@ hash alone records what was received; it does not establish upstream origin.
    the four-path ASPM change and removal of `NVMeBlocker`, plus a redacted
    PCI/IORegistry listing for the BE200/Broadcom-labelled path, both Gen5
    NVMe paths, the I226-V and the unknown `PciRoot(0x0)/Pci(0xE,0x0)`.
+   For Wi-Fi, include the loaded-kext and interface identification from the
+   working Tahoe boot; the current reference has `AirportItlwm.kext` disabled.
 2. The release/source URLs and exact versions for the kexts he wants in the
    first Golden Gate boot; include hashes of their full bundles. Confirm
    whether a second NIC needs `IntelMausiEthernet` and whether the ASMedia

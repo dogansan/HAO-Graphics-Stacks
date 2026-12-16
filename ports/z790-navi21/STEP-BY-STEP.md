@@ -93,6 +93,10 @@ chmod 755 "$Z790_WORK/ocvalidate"
 The published sanitized config is suitable as the **input config for this
 offline check**. It contains placeholders, not boot credentials. It also
 retains inherited Tahoe settings that need review before a physical boot.
+In particular, its BE200-labelled PCI properties and Tahoe/OCLP wireless
+entries are only reference data. The
+[BE200 audit](CONFIG-AUDIT-20261216.md#be200-wi-fi-is-a-separate-golden-gate-port)
+explains why this recipe does not yet provide Intel Wi-Fi on Golden Gate.
 
 ## 4. Generate the complete *local* hardware reference
 
