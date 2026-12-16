@@ -17,7 +17,7 @@ with `pipeline/lock.py` before using it. A local output with a different hash
 is a **variant requiring a recorded source, input hashes and review**; editing
 the row to claim it is the canonical asset is not verification.
 
-| Stage | Core input rows | Producer or source | Board-specific? |
+| Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |
 | Builder support | `oclp_source`, `python_site` | HAO `tools/asset-build` / `pipeline/unpack/build-tools` and `pipeline/python-site`; these are source-built or assembled support inputs. | No |
@@ -27,7 +27,7 @@ the row to claim it is the canonical asset is not verification.
 | HAO helpers | `display_state_shim`, `corewifi_compat`, `codeid_carrier`, `windowserver_filter_shim`, `corespotlight_compat_shim` | `tools/asset-build/asset-build ROW OUT` from pinned source and the required Xcode/toolchain. Its hash comparison may reject a locally built variant; record the actual hash and producer rather than silently substituting X299 output. | No |
 | Runtime | `hao_runtime` | `hao-runtime` source with the 26B131 System root and x86_64 cache. Its payload manifest must verify every file. The local X299 variant has not been established as the pinned release asset. | No |
 | Tracked helper | `display_install_helper` | HAO source file; this was the one **present** row in dogansan's last inventory. | No |
-| Bootstrap collection and repairs | `kernel_repair_efi`, `kernel_repair_binding`, `intel_commpage_abi` | First link the nonbootable `dev-z790-bootstrap` BootKC from the actual prepared inputs. Then run HAO `kernel-fixes complete-profile`, `commpage-kext`, `build-repairs`, and `repair-binding profile` against that collection and the exact Tahoe donors. Finally HAO must bind the result to the **final image's** BootKC. | Yes: bound to measured collection bytes |
+| Bootstrap collection and repairs | `kernel_repair_efi`, `kernel_repair_binding`, `intel_commpage_abi` | First link the nonbootable `dev-z790-bootstrap` BootKC from the actual prepared inputs. Then run HAO `kernel-fixes complete-profile`, `commpage-kext`, `build-repairs`, and `repair-binding profile` against that collection and the exact Tahoe donors. Finally HAO must bind the result to the **final image's** BootKC. | Collection-specific; reuse across boards is possible **only if HAO verifies the collection members and metadata constraints**, not from a matching filename or board name. |
 
 ## The build order
 
@@ -43,8 +43,11 @@ the row to claim it is the canonical asset is not verification.
 3. Generate the three repair rows from **that** collection and record the
    reference collection SHA-256 in the repair and binding records. Check that
    the binding profile, repair artifact and IntelCommpage ABI refer to the same
-   collection and header. An X299 path or an unreviewed substitution fails this
-   gate even when an input row has been filled.
+   collection and header. A previous X299 artifact is not automatically wrong
+   because it came from another motherboard: HAO's binding check may accept it
+   if the actual collection members match and only its documented metadata
+   differs. Its path alone proves nothing; the binder's positive result is
+   the gate. If it refuses, regenerate the repairs from this collection.
 4. Stage the final `z790-navi21-26B131` kit and assemble a **100 GiB file-backed
    image**. Check the image's final BootKC and HAO's per-image repair binding,
    then validate the **image-generated** EFI and compare the exact EFI copied
