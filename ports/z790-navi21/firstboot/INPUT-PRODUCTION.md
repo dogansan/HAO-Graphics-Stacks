@@ -83,8 +83,21 @@ against the locked `darwin27_kernel` row and adds two symlinks under the
 Tracked source files, boot EFI, installed macOS and ADATA are not modified.
 The output `Two HAO input rows verified` is this step's success marker. Send
 the full output; if it stops, send the exact failure, without replacing an
-existing artifact. Additional Tahoe donor and runtime rows remain separate
-work after this step.
+existing artifact. In the same session, run the read-only inventory:
+
+```sh
+python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/check_z790_input_rows.py" \
+  --hao "$HOME/z790-hao-work/hao-patcher" --hash
+```
+
+It is expected to exit with status 1 while other input rows remain missing.
+If the previous count was still 24 missing, successful registration of these
+two rows should leave 22 missing and zero mismatches; send the complete
+inventory output, including any discrepancy. Additional Tahoe donor and
+runtime rows remain separate work after this step. Every completed producer
+and its observed result will be recorded here before the next stage is
+issued.
 
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
