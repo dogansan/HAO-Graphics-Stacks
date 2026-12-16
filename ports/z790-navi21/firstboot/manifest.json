@@ -1,8 +1,9 @@
 {
   "files": {
-    "README.md": "0339f255dc42e32c881d9b4ce1901dc3ab5cf32ed3ff014072fc9a8cf4273e1e",
-    "build_z790_image_only.sh": "4c5d09526646acd69a15caf945a8ebe457db7232ea6df7616fc6cc9197fee415",
+    "README.md": "b8e567d63299de5721a6ce83d88c86a7ba68f04d0924f1be5b9f6369c6275f26",
+    "build_z790_image_only.sh": "bbd4838af39786c2ceabf42ee34988bd3668fc46ff0ab8780b5a7322a4890c1d",
     "check_z790_input_rows.py": "8e180b5da5e57fe0d9938f0747b069761a9b2e5d7e94d3b528f8d0dbd437e548",
+    "check_z790_kit.py": "f0d0fbf364a70ee4acc56cdad99fd187d7335da9e5a04fa776ba810c5fa7e623",
     "firstboot-config.plist": "0643beed4705fbf7d262ba36d215eabc44668ff88503c086e334e5502c60e669",
     "make_gg_candidate.py": "891333309f9cfff7488898ccf30b1a8c2c01ae82b7f1a2990ed7dff296ef11ae",
     "personalize_z790_efi.py": "9388827f9dade4dde5a1099ca281798963258e68477fdc62ac356a668e8e560a",

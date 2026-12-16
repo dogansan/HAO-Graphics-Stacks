@@ -34,6 +34,7 @@ prerequisite for preparing this base image.
 | [`personalize_z790_efi.py`](personalize_z790_efi.py) | Locally copy only `SystemSerialNumber`, `MLB`, `SystemUUID` and `ROM` from the owner's working private EFI into a new private candidate. It refuses to overwrite an existing output. Never publish that output. |
 | [`write_z790_audit.py`](write_z790_audit.py) and [`z790-target-audit.json`](z790-target-audit.json) | Generate and show the 32 provisional Z790 reasons and file hashes for the six retained kexts. The checked JSON has SHA-256 `eb97f2f883be3b11237df2c0027a200d5e04f5af41aa790075dc9d2a7c686ca4`. |
 | [`check_z790_input_rows.py`](check_z790_input_rows.py) | Read-only presence inventory of core HAO input rows; `--hash` also rechecks existing rows and may read many gigabytes. It flags local X299-named repair inputs for review. |
+| [`check_z790_kit.py`](check_z790_kit.py) | Read-only check that a staged kit names the Z790 26B131 assembly and has no physical-disk target; it does not certify the inputs or final BootKC. |
 | [`build_z790_image_only.sh`](build_z790_image_only.sh) | Guarded, later **file-backed** build launcher. It accepts no physical disk identifier and passes no `--disk` flag. Do not run until every input and final BootKC repair path is checked. |
 | [`verify_exact_efi.py`](verify_exact_efi.py) | After a final image build and target EFI copy, compare the built and installed EFI trees byte for byte, excluding only Finder/FAT32 metadata. A differing or extra substantive file fails. |
 
@@ -138,9 +139,9 @@ Dogansan reports that his ADATA SU630 backup is complete and verified by a
 SHA-256 of the compressed image. On his separate Tahoe host, the next gate is
 to produce and checksum-check the remaining 24 core input rows from the
 pinned sources, then stage **his own** kit. Our local X299-named repair rows
-are not a substitute for that check. After a successful final BootKC binding,
-build an image file with `build_z790_image_only.sh`. A completed image must be checked
-with its **own** final BootKC and HAO-generated EFI. The private identifiers
+are not a substitute for that check. Build a file-backed image with
+`build_z790_image_only.sh`; the build must bind repairs to its **own** final
+BootKC and produce the matching HAO-generated EFI. The private identifiers
 are preserved from the locked reference, but HAO replaces OpenCore core files
 and adds image-specific repairs, so the final boot EFI is the build output,
 not the earlier first-boot reference. Once that EFI is copied to a dedicated

@@ -13,6 +13,8 @@ case "$(sw_vers -buildVersion)" in
 esac
 [ -f "$kit/kit.json" ] || { echo "Staged kit.json missing" >&2; exit 2; }
 [ -x "$kit/py-x86_64/bin/python3.12" ] || { echo "Staged Intel Python missing" >&2; exit 2; }
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+"$kit/py-x86_64/bin/python3.12" -I "$script_dir/check_z790_kit.py" "$kit" || exit $?
 case "$out" in /*) ;; *) echo "Output must be an absolute path" >&2; exit 2 ;; esac
 [ ! -e "$out" ] || { echo "Output exists; refusing to overwrite" >&2; exit 2; }
 parent=${out%/*}
