@@ -1,5 +1,24 @@
 # Z790 first-boot EFI and image-only handoff
 
+## Installation status and next owner
+
+**Do not erase the ADATA yet.** The Z790 source plan and first-boot EFI pass
+offline checks, but there is no built, verified Z790 Golden Gate image or
+matching final EFI. The next blocker is **our build procedure**, not a new
+hardware report from dogansan.
+
+| Stage | Status | Next action |
+| --- | --- | --- |
+| Apple inputs, sanitized/private EFI checks, ADATA target | Dogansan reported matching hashes for the 26B131 IPSW, 25G342 installer and KDK; the EFI and source audits passed. The ADATA backup archive has a reported SHA-256. | No repeat inventory or new download requested. Keep the existing Tahoe boot path and ADATA unchanged. |
+| HAO input production | His last `check_z790_input_rows.py` output was **24 missing, 0 mismatch, 0 X299-bound repair inputs**. These are derived donor, runtime, helper and repair rows, not 24 additional Apple downloads. | We must provide checked commands for producing and recording the local rows. Dogansan will execute them on his Tahoe host because his complete Apple files and private EFI are there. |
+| Z790 image and final EFI | No Z790-specific BootKC, repair binding, complete image or final EFI has been verified. The staged kit made with 13 X299-substitute rows is **not installable**. | We must validate a Z790 bootstrap BootKC, derive and bind its repairs, then supply a guarded **image-only** build and checks. Dogansan runs those commands and shares redacted results. |
+| Physical test | Not started. | Only after the image and EFI checks pass, verify the backup and freshly identify the whole 240.1 GB ADATA SU630. The first boot uses `-radvesa`. Navi 21 acceleration and a visible VM Finder session are not prerequisites for this first hardware test. |
+
+The target image is **100 GiB**. Any larger free-space figure in a build
+launcher refers to temporary space on the Tahoe build host. There is no
+request for another installation disk. A compressed-backup integrity test is
+relevant immediately before erasing the ADATA, not before building an image.
+
 This is the public source for the **experimental** HAO Golden Gate `26B131`
 first-boot path prepared for dogansan's ASUS ROG Maximus Z790 Dark Hero,
 i5-14600K and Gigabyte RX 6800 XT (`1002:73bf`, revision `c1`). Dogansan
