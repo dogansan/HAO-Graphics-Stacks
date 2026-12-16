@@ -123,6 +123,15 @@ for source and provenance. The X299 repair artifact recorded in our local
 assembly experiment names an X299 BootKC. Its suitability for a Z790 final
 BootKC is **unproven**; it must not be copied as an assumed Z790 result.
 
+The earlier X299 reference-tree inventory showed 1,635 extension paths absent
+from its filtered Tahoe donor role. Comparing against the **full** 25G342 KDK
+accounts for them: 1,634 paths match byte for byte; one SystemKC-only Radeon
+executable has an unexplained 14-byte difference. The [X299 reconstruction
+source](https://github.com/kgp-macPro/HAO-X299/blob/main/sources/rebuild-x299-reference-root.py)
+and [evidence](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/KERNEL-REPAIRS-26B131.md#exact-reproducibility-boundary)
+record this precisely. This attribution does not turn the X299 repair output
+into a Z790 repair input.
+
 The upstream HAO and hao-assets repositories currently have no release
 carrying the pinned 26B131 inputs; [HAO issue 103](https://github.com/lythka/hao/issues/103)
 also records the unavailable assets. This blocks the **canonical release
