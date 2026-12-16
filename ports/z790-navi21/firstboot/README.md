@@ -16,7 +16,7 @@ fields into its output. Dogansan independently repeated the offline checks
 with his private reference: the sanitized first-boot config hash and Z790
 audit hash matched the values below, and `ocvalidate` passed. A separate local
 `--stage-kit --link-on-target` experiment completed and its base EFI passed
-`ocvalidate`; it used available X299-named repair seed rows and has **not**
+`ocvalidate`; it used 13 locally overridden X299 input rows and has **not**
 been assembled into a Z790 image. **No complete Z790 Golden Gate image, VM Finder,
 physical boot, RX 6800 XT display output or acceleration is verified.**
 
@@ -128,18 +128,23 @@ Finder or Golden Gate image was observed. This virtual-display limitation
 cannot qualify a real RX 6800 XT. A full, recoverable image build and a
 physical DisplayPort/EDID test are separate gates.
 
-The separate local kit-staging experiment used the pinned 26B131 / 25G342
+The separate local kit-staging experiment used the 26B131 / 25G342
 recipe, selected `z790_navi21`, stopped at `status: kit staged`, and recorded
 `kit.json` SHA-256 `f84a2a35a13127d31c7413496c56df1d1fabd96c488f06ef5e9e2b8249e633a7`.
 Its generated base EFI passed OpenCore 1.0.5 `ocvalidate`. This checks the
-staging path, not whether the borrowed repair seeds bind to the final Z790
-BootKC. It did not write an image or disk.
+staging path, not whether its inputs match the published HAO pins or whether
+the borrowed repair seeds bind to the final Z790 BootKC. The local checkout
+overrode **13** input hashes relative to the public source: Tahoe KC builder;
+native, extension, boot and Recovery donors; display, CoreWiFi, code identity,
+WindowServer and CoreSpotlight helpers; HAO runtime; and the kernel repair EFI
+and binding. This kit is **not** a distributable or installable Z790 build.
+It did not write an image or disk.
 
 Dogansan reports that his ADATA SU630 backup is complete and verified by a
 SHA-256 of the compressed image. On his separate Tahoe host, the next gate is
 to produce and checksum-check the remaining 24 core input rows from the
-pinned sources, then stage **his own** kit. Our local X299-named repair rows
-are not a substitute for that check. Build a file-backed image with
+pinned sources, then stage **his own** kit. Our local substitutions are not a
+substitute for that check. Build a file-backed image with
 `build_z790_image_only.sh`; the build must bind repairs to its **own** final
 BootKC and produce the matching HAO-generated EFI. The private identifiers
 are preserved from the locked reference, but HAO replaces OpenCore core files
