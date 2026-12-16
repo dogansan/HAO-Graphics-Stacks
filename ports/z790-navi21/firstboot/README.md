@@ -48,6 +48,7 @@ prerequisite for preparing this base image.
 | File | Purpose |
 | --- | --- |
 | [`manifest.json`](manifest.json) | SHA-256 lock for every file in this public first-boot handoff; `tools/verify_repo.py` checks it. |
+| [`INPUT-PRODUCTION.md`](INPUT-PRODUCTION.md) | Dependency-ordered source and input checklist for the 24 rows still absent from dogansan's last inventory. It records the current installation stop point. |
 | [`make_gg_candidate.py`](make_gg_candidate.py) | Derive the six-kext Golden Gate first-boot reference from a **local sanitized full Tahoe EFI** made by the [existing Z790 guide](../STEP-BY-STEP.md). Remove inherited BE200 spoof, old GPU injection, Tahoe kernel patches and stale NVRAM overrides. |
 | [`firstboot-config.plist`](firstboot-config.plist) | Expected sanitized config from the inspected handoff; SHA-256 `0643beed4705fbf7d262ba36d215eabc44668ff88503c086e334e5502c60e669`. It has dummy identifiers and no runnable EFI binaries. |
 | [`personalize_z790_efi.py`](personalize_z790_efi.py) | Locally copy only `SystemSerialNumber`, `MLB`, `SystemUUID` and `ROM` from the owner's working private EFI into a new private candidate. It refuses to overwrite an existing output. Never publish that output. |
@@ -142,6 +143,11 @@ the **sanitized** candidate manifest and the command results; the private
 EFI, its manifest and SMBIOS values stay local.
 
 ## Gate before building an image
+
+The [input-production checklist](INPUT-PRODUCTION.md) names all 25 core rows,
+the 21 common outputs still to register or build, and the three repair rows
+that require a measured BootKC. It is the current stop point for the physical
+installation.
 
 The three pinned Apple downloads are necessary but do **not** fill HAO's
 derived input rows. The five Tahoe donor trees, Golden Gate kernel and

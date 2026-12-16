@@ -1,0 +1,73 @@
+# Z790 26B131 input production and installation gate
+
+This is the source-build checklist for dogansan's **first, software-framebuffer
+boot** on the ASUS Z790 Dark Hero. It is not a Navi 21 acceleration stack.
+The three complete Apple archives have been reported with matching SHA-256
+values. The private first-boot EFI and OpenCore configuration checks passed.
+At the last report, HAO still found **24 absent core input rows**: 21
+machine-independent inputs and three BootKC-dependent repair inputs. An absent
+row can mean an available archive has not yet been registered; it does not
+necessarily mean another download is required.
+
+The exact row names and SHA-256 pins are in
+[`canonical-input-hashes.json`](canonical-input-hashes.json). The producer
+commands and accepted options must come from the **pinned** HAO source commit
+`b3367205d7244fb4289a186cb487fea3f3a40235`. Check each resulting row
+with `pipeline/lock.py` before using it. A local output with a different hash
+is a **variant requiring a recorded source, input hashes and review**; editing
+the row to claim it is the canonical asset is not verification.
+
+| Stage | Core input rows | Producer or source | Board-specific? |
+| --- | --- | --- | --- |
+| Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |
+| Builder support | `oclp_source`, `python_site` | HAO `tools/asset-build` / `pipeline/unpack/build-tools` and `pipeline/python-site`; these are source-built or assembled support inputs. | No |
+| Tahoe 25G342 extraction | `tahoe_basesystem`, `tahoe_kmutil`, `tahoe_kc_builder` | `pipeline/unpack/donor-inputs` extracts the first two from the complete installer. `pipeline/unpack/kc-builder` cuts the collection builder from the Tahoe OS cache with the pinned cache extractor. | No |
+| Tahoe donor roles | `tahoe_native_donors`, `tahoe_extensions_donors`, `tahoe_boot_donors`, `tahoe_driverkit_donors`, `tahoe_recovery_donors` | `pipeline/unpack/donor-inputs` followed by `tools/tahoe-donors/make`, using the pinned `intel-donors.json` recipe, KDK and target image inventory. Use the unmodified Tahoe extension role for this first build; the X299 Radeon VII overlay is not its source. | No |
+| Golden Gate 26B131 extraction | `darwin27_kernel`, `golden_gate_userspace` | `tools/kernel-foundation/make kernel` and `patches/golden-gate-userspace/build/make` from the exact IPSW. | No |
+| HAO helpers | `display_state_shim`, `corewifi_compat`, `codeid_carrier`, `windowserver_filter_shim`, `corespotlight_compat_shim` | `tools/asset-build/asset-build ROW OUT` from pinned source and the required Xcode/toolchain. Its hash comparison may reject a locally built variant; record the actual hash and producer rather than silently substituting X299 output. | No |
+| Runtime | `hao_runtime` | `hao-runtime` source with the 26B131 System root and x86_64 cache. Its payload manifest must verify every file. The local X299 variant has not been established as the pinned release asset. | No |
+| Tracked helper | `display_install_helper` | HAO source file; this was the one **present** row in dogansan's last inventory. | No |
+| Bootstrap collection and repairs | `kernel_repair_efi`, `kernel_repair_binding`, `intel_commpage_abi` | First link the nonbootable `dev-z790-bootstrap` BootKC from the actual prepared inputs. Then run HAO `kernel-fixes complete-profile`, `commpage-kext`, `build-repairs`, and `repair-binding profile` against that collection and the exact Tahoe donors. Finally HAO must bind the result to the **final image's** BootKC. | Yes: bound to measured collection bytes |
+
+## The build order
+
+1. On dogansan's Tahoe host, put the 21 common outputs under a **new local
+   HAO store**, retaining each producer's `build.json` or equivalent record.
+   Re-run `check_z790_input_rows.py --hao CHECKOUT --hash`. At this point the
+   three repair rows may remain missing; that is expected. Keep the private
+   SMBIOS data and the first-boot EFI on that host.
+2. Link a **nonbootable** `dev-z790-bootstrap` collection using the patched
+   HAO source. The set deliberately excludes the three repair rows. Record the
+   resulting BootKC SHA-256 and its source/assembly record. Merely staging a
+   kit without a linked BootKC does not satisfy this step.
+3. Generate the three repair rows from **that** collection and record the
+   reference collection SHA-256 in the repair and binding records. Check that
+   the binding profile, repair artifact and IntelCommpage ABI refer to the same
+   collection and header. An X299 path or an unreviewed substitution fails this
+   gate even when an input row has been filled.
+4. Stage the final `z790-navi21-26B131` kit and assemble a **100 GiB file-backed
+   image**. Check the image's final BootKC and HAO's per-image repair binding,
+   then validate the **image-generated** EFI and compare the exact EFI copied
+   to any future test drive with `verify_exact_efi.py`. A passing base EFI
+   check is not a passing final EFI check.
+5. Only after a bootable image and matching EFI exist, test the dedicated
+   ADATA SU630. Recheck its physical model, serial, capacity and backup before
+   any whole-disk erase. The 256 GB USB flash drive is excluded for this
+   first test. The first boot uses `-radvesa`; GPU acceleration is a later test.
+
+## Current evidence and stop point
+
+The published HAO patch and EFI path pass offline checks. The local X299
+workspace has 22 core rows present but **three X299-named repair rows**;
+its staged Z790 kit has no prelinked BootKC and is not an installable image.
+Dogansan's last report has 24 missing rows. Neither workspace has completed
+steps 1–4 above for his board. There is no verified Z790 image, final EFI,
+Finder boot or physical Z790 result to release. The X299 host lacks a complete
+local 26B131 IPSW and is currently booted into Golden Gate, while dogansan's
+complete pinned archives and private EFI are on his Tahoe host. Therefore the
+next **execution** of this chain must occur with those local inputs, and its
+output must be reviewed before an ADATA installation command is issued.
+
+Relevant upstream source: [HAO input preparation](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/docs/inputs.md),
+[Intel donor extraction](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/pipeline/unpack/README.md),
+[kernel repair chain](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/tools/kernel-fixes/README.md).
