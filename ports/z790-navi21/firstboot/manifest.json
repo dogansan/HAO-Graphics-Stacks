@@ -1,7 +1,7 @@
 {
   "files": {
-    "INPUT-PRODUCTION.md": "7dc7af0962eaa7ddcaf7d5097627224ce6e6bbea0cc0b9623590677c70db5f78",
-    "README.md": "1b537b561a83b1d54e8267ae26fdeedbe26d4bcfa9b84b58a7eb2ecbadcb5dbe",
+    "INPUT-PRODUCTION.md": "2c86b5d9075b665021fb767749be6cd57416c265166dc6e091e8394008b03ac4",
+    "README.md": "36ebdbe49348f873375edac5da4c716653c75b89a021addf3996400b0593a3c0",
     "build_z790_image_only.sh": "0d2e8602459bf688f863f9e2fda4c4968beb71cfd4bf462363c60c4793e126bf",
     "canonical-input-hashes.json": "0edacf9b9e63c64c33a644ef788933b12dcf4a7da9b4787cb62631827d9aa9ef",
     "check_z790_input_rows.py": "8e180b5da5e57fe0d9938f0747b069761a9b2e5d7e94d3b528f8d0dbd437e548",
@@ -14,6 +14,7 @@
     "verify_exact_efi.py": "41a9fccdc0e25a6357dd5403f8ab3b3dd3d4e8a80f0ade1562089d36e37a87d9",
     "write_z790_audit.py": "3e7edfabfe50bdb66b1fd2b6d33155baa3dfd7370c4db6eb07a5c676b4fbd122",
     "z790-target-audit.json": "eb97f2f883be3b11237df2c0027a200d5e04f5af41aa790075dc9d2a7c686ca4",
+    "produce_hao_helpers.py": "2e537ab819a72b2ad950f8d66e92bd83e3d1e58e379df1ddf8165e2bc8527e0c",
     "produce_tahoe_donors.py": "35232f16ccdfb919219047bb3958b32d7f20d84b7a49e109930dddd1020c8c77",
     "collect_tahoe_boot_diagnostics.py": "fd77a41bb1c1070a49f2267d17ad519af5f43afc8ab4d94ed18ccc3bea3f1f9f"
   },

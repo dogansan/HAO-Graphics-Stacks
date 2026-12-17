@@ -233,6 +233,33 @@ Golden Gate inputs before deciding whether the difference is source selection,
 metadata or a distinct release variant. No physical deployment should be
 started from a boot role that failed its pinned check.
 
+## Fourth run: build four independent HAO helpers
+
+This batch can proceed while the boot-role variant is being reviewed. On the
+same Intel Tahoe 25G429 host, pull the Graphics update and run:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/produce_hao_helpers.py"
+python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/check_z790_input_rows.py" \
+  --hao "$HOME/z790-hao-work/hao-patcher" --hash
+```
+
+[`produce_hao_helpers.py`](produce_hao_helpers.py) invokes HAO's pinned
+`tools/asset-build/asset-build` separately for `display_state_shim`,
+`corewifi_compat`, `windowserver_filter_shim` and
+`corespotlight_compat_shim`. It hashes each resulting dylib against its HAO
+row **before** adding a store link, retains successful products if another
+helper fails, and never overwrites an existing product. The producer needs
+working Xcode/command-line compiler tools on the Tahoe host; a locally built
+binary that differs from the HAO pin is reported and left unlinked. Its only
+output folder is `/Volumes/HAOBUILD/z790-hao-inputs`; no image, EFI, snapshot
+or physical disk is a target. The following inventory exits nonzero while
+other rows are missing; send both outputs, including exact stopped-row text.
+Do not rebuild the eight previously checked Tahoe rows for this step.
+
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |
