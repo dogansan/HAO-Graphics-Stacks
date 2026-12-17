@@ -408,9 +408,52 @@ Runtime source commit before checkout. Run the wrapper above as the ordinary
 Tahoe user and enter the administrator password **only in that Terminal**.
 It resumes the existing partial Runtime payload; do not delete the payload,
 scratch inputs or ADATA. The CodeID source checkout left by the failed run
-is also reused. If either row still fails, send the complete output and the
-printed `make-on-mac.log` path; the expected successful inventory is **3
-missing, 0 mismatch**, all three missing rows being BootKC-dependent.
+is also reused. In dogansan's 17 December run, CodeID registered at
+`09790685...` and HAO generated all 2,905 Runtime files with zero missing
+or changed content. The inventory is now **3 missing, 2 mismatch**: the
+Runtime row and the native Tahoe donor row differ from their pinned hashes.
+The three missing rows are BootKC-dependent.
+
+## Eighth run: reconcile the two proven metadata differences
+
+The X299 Runtime row hash covers every entry's path, content **and mode**.
+The [published Runtime ledger](runtime-row-lines.txt) contains the exact
+2,923 hash-input lines from the source-built X299 Runtime, excluding only
+post-boot AOT. The ledger hashes to `7ebd3912...` itself and contains
+hashes and paths, no Apple binary content. A local reconstruction from the
+public Runtime archive plus the X299-generated stubs and dyld has identical
+entries and bytes, but 26 extracted entries have different permissions.
+Correcting only those 26 modes reproduces the X299 row hash exactly. The
+number and paths of dogansan's mode differences must still be measured on
+his Tahoe host; do not assume they are identical.
+
+The HAO store's `tahoe_native_donors` path is a symlink to his APFS scratch
+product. HAO's hash excludes `build.json` but includes Finder's root
+`.DS_Store`. The reported new `.DS_Store` can explain the donor mismatch;
+the actual scratch product must be hashed with only that file excluded to
+prove it. The [guarded reconciler](reconcile_runtime_and_native.py) checks
+both conditions. It changes no file content: it corrects Runtime modes only
+when all paths and bytes match the X299 ledger, and moves a root `.DS_Store`
+to a quarantine directory only when its exclusion alone reproduces HAO's
+native-donor pin. Any other difference stops that row for review.
+
+Run this **as the ordinary Tahoe user**, with no `sudo` and no repeat of the
+453-second Runtime producer:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/reconcile_runtime_and_native.py" --repair
+python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/check_z790_input_rows.py" \
+  --hao "$HOME/z790-hao-work/hao-patcher" --hash
+```
+
+Expected next inventory, only if both exact comparisons pass: **3 missing,
+0 mismatch, 0 X299-bound repair inputs**. Send the complete output if it
+differs. This stage uses only the local HAO store and scratch product; it
+does not touch an image, EFI, snapshot or the ADATA.
+
 The final [`check_z790_kit.py`](check_z790_kit.py) gate accepts only the
 published canonical hashes or the exact source-identified runtime and CodeID
 variant hashes; it still checks the payload bytes and rejects any other pin.
