@@ -630,6 +630,38 @@ Report the exact preflight stop if any row no longer matches; do not retarget
 or overwrite a mismatched input by hand. A successful bootstrap remains
 nonbootable until the Z790-specific repairs are produced and checked.
 
+**Fifth attempt, transient cryptex detach:** Dogansan reports that all seven
+directory rows normalized, `--stage-kit` passed, and assembly created the
+100 GiB file image. `02-golden-gate-userspace/kc-hook.sh` reached
+`cryptex.py:new_image`; `hdiutil detach /dev/disk32` returned busy (16) after
+formatting the raw OS image. He detached the two leftover images and preserved
+the stopped attempt. This does not establish a BootKC or a bootable image.
+The published Z790 source patch now retries only status 16, up to seven
+additional attempts three seconds apart, at all three cryptex detach sites.
+It does not force-detach a possibly active image; any persistent busy or
+other error remains fatal and logged. The guarded launcher checks that the
+HAO cryptex source exactly matches this public patch before staging.
+
+For dogansan's **already patched** HAO checkout, apply only the incremental
+delta and use a new attempt name. A fresh clone uses the complete canonical
+`hao-source-26b131.patch` and must not also apply the incremental delta:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+Z790_HAO="$HOME/z790-hao-work/hao-patcher"
+Z790_RETRY="$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/hao-cryptex-detach-retry.patch"
+git -C "$Z790_HAO" apply --check "$Z790_RETRY"
+git -C "$Z790_HAO" apply "$Z790_RETRY"
+Z790_BUILD_VOLUME=/Volumes/HAOIMG Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/build_z790_bootstrap.py" \
+  --attempt cryptex-retry-1
+```
+
+The output will be
+`/Volumes/HAOIMG/z790-hao-bootstrap-26B131-cryptex-retry-1`.
+Keep the previous partial folder for diagnosis. Neither the source delta nor
+this launcher writes the ADATA SU630.
+
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |

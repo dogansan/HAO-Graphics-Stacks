@@ -117,14 +117,14 @@ def main():
     patch_set = (hao / "pipeline/sets/dev-z790-bootstrap.txt").read_text().splitlines()
     if [line for line in patch_set if line and not line.startswith("#")] != EXPECTED_SET:
         fail("Bootstrap patch set changed; refusing an unknown assembly")
-    relative = "pipeline/golden-run"
-    actual_diff = subprocess.check_output([
-        "git", "-c", "diff.mnemonicPrefix=false", "-c", "diff.noprefix=false",
-        "-C", str(hao), "diff", "--no-ext-diff", "--no-textconv",
-        "--no-color", "--binary", "--unified=3", "--abbrev=7", "--src-prefix=a/",
-        "--dst-prefix=b/", "HEAD", "--", relative])
-    if actual_diff != published_diff(source, relative):
-        fail("pipeline/golden-run differs from the published Z790 board_reference patch")
+    for relative in ("pipeline/golden-run", "patches/golden-gate-userspace/src/cryptex.py"):
+        actual_diff = subprocess.check_output([
+            "git", "-c", "diff.mnemonicPrefix=false", "-c", "diff.noprefix=false",
+            "-C", str(hao), "diff", "--no-ext-diff", "--no-textconv",
+            "--no-color", "--binary", "--unified=3", "--abbrev=7", "--src-prefix=a/",
+            "--dst-prefix=b/", "HEAD", "--", relative])
+        if actual_diff != published_diff(source, relative):
+            fail(f"{relative} differs from the published Z790 source patch")
     relative = "pipeline/stages/golden-assemble.sh"
     tracked = subprocess.check_output(["git", "-C", str(hao), "show", f"HEAD:{relative}"])
     if (hao / relative).read_bytes() != tracked:

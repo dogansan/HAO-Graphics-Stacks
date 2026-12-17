@@ -35,7 +35,12 @@ git apply "$Z790_WORK/HAO-Graphics-Stacks/ports/z790-navi21/hao-source-26b131.pa
 
 The patch adds the `z790_navi21` target, a board-reference EFI build path,
 and a nonbootable `dev-z790-bootstrap` assembly for deriving this board's
-BootKC-dependent kernel repairs. It does not supply those repairs. Do not
+BootKC-dependent kernel repairs. It also includes a bounded cryptex image
+detach retry for transient busy status 16. Dogansan's checkout, which already
+had the older Z790 patch applied, uses the
+[`firstboot/hao-cryptex-detach-retry.patch`](firstboot/hao-cryptex-detach-retry.patch)
+incremental delta once; a fresh checkout must not apply it a second time.
+It does not supply those repairs. Do not
 use the X299 repair artifacts as Z790 inputs. The patch targets the pinned
 HAO commit. Do not apply it to a different HAO revision without
 reviewing the diff and rerunning the source checks.

@@ -1,0 +1,60 @@
+diff --git a/patches/golden-gate-userspace/src/cryptex.py b/patches/golden-gate-userspace/src/cryptex.py
+index b2a5822..19e8188 100644
+--- a/patches/golden-gate-userspace/src/cryptex.py
++++ b/patches/golden-gate-userspace/src/cryptex.py
+@@ -12,6 +12,7 @@ import shutil
+ import stat
+ import subprocess
+ import sys
++import time
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ from macho import combine
+@@ -51,6 +52,20 @@ def run(*args, output=False):
+     subprocess.run(command, check=True)
+ 
+ 
++def detach_image(device):
++    """Retry a transient busy image; never force-detach an image being written."""
++    for attempt in range(1, 9):
++        try:
++            run('hdiutil', 'detach', device)
++            return
++        except subprocess.CalledProcessError as error:
++            if error.returncode != 16 or attempt == 8:
++                raise
++            print(f'hdiutil detach {device}: busy (16), retry {attempt}/7 in 3 s',
++                  file=sys.stderr, flush=True)
++            time.sleep(3)
++
++
+ def disk_info(device):
+     return plistlib.loads(run('diskutil', 'info', '-plist', device, output=True))
+ 
+@@ -65,7 +80,7 @@ def image_mount(image, folder, writable=False):
+     try:
+         yield folder
+     finally:
+-        run('hdiutil', 'detach', device)
++        detach_image(device)
+ 
+ 
+ def protected(path, keep):
+@@ -212,7 +227,7 @@ def seal_image(image):
+         if sealed not in ('Yes', True):
+             raise RuntimeError(f'{image}: volume not sealed after apfs_prepare_cryptex ({sealed!r})')
+     finally:
+-        run('hdiutil', 'detach', whole)
++        detach_image(whole)
+     return next((line for line in out.splitlines() if 'root hash' in line.lower()), out.strip()[-200:])
+ 
+ 
+@@ -230,7 +245,7 @@ def new_image(work, size, like):
+         run(f'{APFS_RESOURCES}/newfs_apfs',
+             '-i', '-U', metadata.st_uid, '-G', metadata.st_gid, '-v', volume_name, whole)
+     finally:
+-        run('hdiutil', 'detach', whole)
++        detach_image(whole)
+ 
+ 
+ CRYPTEX_KEEP = {'.fseventsd', '.Spotlight-V100', '.Trashes'}
