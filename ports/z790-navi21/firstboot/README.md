@@ -1,5 +1,8 @@
 # Z790 first-boot EFI and image-only handoff
 
+The [current Z790 build path](../BUILD-PATH.md) is the ordered entry point.
+This page inventories the first-boot source and its checks.
+
 ## Installation status and next owner
 
 **Do not erase the ADATA yet.** The Z790 source plan and first-boot EFI pass

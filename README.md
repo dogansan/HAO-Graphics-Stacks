@@ -8,6 +8,10 @@ source is linked here. The Radeon VII helpers have a physical result on our
 X299; Intel results are attributed to their original testers. This repository
 does not provide an installable EFI for every listed GPU.
 
+For the experimental Z790 / RX 6800 XT work, start with the
+[current build path](ports/z790-navi21/BUILD-PATH.md). It distinguishes the
+verified input preparation from the still-unbuilt Z790 image and GPU stack.
+
 For maintenance and contributions, see [UPDATING](UPDATING.md) and
 [CONTRIBUTING](CONTRIBUTING.md). Every PR receives an offline manifest, licence
 and checksum check; hardware claims require a separate human review.
@@ -19,7 +23,7 @@ and checksum check; hardware claims require a separate human review.
 | Intel HD Graphics 5500 (`8086:1616`, Broadwell) | [litemint09's Golden Gate walkthrough and hardware record](stacks/INTEL-IGPU.md#intel-hd-graphics-5500-broadwell) | **Contributor-reported boot** on an i5-5200U laptop through HAO generic software graphics; no HD 5500 acceleration demonstrated. |
 | Radeon VII | [Source and tested helper binaries](drivers/radeon-vii-26b131/README.md) and [full X299 build path](stacks/RADEON-VII.md) | **Physically tested** on our X299; local Apple Vega 20 driver inputs required. |
 | RX 580/590; Vega 56/64; RX 5700/5700 XT; RX 6600/6600 XT/6650 XT | [Apple Tahoe donor route](stacks/APPLE-DONOR.md) | Donor IDs inspected; these cards are **not HAO-tested**. |
-| RX 6800/6800 XT/6900 XT/6950 XT | [Navi 21 offline userspace overlay](stacks/NAVI21.md), [Z790 HAO source/EFI build path](ports/z790-navi21/README.md) and [reproducible first-boot source](ports/z790-navi21/firstboot/README.md) | `1002:73bf` kernel donor and userspace candidate checked offline; Z790 first-boot EFI passes static validation, but no installed or HAO-tested RX 6800 stack. |
+| RX 6800/6800 XT/6900 XT/6950 XT | [Navi 21 offline userspace overlay](stacks/NAVI21.md), [Z790 current build path](ports/z790-navi21/BUILD-PATH.md) and [first-boot source](ports/z790-navi21/firstboot/README.md) | `1002:73bf` kernel donor and userspace candidate checked offline; Z790 first-boot EFI passes static validation, but no installed or HAO-tested RX 6800 stack. |
 | RX 6700/6750; RX 6400/6500 | [NullMoth Navi 22/24 source](stacks/NAVI22-24.md) | Experimental upstream source; **not HAO-tested**. |
 | RX 7000 series, including RX 7700 XT and RX 7800 XT (Navi 32) | [NullMoth RDNA 3 port and RX4Darwin source](stacks/RDNA3.md) | Experimental upstream source; **not HAO-tested**. Navi 32 still has an upstream Vulkan table gap. |
 | RX 9060/9070 families | [RX4Darwin releases and source](stacks/RDNA4.md) | Upstream has its own hardware results; **not HAO-tested**. |

@@ -1,5 +1,9 @@
 # Z790 / RX 6800 XT HAO port: source and EFI build path
 
+**Start with the [current build path](BUILD-PATH.md).** It gives the valid
+sequence and current stop point. This page describes the port's source and
+hardware context.
+
 **Experimental source candidate for bringing up Golden Gate on Z790.** The
 board-reference EFI build step and OpenCore schema validation pass offline.
 No complete HAO `26B131` Z790 image, physical boot, visible RX 6800 XT output
@@ -29,7 +33,7 @@ inputs. BIOS version, GPU PCI path, ACPI namespace, USB map and connector
 routing must be checked on each machine; matching parts alone do not prove
 that the resulting image will boot or accelerate the GPU.
 
-Start with the [exact offline steps](STEP-BY-STEP.md). They cover the pinned
+The [exact offline steps](STEP-BY-STEP.md) cover the pinned
 HAO source, public handoff verification, local EFI generation, checksum
 locking, base-EFI validation and the remaining gates before a physical test.
 The [configuration audit ledger](CONFIG-AUDIT-20261216.md) itemizes the

@@ -1,5 +1,9 @@
 # Z790 / RX 6800 XT: exact offline steps
 
+For the current end-to-end sequence and stop point, start with the
+[Z790 build path](BUILD-PATH.md). This page supplies the offline source and
+hardware-reference steps, including older base-EFI audit evidence.
+
 These steps reproduce the **source check and base-EFI check** completed for
 dogansan's ASUS ROG Maximus Z790 Dark Hero, Core i5-14600K and Gigabyte RX
 6800 XT (`1002:73bf`, revision `c1`). They do not install Golden Gate or
@@ -22,6 +26,7 @@ Z790_WORK="$HOME/z790-hao-work"
 mkdir -p "$Z790_WORK"
 git clone https://github.com/kgp-macPro/HAO-Graphics-Stacks.git "$Z790_WORK/HAO-Graphics-Stacks"
 git clone https://github.com/lythka/hao-patcher.git "$Z790_WORK/hao-patcher"
+git -C "$Z790_WORK/hao-patcher" fetch origin b3367205d7244fb4289a186cb487fea3f3a40235
 git -C "$Z790_WORK/hao-patcher" checkout --detach b3367205d7244fb4289a186cb487fea3f3a40235
 cd "$Z790_WORK/hao-patcher"
 git apply --check "$Z790_WORK/HAO-Graphics-Stacks/ports/z790-navi21/hao-source-26b131.patch"
@@ -34,6 +39,8 @@ BootKC-dependent kernel repairs. It does not supply those repairs. Do not
 use the X299 repair artifacts as Z790 inputs. The patch targets the pinned
 HAO commit. Do not apply it to a different HAO revision without
 reviewing the diff and rerunning the source checks.
+The explicit fetch is required because a fresh clone of the current HAO
+default branch may not contain that historical commit's tree.
 
 ## 2. Verify the public handoff and source plan
 
