@@ -4,11 +4,11 @@ This is the source-build checklist for dogansan's **first, software-framebuffer
 boot** on the ASUS Z790 Dark Hero. It is not a Navi 21 acceleration stack.
 The three complete Apple archives have been reported with matching SHA-256
 values. The private first-boot EFI and OpenCore configuration checks passed.
-Dogansan's latest reported inventory is **3 missing, 2 mismatched, 0
-X299-bound repair inputs**. CodeID is registered, and HAO generated all
-2,905 Runtime files. The Runtime row hash and native Tahoe donor row hash
-still differ; the [eighth run](#eighth-run-reconcile-the-two-proven-metadata-differences)
-checks those differences. The three missing rows depend on the linked Z790
+Dogansan's latest reported inventory is **3 missing, 1 mismatched, 0
+X299-bound repair inputs**. CodeID and all 2,905 Runtime files are verified;
+the complete Runtime row now matches the X299 hash. Only the native Tahoe
+donor row still differs. The [eighth run](#eighth-run-reconcile-the-two-proven-metadata-differences)
+checks that remaining difference. The three missing rows depend on the linked Z790
 BootKC. Earlier runs had five absent inputs, then a partial Runtime and no
 CodeID; those historical results are recorded below. An absent row can mean
 an available archive has not yet been registered; it does not necessarily
@@ -413,8 +413,8 @@ It resumes the existing partial Runtime payload; do not delete the payload,
 scratch inputs or ADATA. The CodeID source checkout left by the failed run
 is also reused. In dogansan's 17 December run, CodeID registered at
 `09790685...` and HAO generated all 2,905 Runtime files with zero missing
-or changed content. The inventory is now **3 missing, 2 mismatch**: the
-Runtime row and the native Tahoe donor row differ from their pinned hashes.
+or changed content. The inventory at that moment was **3 missing, 2 mismatched**:
+the Runtime row and the native Tahoe donor row differed from their pinned hashes.
 The three missing rows are BootKC-dependent.
 
 ## Eighth run: reconcile the two proven metadata differences
@@ -426,19 +426,21 @@ post-boot AOT. The ledger hashes to `7ebd3912...` itself and contains
 hashes and paths, no Apple binary content. A local reconstruction from the
 public Runtime archive plus the X299-generated stubs and dyld has identical
 entries and bytes, but 26 extracted entries have different permissions.
-Correcting only those 26 modes reproduces the X299 row hash exactly. The
-number and paths of dogansan's mode differences must still be measured on
-his Tahoe host; do not assume they are identical.
+Correcting only those 26 modes reproduces the X299 row hash exactly. On
+dogansan's Tahoe host, the guard found 27 mode differences, no missing or
+extra entries and no content differences. It corrected those 27 modes and
+the entire Runtime row matched `7ebd3912...`.
 
 The HAO store's `tahoe_native_donors` path is a symlink to his APFS scratch
-product. HAO's hash excludes `build.json` but includes Finder's root
-`.DS_Store`. The reported new `.DS_Store` can explain the donor mismatch;
-the actual scratch product must be hashed with only that file excluded to
-prove it. The [guarded reconciler](reconcile_runtime_and_native.py) checks
-both conditions. It changes no file content: it corrects Runtime modes only
-when all paths and bytes match the X299 ledger, and moves a root `.DS_Store`
-to a quarantine directory only when its exclusion alone reproduces HAO's
-native-donor pin. Any other difference stops that row for review.
+product. HAO's hash excludes `build.json` but includes Finder's `.DS_Store`
+at every depth. Dogansan found Finder files in the root and several nested
+payload folders. Excluding only the root file did **not** restore the donor
+hash, so the first guard correctly left the donor untouched. The updated
+[guarded reconciler](reconcile_runtime_and_native.py) enumerates all
+`.DS_Store` files in this donor tree and computes the hypothetical hash with
+only those files excluded. It moves them to a separate quarantine directory
+only if that hash equals HAO's original `b29646a7...` pin. It never changes
+donor file content. Any other difference stops the donor row for review.
 
 Run this **as the ordinary Tahoe user**, with no `sudo` and no repeat of the
 453-second Runtime producer:
@@ -512,9 +514,10 @@ does not accept the X299 variant.
 The published HAO patch and EFI path pass offline checks. The local X299
 workspace has 22 core rows present but **three X299-named repair rows**;
 its staged Z790 kit has no prelinked BootKC and is not an installable image.
-Dogansan's 17 December report has 3 missing rows and 2 hash mismatches.
-The guarded eighth run above addresses only those two mismatches; the three
-missing rows still require a linked Z790 BootKC. Neither workspace has completed
+Dogansan's latest report has 3 missing rows and 1 native-donor hash mismatch.
+The Runtime mismatch is resolved. The guarded eighth run above addresses the
+remaining donor mismatch; the three missing rows still require a linked Z790
+BootKC. Neither workspace has completed
 steps 1–4 above for his board. There is no verified Z790 image, final EFI,
 Finder boot or physical Z790 result to release. The X299 host lacks a complete
 local 26B131 IPSW and is currently booted into Golden Gate, while dogansan's

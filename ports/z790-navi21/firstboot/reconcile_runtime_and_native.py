@@ -5,8 +5,8 @@ The runtime ledger is the exact HAO lock.py hash input measured from the
 source-built, physically booted X299 26B131 runtime, excluding its post-boot
 AOT directory. It contains paths, modes and SHA-256 values, no Apple bytes.
 Only file/directory permissions may be changed in the runtime. In the native
-Tahoe donor row, only a root .DS_Store may be moved out after proving that
-its exclusion alone yields the pinned row hash. Nothing targets an EFI,
+Tahoe donor row, Finder's .DS_Store files at any depth may be moved out after
+proving that their exclusion alone yields the pinned row hash. Nothing targets an EFI,
 image, snapshot or physical disk.
 """
 
@@ -19,9 +19,11 @@ from pathlib import Path
 import platform
 import re
 import runpy
+import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 
 
 HERE = Path(__file__).resolve().parent
@@ -155,32 +157,51 @@ def native(hao: Path, scratch: Path, lock: dict, repair: bool) -> bool:
     if current == NATIVE_SHA:
         print("Native donor row: MATCH", current)
         return True
-    metadata = expected_source / ".DS_Store"
+    metadata = []
+    for parent, dirs, names in os.walk(expected_source):
+        dirs.sort()
+        for name in sorted(names):
+            if name == ".DS_Store":
+                metadata.append(Path(parent) / name)
+    relative = tuple(path.relative_to(expected_source).as_posix() for path in metadata)
     exclusions = lock["without"](str(folder), "tahoe_native_donors")
     hypothetical = lock["content_sha256"](str(destination),
-                                           without=exclusions + (".DS_Store",))
+                                           without=exclusions + relative)
     print("Native donor row:", current, "expected", NATIVE_SHA)
-    print("Native donor hash without root .DS_Store:", hypothetical)
-    if (hypothetical != NATIVE_SHA or not metadata.is_file() or metadata.is_symlink()
-            or metadata.lstat().st_uid != os.geteuid()):
-        print("Native donor mismatch is not proven to be only root .DS_Store; nothing moved")
+    print(f"Finder files found: {len(metadata)}")
+    for path in relative[:30]:
+        print("  .DS_Store:", path)
+    print("Native donor hash without those Finder files:", hypothetical)
+    if (hypothetical != NATIVE_SHA or not metadata or expected_source.is_symlink()
+            or any(not stat.S_ISREG(path.lstat().st_mode)
+                   or path.lstat().st_uid != os.geteuid() for path in metadata)):
+        print("Native donor mismatch is not proven to be only these Finder files; nothing moved")
         return False
     if not repair:
-        print("Root .DS_Store alone explains this mismatch; use --repair to move it to quarantine")
+        print("Finder files alone explain this mismatch; use --repair to move them to quarantine")
         return False
     quarantine = scratch / "z790-hao-inputs/.hash-quarantine"
     quarantine.mkdir(mode=0o700, exist_ok=True)
     if quarantine.is_symlink() or quarantine.stat().st_uid != os.geteuid():
         fail("Unexpected native donor quarantine directory")
-    saved = quarantine / ("native-root-DS_Store-" + file_hash(metadata)[:16])
-    if saved.exists():
-        fail(f"Quarantine destination already exists: {saved}")
-    metadata.rename(saved)
-    if lock["row_hash"](str(folder), "tahoe_native_donors", str(destination)) != NATIVE_SHA:
-        if not metadata.exists():
-            saved.rename(metadata)
-        fail("Native donor still differs; .DS_Store restored")
-    print(f"Native donor row: MATCH {NATIVE_SHA}; Finder metadata retained at {saved}")
+    transaction = Path(tempfile.mkdtemp(prefix="native-dsstore-", dir=quarantine))
+    moved = []
+    try:
+        for source, rel in zip(metadata, relative):
+            saved = transaction / rel
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            source.rename(saved)
+            moved.append((source, saved))
+        if lock["row_hash"](str(folder), "tahoe_native_donors", str(destination)) != NATIVE_SHA:
+            fail("Native donor still differs after Finder files were moved")
+    except Exception:
+        for source, saved in reversed(moved):
+            if source.exists():
+                fail(f"Finder recreated {source}; saved files retained at {transaction}")
+            saved.rename(source)
+        shutil.rmtree(transaction)
+        raise
+    print(f"Native donor row: MATCH {NATIVE_SHA}; {len(moved)} Finder files retained at {transaction}")
     return True
 
 
