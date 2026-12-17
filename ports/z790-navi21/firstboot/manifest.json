@@ -11,16 +11,16 @@
     "build_z790_image_only.sh": "0d2e8602459bf688f863f9e2fda4c4968beb71cfd4bf462363c60c4793e126bf",
     "produce_hao_helpers.py": "611e601ba87ce357649b41fdd99e361543c3dd4093be27c55c1007aa35fab904",
     "register_userspace_and_kernel.py": "e980c9e94ee7ba54c7b2f551c7042aff68ba0c5d404ac9f4249475de56375821",
-    "README.md": "8fe7ddab5433cde45076b9322faa3fc114a99a420af8c4c729a5ddbe3d8a7acd",
+    "README.md": "5e3c292b14c31e9730c45290a0cf4be5948a9c61050aeca6b97be49ee828e99e",
     "verify_exact_efi.py": "41a9fccdc0e25a6357dd5403f8ab3b3dd3d4e8a80f0ade1562089d36e37a87d9",
     "canonical-input-hashes.json": "0edacf9b9e63c64c33a644ef788933b12dcf4a7da9b4787cb62631827d9aa9ef",
     "check_z790_kit.py": "099cba9a64415e0e163c272ce9f3348231ac1486ace525b889508ebd0a7068a1",
     "collect_tahoe_boot_diagnostics.py": "fd77a41bb1c1070a49f2267d17ad519af5f43afc8ab4d94ed18ccc3bea3f1f9f",
     "personalize_z790_efi.py": "9388827f9dade4dde5a1099ca281798963258e68477fdc62ac356a668e8e560a",
-    "INPUT-PRODUCTION.md": "8d61277dc30fa1e80393c84eb347bd9f564c5542f03ad32bf92a750474040f19",
+    "INPUT-PRODUCTION.md": "d990a76bf5005511d48c90971b5a9408282adc0585cc6bd2bb75083c93082083",
     "check_z790_input_rows.py": "8e180b5da5e57fe0d9938f0747b069761a9b2e5d7e94d3b528f8d0dbd437e548",
     "verified-local-variants.json": "a3ae7ffe784f575e69970c351236d19050438d615a6e95647bf55bc0d9e41faa",
-    "produce_runtime_support.py": "27bd459acedbe78de792e51afacfd1823fe74ec04531b7f3be7569fff89a5a71"
+    "produce_runtime_support.py": "7d57eea4725fafaf9312eca953b45f359915533908f9861187c21a60b9187f59"
   },
   "schema": 1
 }

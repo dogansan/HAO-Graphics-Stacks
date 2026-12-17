@@ -1,9 +1,9 @@
 #!/usr/bin/env python3.14
-"""Produce the two remaining collection-independent HAO inputs on Tahoe.
+"""Produce collection-independent HAO inputs on Tahoe.
 
-This builds codeid_carrier from pinned hao-runtime source and completes
-hao_runtime from the pinned public archive and Apple images already registered
-in the HAO store. It has no image, EFI, snapshot, or physical-disk target.
+This builds codeid_carrier from pinned hao-runtime source. Given the exact
+official archive, it also completes hao_runtime from Apple images already
+registered in the HAO store. It has no image, EFI, snapshot or disk target.
 """
 
 import argparse
@@ -13,9 +13,9 @@ import os
 from pathlib import Path
 import platform
 import runpy
+import shutil
 import subprocess
 import sys
-import urllib.request
 
 
 HAO_COMMIT = "b3367205d7244fb4289a186cb487fea3f3a40235"
@@ -92,7 +92,7 @@ def codeid(hao, scratch, lock):
     print(f"Registered {name}: {expected}", flush=True)
 
 
-def runtime(hao, scratch, lock):
+def runtime(hao, scratch, lock, supplied_archive):
     name = "hao_runtime"
     if checked(hao, lock, name):
         print(f"Already verified {name}", flush=True)
@@ -100,9 +100,11 @@ def runtime(hao, scratch, lock):
     folder, expected, destination = row(hao, lock, name)
     classes = json.loads((hao / "pipeline/release-classes.json").read_text())["rows"]
     spec = classes[name]
-    url, archive_hash = spec["url"], spec["source_sha256"]
-    if not url.startswith("https://github.com/lythka/hao-runtime/releases/download/"):
-        fail("The pinned HAO runtime URL changed")
+    archive_hash = spec["source_sha256"]
+    if not supplied_archive.is_file() or supplied_archive.is_symlink():
+        fail("The supplied runtime archive is not a regular file")
+    if sha256(supplied_archive) != archive_hash:
+        fail("The supplied runtime archive does not match HAO's pinned source hash")
     cache = scratch / "hao-runtime-release-cache" / "sha256"
     cache.mkdir(parents=True, exist_ok=True)
     archive = cache / archive_hash
@@ -112,11 +114,8 @@ def runtime(hao, scratch, lock):
     else:
         temporary = cache / (archive_hash + f".partial-{os.getpid()}")
         try:
-            with urllib.request.urlopen(url, timeout=120) as response, temporary.open("xb") as out:
-                if not response.url.startswith("https://"):
-                    fail("Runtime archive redirected outside HTTPS")
-                for block in iter(lambda: response.read(8 << 20), b""):
-                    out.write(block)
+            with supplied_archive.open("rb") as source, temporary.open("xb") as out:
+                shutil.copyfileobj(source, out, 8 << 20)
             if sha256(temporary) != archive_hash:
                 fail("Runtime archive does not match HAO's source hash")
             temporary.replace(archive)
@@ -147,6 +146,8 @@ def main():
     parser.add_argument("--work", type=Path, default=Path.home() / "z790-hao-work")
     parser.add_argument("--scratch", type=Path,
                         default=Path(os.environ.get("Z790_SCRATCH", "/Volumes/HAOBUILD")))
+    parser.add_argument("--runtime-archive", type=Path,
+                        help="optional official HAO public runtime archive with its exact pinned SHA-256")
     args = parser.parse_args()
     work = args.work.resolve(strict=True)
     scratch_volume = args.scratch.resolve(strict=True)
@@ -170,15 +171,23 @@ def main():
         if row(hao, lock, name)[1] != pins[name]["sha256"]:
             fail(f"{name} HAO pin differs from the public record")
     errors = []
-    for name, producer in (("codeid_carrier", codeid), ("hao_runtime", runtime)):
+    try:
+        codeid(hao, scratch, lock)
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+        print(f"Stopped independent codeid_carrier: {error}", file=sys.stderr, flush=True)
+        errors.append("codeid_carrier")
+    if args.runtime_archive:
         try:
-            producer(hao, scratch, lock)
+            runtime(hao, scratch, lock, args.runtime_archive.resolve(strict=True))
         except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
-            print(f"Stopped independent {name}: {error}", file=sys.stderr, flush=True)
-            errors.append(name)
+            print(f"Stopped independent hao_runtime: {error}", file=sys.stderr, flush=True)
+            errors.append("hao_runtime")
+    else:
+        print("hao_runtime skipped: the pinned public archive URL currently returns HTTP 404; "
+              "no substitute runtime is accepted", flush=True)
     if errors:
         fail("Unresolved runtime-support rows: " + ", ".join(errors))
-    print("Two collection-independent support rows verified; no image, EFI or physical disk was used.")
+    print("Requested support rows verified; no image, EFI or physical disk was used.")
 
 
 if __name__ == "__main__":

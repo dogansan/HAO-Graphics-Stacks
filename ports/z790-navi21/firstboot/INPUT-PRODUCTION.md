@@ -356,8 +356,14 @@ keep that product separate and send the full output; do not edit the pin.
 ## Seventh run: code identity and runtime support
 
 These are the remaining two inputs that do not depend on a linked Z790
-BootKC. On the same Intel Tahoe host, use the public producer and then rerun
-the hashed inventory:
+BootKC. **The archive URL pinned by HAO's `release-classes.json` currently
+returns HTTP 404** (checked 17 December). An independently created local
+archive at the same `5a7d3fc` source commit has a **different archive hash,
+payload-manifest hash and runtime row hash**; it is not the pinned asset.
+Do not silently substitute it. The next command produces only
+`codeid_carrier` from its pinned source. It skips the runtime until the exact
+archive is obtained or a separately audited runtime variant is prepared.
+On the same Intel Tahoe host, run the producer and rerun the hashed inventory:
 
 ```sh
 git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
@@ -371,15 +377,16 @@ python3.14 -I \
 [`produce_runtime_support.py`](produce_runtime_support.py) checks the source
 commit, Tahoe host and APFS scratch location. It obtains the exact
 `33a0a040` hao-runtime source commit and uses HAO's `asset-build` for
-`codeid_carrier`; only HAO's existing row hash is accepted. Independently,
-it downloads the public `5a7d3fc` runtime archive at HAO's pinned SHA-256,
+`codeid_carrier`; only HAO's existing row hash is accepted. If the **exact**
+official runtime archive is later available locally, pass
+`--runtime-archive PATH`: the producer checks its HAO-pinned archive SHA-256,
 uses HAO's `pipeline/place` to unpack it and `pipeline/make-on-mac` to fill
 and verify the Apple-derived stubs and dyld from the already registered
-26B131 userspace images. Neither a changed helper nor an incomplete runtime
-payload is silently accepted. If both succeed, only the three
-BootKC-dependent repair rows should remain missing. This producer does not
-write an image, boot EFI, APFS snapshot or physical disk. Share the complete
-output if either producer stops; do not substitute the X299 runtime payload.
+26B131 userspace images. The alternate local archive is not accepted. With
+code identity alone, the expected inventory is **4 missing**. With both rows
+verified, only the three BootKC-dependent repair rows should remain. This
+producer does not write an image, boot EFI, APFS snapshot or physical disk.
+Share the complete output if either producer stops.
 
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
