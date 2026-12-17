@@ -4,7 +4,7 @@ This is the source-build checklist for dogansan's **first, software-framebuffer
 boot** on the ASUS Z790 Dark Hero. It is not a Navi 21 acceleration stack.
 The three complete Apple archives have been reported with matching SHA-256
 values. The private first-boot EFI and OpenCore configuration checks passed.
-At the last report, HAO still found **22 absent core input rows**: 19
+At the last report, HAO still found **17 absent core input rows**: 14
 machine-independent inputs and three BootKC-dependent repair inputs. An absent
 row can mean an available archive has not yet been registered; it does not
 necessarily mean another download is required.
@@ -27,6 +27,25 @@ and `darwin27_kernel` at
 The immediately following full input inventory reported **22 missing, zero
 mismatches, zero X299-bound repair inputs**. These are his terminal results;
 the private host store has not been independently inspected from this machine.
+
+**Third producer result reported by dogansan:** The 25G342 installer and KDK
+matched their full SHA-256 pins; `donor-inputs` reported 62 found, zero required
+or optional missing, and eight target-native versus 43 donor roots. The
+`tahoe_kmutil`, `tahoe_basesystem`, `tahoe_native_donors`,
+`tahoe_extensions_donors` and `tahoe_driverkit_donors` core rows matched
+their canonical hashes and were registered; the Tahoe OS cache also matched
+and was registered. `tahoe_boot_donors` was produced with 134 files and
+89,291,041 regular bytes but its row hash was
+`cc52dedc2341adffe61164d15a35fb826b99f5587d7d15ccf09f67e5f26432a1`
+rather than pinned
+`02a2dd2a6f8d15f2d3bd8b812180e3893e5b224ccdb85230a004f7932932a794`.
+Its manifest SHA-256 was
+`04291f33a6384161bb2874402b409ceffcc69db026dd8fff18896b16a7d7c0e0`.
+The producer stopped before linking this row; Recovery and the collection
+builder were not attempted. The next inventory showed **17 missing, zero
+mismatch, zero X299-bound** rows. All products were preserved on HAOBUILD;
+ADATA was untouched. This is the tester's report, pending review of the
+small text manifests. Do not edit the boot row's canonical hash to accept it.
 
 The exact row names and SHA-256 pins are in
 [`canonical-input-hashes.json`](canonical-input-hashes.json). The producer
@@ -151,6 +170,31 @@ producer and inventory output, and `report.txt` from
 `/Volumes/HAOBUILD/z790-hao-inputs/donor-inputs-25G342-26B131` if extraction
 reports a missing requirement.
 
+### Boot donor mismatch: preserve and compare
+
+The first third-stage run stopped at the boot-donor hash above. A revised
+producer now continues independent Recovery and Tahoe collection-builder
+roles even when a boot role does not match; it still refuses to link a
+mismatching row and exits nonzero after reporting all unresolved roles. Pull
+the latest Graphics revision and rerun the same `produce_tahoe_donors.py`
+command. Completed products are checked and reused; the mismatching boot
+folder is preserved. Then run the input inventory again.
+
+For diagnosis, package **only four small text records** with:
+
+```sh
+Z790_SCRATCH=/Volumes/HAOBUILD python3 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/collect_tahoe_boot_diagnostics.py"
+```
+
+The new `z790-tahoe-boot-diagnostics.zip` in
+`/Volumes/HAOBUILD/z790-hao-inputs` contains the donor recipe, Preboot map,
+boot-role manifest and build record. It contains no EFI, installer, KDK or
+Apple binary payload. Compare those records with the same pinned Tahoe and
+Golden Gate inputs before deciding whether the difference is source selection,
+metadata or a distinct release variant. No physical deployment should be
+started from a boot role that failed its pinned check.
+
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |
@@ -197,7 +241,7 @@ reports a missing requirement.
 The published HAO patch and EFI path pass offline checks. The local X299
 workspace has 22 core rows present but **three X299-named repair rows**;
 its staged Z790 kit has no prelinked BootKC and is not an installable image.
-Dogansan's last report has 22 missing rows. Neither workspace has completed
+Dogansan's last report has 17 missing rows. Neither workspace has completed
 steps 1–4 above for his board. There is no verified Z790 image, final EFI,
 Finder boot or physical Z790 result to release. The X299 host lacks a complete
 local 26B131 IPSW and is currently booted into Golden Gate, while dogansan's

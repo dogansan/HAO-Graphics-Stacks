@@ -240,16 +240,29 @@ def main():
     link(cache_dest.parent, os_cache.parent)
     lock["path"](str(tahoe), "tahoe_os_cache_x86_64h")
 
+    independent_errors = []
     for role in ("native", "extensions", "driverkit", "boot", "recovery"):
-        ensure_role(hao, inputs, donor, role, lock, golden, pins)
+        try:
+            ensure_role(hao, inputs, donor, role, lock, golden, pins)
+        except (SystemExit, subprocess.CalledProcessError) as error:
+            print(f"Stopped independent {role} role: {error}", file=sys.stderr, flush=True)
+            independent_errors.append(role)
     builder = inputs / "tahoe-kc-builder-25G342"
-    if not builder.exists():
-        run(sys.executable, "-I", hao / "pipeline/unpack/kc-builder", builder,
-            "--inputs", tahoe)
-    builder_file = builder / "libKernelCollectionBuilder.dylib"
-    builder_dest = checked(lock, tahoe, "tahoe_kc_builder", builder_file, pins)
-    link(builder_dest.parent, builder)
-    lock["path"](str(tahoe), "tahoe_kc_builder")
+    try:
+        if not builder.exists():
+            run(sys.executable, "-I", hao / "pipeline/unpack/kc-builder", builder,
+                "--inputs", tahoe)
+        builder_file = builder / "libKernelCollectionBuilder.dylib"
+        builder_dest = checked(lock, tahoe, "tahoe_kc_builder", builder_file, pins)
+        link(builder_dest.parent, builder)
+        lock["path"](str(tahoe), "tahoe_kc_builder")
+    except (SystemExit, subprocess.CalledProcessError) as error:
+        print(f"Stopped independent Tahoe collection builder: {error}",
+              file=sys.stderr, flush=True)
+        independent_errors.append("tahoe_kc_builder")
+    if independent_errors:
+        fail("Verified matching inputs were kept; independent rows still need review: "
+             + ", ".join(independent_errors))
     print("Eight core Tahoe input rows plus the OS cache verified; ADATA was not used.")
 
 
