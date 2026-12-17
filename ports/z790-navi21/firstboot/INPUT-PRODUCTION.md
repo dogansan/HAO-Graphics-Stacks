@@ -662,6 +662,41 @@ The output will be
 Keep the previous partial folder for diagnosis. Neither the source delta nor
 this launcher writes the ADATA SU630.
 
+**Completed bootstrap reported by dogansan:** With Graphics commit `458c2af`
+and the incremental cryptex retry applied, the named `cryptex-retry-1` run
+completed. The 100 GiB file image was assembled and detached; the BootKC is
+68,108,288 bytes with SHA-256
+`ac43e1fe47a5debbeaae645f966df3d9a892dd91ccaee5b51e6a981e129a87db`.
+The [sanitized report](bootstrap-report-20261217.json) records the kit and
+assembly hashes. This is a **nonbootable bootstrap**; no ADATA write or physical
+test has occurred. The reported hashes are independently rechecked from
+dogansan's local files by the next producer.
+
+## Tenth run: derive all three Z790 kernel-repair inputs
+
+On dogansan's Tahoe `25G429` host, after the completed bootstrap above, run
+the following as the normal user. The producer uses the staged 25G342 KDK
+from that very kit, the registered 26B131 kernel and read-only RosettaOS
+cache, and that bootstrap's measured BootKC:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/produce_z790_kernel_repairs.py" \
+  --attempt repair-1
+```
+
+The script runs HAO `kdk-donors`, `complete-profile`, `commpage-kext`,
+`build-repairs`, `repair-binding profile` and `repair-binding bind` in order.
+It checks the IntelCommpage signature and tests the binding against the same
+reference collection. Only after every producer succeeds does it register
+`intel_commpage_abi`, `kernel_repair_efi` and `kernel_repair_binding` in the
+local HAO input table, preserving the original row text for recovery. A stopped
+run retains its log and artifacts. Use a new `--attempt` value for another
+run; do not overwrite a partial one. The output evidence reports all three
+local row hashes. This is still a file-only source-production step and never
+targets the ADATA SU630.
+
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |

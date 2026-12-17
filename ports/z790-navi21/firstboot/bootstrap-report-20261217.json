@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "reporter": "dogansan",
+  "verification": "Reported from the tester's Tahoe host; hashes are rechecked by produce_z790_kernel_repairs.py before use",
+  "hao_commit": "b3367205d7244fb4289a186cb487fea3f3a40235",
+  "target": "z790_navi21",
+  "golden_build": "26B131",
+  "donor_build": "25G342",
+  "graphics_repository_commit": "458c2af",
+  "bootstrap_status": "bootstrap-only; not bootable or deployable",
+  "kit_json_sha256": "56cf5896414dd471f953d02fc713121925351c375f9bf8a81482895a082a3213",
+  "bootkc_bytes": 68108288,
+  "bootkc_sha256": "ac43e1fe47a5debbeaae645f966df3d9a892dd91ccaee5b51e6a981e129a87db",
+  "image_bytes": 107374182400,
+  "build_record_sha256": "0ae151f47184204b22c3373eb8a4562883c1be779061b5a8f75fb00251d8820d",
+  "physical_disk_written": false
+}

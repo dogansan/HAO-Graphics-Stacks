@@ -40,8 +40,10 @@ audit hash matched the values below, and `ocvalidate` passed. A separate local
 `--stage-kit --link-on-target` experiment completed and its base EFI passed
 `ocvalidate`; it used 13 locally overridden X299 input rows and has **not**
 been assembled into a Z790 image. Dogansan's separate Tahoe-host run staged
-the kit from his verified inputs and created the 100 GiB bootstrap file, but
-stopped at a busy cryptex detach before completing its BootKC. **No complete Z790 Golden Gate image, VM Finder,
+the kit from his verified inputs and, after a bounded cryptex detach retry,
+completed the [100 GiB bootstrap image and BootKC](bootstrap-report-20261217.json).
+The BootKC is the input for the three Z790 repair producers; the bootstrap
+image itself cannot boot. **No complete Z790 Golden Gate image, VM Finder,
 physical boot, RX 6800 XT display output or acceleration is verified.**
 
 The first boot uses `-radvesa` for a software framebuffer. The separate
@@ -72,6 +74,8 @@ prerequisite for preparing this base image.
 | [`activate_fl_variant.py`](activate_fl_variant.py) | Guarded local registration of the Tahoe-host `fl` binary whose SHA-256 independently matches the retained X299 build. The canonical HAO release pin remains recorded; no image, EFI or disk is touched. |
 | [`normalize_stage_row_paths.py`](normalize_stage_row_paths.py) | Check all bootstrap input roots and, with `--apply`, point local HAO folder rows at their existing real directories. HAO's `cp -Rpc` preserves a root symlink and refuses the staged copy; this fixes that path issue for every affected row without moving artifacts or changing hashes. |
 | [`hao-cryptex-detach-retry.patch`](hao-cryptex-detach-retry.patch) | Incremental source delta for an already patched HAO checkout: retries only transient `hdiutil detach` busy status 16, up to seven times with three-second pauses. The complete Z790 source patch includes the same change for fresh checkouts. Persistent errors still stop the build; no force detach is used. |
+| [`bootstrap-report-20261217.json`](bootstrap-report-20261217.json) | Sanitized report of dogansan's completed 100 GiB bootstrap, including the BootKC, kit and build-record hashes. The next producer rechecks the actual files on his Tahoe host. |
+| [`produce_z790_kernel_repairs.py`](produce_z790_kernel_repairs.py) | Guarded one-command producer for the three missing collection-bound input rows. It uses the measured Z790 BootKC and the staged 25G342 KDK, performs a binding self-test, and only then updates those three local HAO row files. It does not write an image, boot EFI or physical disk. |
 | [`canonical-input-hashes.json`](canonical-input-hashes.json) | The 25 core row pins from the public HAO `b3367205` source after applying the published Z790 patch; one tracked source file uses HAO's `-` pin. |
 | [`check_z790_kit.py`](check_z790_kit.py) | Read-only check of the staged kit, its `golden-run` build record, the HAO source checkout, and the 25 input hashes. It accepts only the documented canonical or exact reviewed variant hashes and still cannot certify the final BootKC or a physical boot. |
 | [`build_z790_bootstrap.py`](build_z790_bootstrap.py) | Guarded, nonbootable 100 GiB file-image producer on the tester's Tahoe host. It checks all 22 present core input hashes, HAO's KDK/`fl`/PatcherSupportPkg support rows, root directory path types, the exact published cryptex source delta and the private Z790 reference before creating a folder. `--attempt` safely preserves earlier stopped runs. It has no physical-disk target. |
