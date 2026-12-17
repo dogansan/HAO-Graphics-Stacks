@@ -309,6 +309,36 @@ missing**, with zero mismatches; it remains a failed installation gate until
 the remaining inputs and final BootKC are prepared. The two affected patches
 are explicitly unvalidated for this variant until a physical boot proves them.
 
+## Sixth run: obtain the five builder-support inputs in one batch
+
+After the five variants register, run the following on the same Tahoe host.
+It reuses the already checked OpenCore 1.0.5 archive, downloads only missing
+SHA-256-pinned Python archives and thirteen pinned PyPI wheels, assembles the
+Python site using HAO's own producer, and rebuilds the exact OCLP source tar
+with HAO's producer. Each independent row is registered only on an exact
+match to the unmodified HAO pin. Successful downloads and products remain
+available if another row fails, so a retry does not repeat completed work.
+
+```sh
+Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/produce_builder_support.py"
+python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/check_z790_input_rows.py" \
+  --hao "$HOME/z790-hao-work/hao-patcher" --hash
+```
+
+[`produce_builder_support.py`](produce_builder_support.py) checks the source
+commit, Intel Tahoe host, APFS scratch location, every HTTPS download and
+every HAO row hash. It may clone upstream OCLP source to produce the exact
+`oclp_source` tar; that is the longest part of this batch. The 13 wheels are
+inputs to one core `python_site` row. This stage writes downloaded and
+generated files only on HAOBUILD and links matching rows into the local HAO
+store. It has no image, EFI, snapshot or physical-disk target. If all five
+core support rows pass after the five variant rows, the inventory should move
+from **15 to 5 missing**; those five are `codeid_carrier`, `hao_runtime` and
+the three BootKC-dependent repair rows. If a pinned support hash differs,
+keep that product separate and send the full output; do not edit the pin.
+
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |
