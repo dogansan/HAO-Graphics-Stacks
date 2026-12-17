@@ -14,6 +14,10 @@ hashes**, with zero mismatches and zero X299-bound repair inputs. The three
 missing rows are `kernel_repair_efi`, `kernel_repair_binding` and
 `intel_commpage_abi`; they require a measured Z790 BootKC. The private
 reference and OpenCore 1.0.5 configuration checks passed on his Tahoe host.
+HAO's staging additionally needs the KDK, firmlink tool and PatcherSupportPkg
+rows. The KDK passed locally; the firmlink tool is being registered from an
+independently matched X299 source build, while the third row is checked before
+the next attempt. See the [third bootstrap attempt and exact continuation](firstboot/INPUT-PRODUCTION.md#ninth-run-build-and-record-the-nonbootable-z790-bootkc).
 The public source patch and plan passed offline checks here. These are
 distinct checks: neither is a boot test.
 
@@ -38,21 +42,24 @@ no command in the current path writes it.
 
 ## Continue dogansan's verified store
 
-His first 22 input rows already passed the HAO hash inventory. The current
-action is **only Order 4**. On Tahoe `25G429`, with the patched HAO checkout
-and the dedicated APFS `/Volumes/HAOIMG` mounted, run as the normal user:
+His first 22 core input rows already passed the HAO hash inventory. The
+third bootstrap attempt exposed three additional HAO staging support rows.
+Follow the [exact `fl` registration and support check](firstboot/INPUT-PRODUCTION.md#ninth-run-build-and-record-the-nonbootable-z790-bootkc)
+first. On Tahoe `25G429`, with the patched HAO checkout and the dedicated
+APFS `/Volumes/HAOIMG` mounted, run the fresh attempt as the normal user:
 
 ```sh
 git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
 Z790_BUILD_VOLUME=/Volumes/HAOIMG Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
-  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/build_z790_bootstrap.py"
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/build_z790_bootstrap.py" \
+  --attempt fl-variant-1
 ```
 
-The launcher checks the 22 rows and private EFI reference again, checks the
+The launcher checks the 22 core rows, three support rows and private EFI reference again, checks the
 build volume and stages a kit before asking for the local administrator
 password to assemble a **file**. It accepts no physical disk identifier and
 passes no `--disk` argument. A successful run writes
-`/Volumes/HAOIMG/z790-hao-bootstrap-26B131/bootstrap-evidence.json` with
+`/Volumes/HAOIMG/z790-hao-bootstrap-26B131-fl-variant-1/bootstrap-evidence.json` with
 the measured BootKC hash. It has not yet been completed on his host. If it
 stops, keep its output and inspect the named log; do not treat a partial
 image as an install candidate.

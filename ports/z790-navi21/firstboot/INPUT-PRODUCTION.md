@@ -536,6 +536,64 @@ The launcher now explicitly requests `--abbrev=7`; this comparison passed
 locally with Git defaults set to 7, 8 and 12 characters. His run again
 stopped before creating the bootstrap output folder.
 
+**Third bootstrap attempt:** At Graphics commit `ba7d85c`, HAO began staging
+but `inputs.sh` needed `kdk` and `fl` in addition to the 25 core rows. The
+25G342 KDK at SHA-256 `219f27c7e039b6ab3426496e0d5852d55a31d00b3d3984d855cba04377c5dba0`
+was registered by dogansan and passed HAO's lock check. His source-built
+`fl` had SHA-256 `8c40ed1edb2d7adc5ecd3d23f25e1696100ae90b90f27cf78157aca5fd3277fd`,
+exactly matching the retained X299 build, while the HAO release row pins
+`b4fb876f0d60f5f63c274fa9115be1196575b0f5f1037fa94b23f53ca8f7140e`.
+The source-built binary is not relabelled as that release asset. HAO also
+stages `psp_2.0.5` for this OCLP revision. The launcher now hashes all three
+support rows *before* creating an attempt folder. The partial folder from
+this attempt is preserved, and no ADATA write occurred.
+
+To continue on dogansan's Tahoe host, use the already produced
+`/Volumes/HAOBUILD/z790-hao-inputs/hao-helper-fl/fl`. The public
+[`activate_fl_variant.py`](activate_fl_variant.py) checks its SHA-256,
+original HAO `fl.c` and entitlement source hashes, both Mach-O architectures,
+signature and firmlink entitlement before changing only the local HAO `fl`
+lock and adding a store symlink. The exact variant is also recorded in the
+X299 patch. Run the guarded check and then registration:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/activate_fl_variant.py"
+Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/activate_fl_variant.py" --apply
+```
+
+The existing KDK and `psp_2.0.5` row must pass the same preflight. If only
+`psp_2.0.5` is missing, obtain HAO's pinned
+[PatcherSupportPkg 2.0.5 archive](https://github.com/dortania/PatcherSupportPkg/releases/download/2.0.5/Universal-Binaries.dmg)
+and register it without changing its lock hash:
+
+```sh
+Z790_HAO="$HOME/z790-hao-work/hao-patcher"
+Z790_PSP="$Z790_HAO/store/inputs/psp-2.0.5/Universal-Binaries.dmg"
+if [ ! -e "$Z790_PSP" ]; then
+  mkdir -p "$(dirname "$Z790_PSP")"
+  curl -fL --retry 3 'https://github.com/dortania/PatcherSupportPkg/releases/download/2.0.5/Universal-Binaries.dmg' -o "$Z790_PSP.part"
+  echo "1c290781bc726759ff37a110ffcb7182a6c6fd3d8ebce112d134d482c8de52a3  $Z790_PSP.part" | shasum -a 256 -c -
+  mv "$Z790_PSP.part" "$Z790_PSP"
+fi
+echo "1c290781bc726759ff37a110ffcb7182a6c6fd3d8ebce112d134d482c8de52a3  $Z790_PSP" | shasum -a 256 -c -
+```
+
+Run the bootstrap in a *fresh, named* folder; `--attempt fl-variant-1`
+preserves the prior partial folder rather than deleting or reusing it:
+
+```sh
+Z790_BUILD_VOLUME=/Volumes/HAOIMG Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/build_z790_bootstrap.py" \
+  --attempt fl-variant-1
+```
+
+The new output is under `/Volumes/HAOIMG/z790-hao-bootstrap-26B131-fl-variant-1`.
+The original path and all prior logs remain intact. A successful result is
+still only a **nonbootable file-backed bootstrap** for measuring its BootKC.
+
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |

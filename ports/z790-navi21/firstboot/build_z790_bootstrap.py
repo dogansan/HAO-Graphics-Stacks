@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import runpy
 import subprocess
 import sys
@@ -80,7 +81,10 @@ def main():
                         default=Path(os.environ.get("Z790_BUILD_VOLUME", "/Volumes/HAOIMG")))
     parser.add_argument("--inputs-volume", type=Path,
                         default=Path(os.environ.get("Z790_SCRATCH", "/Volumes/HAOBUILD")))
+    parser.add_argument("--attempt", default="", help="optional safe suffix for a fresh build folder")
     args = parser.parse_args()
+    if args.attempt and not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,31}", args.attempt):
+        fail("Attempt must be 1-32 lowercase letters, digits or hyphens")
     if platform.machine() != "x86_64" or command("sw_vers", "-buildVersion") != "25G429":
         fail("Run on dogansan's Intel Tahoe 25G429 host")
     if os.geteuid() == 0:
@@ -132,7 +136,7 @@ def main():
                hao / "pipeline/inputs/common"]
     tables = [lock["rows"](str(folder)) for folder in folders]
     absent = set()
-    for name in checker["CORE"]:
+    for name in checker["CORE"] + checker["BOOTSTRAP_SUPPORT"]:
         found = next(((folder, table[name]) for folder, table in zip(folders, tables)
                       if name in table), None)
         if found is None:
@@ -164,7 +168,7 @@ def main():
     if lock["check_row"](str(folder), "z790_navi21_reference_efi", path):
         fail("Private Z790 reference EFI failed HAO's structural check")
 
-    root = build_volume / "z790-hao-bootstrap-26B131"
+    root = build_volume / ("z790-hao-bootstrap-26B131" + ("-" + args.attempt if args.attempt else ""))
     if root.exists():
         fail(f"Build folder exists; preserving it rather than overwriting: {root}")
     root.mkdir(mode=0o700)
