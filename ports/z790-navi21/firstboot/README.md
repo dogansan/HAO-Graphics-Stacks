@@ -10,7 +10,7 @@ hardware report from dogansan.
 | Stage | Status | Next action |
 | --- | --- | --- |
 | Apple inputs, sanitized/private EFI checks, ADATA target | Dogansan reported matching hashes for the 26B131 IPSW, 25G342 installer and KDK; the EFI and source audits passed. The ADATA backup archive has a reported SHA-256. | No repeat inventory or new download requested. Keep the existing Tahoe boot path and ADATA unchanged. |
-| HAO input production | The 26B131 userspace/kernel and seven 25G342 Tahoe core rows matched their canonical hashes. Five more products were built but rejected by older HAO pins. His latest inventory was **15 missing, 0 mismatch, 0 X299-bound repair inputs**. | The four helper hashes match independent X299 source builds. The boot donor has identical payload hashes to the local X299 role; its file modes and resulting row hash differ, and that variant was reconstructed from dogansan's manifest. The [variant activation](INPUT-PRODUCTION.md#fifth-run-activate-and-register-the-five-verified-local-variants) checks all five and registers them with an explicit Z790 source diff. A successful run should reduce the inventory to **10 missing**. |
+| HAO input production | Dogansan reports that the five reviewed local variants, pinned OpenCore and Python archives, Python site and OCLP source registered successfully. His latest hashed inventory is **5 missing, 0 mismatch, 0 X299-bound repair inputs**. | Produce `codeid_carrier` and `hao_runtime` using the [seventh run](INPUT-PRODUCTION.md#seventh-run-code-identity-and-runtime-support). The final three rows require a linked Z790 BootKC. |
 | Z790 image and final EFI | No Z790-specific BootKC, repair binding, complete image or final EFI has been verified. The staged kit made with 13 X299-substitute rows is **not installable**. | We must validate a Z790 bootstrap BootKC, derive and bind its repairs, then supply a guarded **image-only** build and checks. Dogansan runs those commands and shares redacted results. |
 | Physical test | Not started. | Only after the image and EFI checks pass, verify the backup and freshly identify the whole 240.1 GB ADATA SU630. The first boot uses `-radvesa`. Navi 21 acceleration and a visible VM Finder session are not prerequisites for this first hardware test. |
 
@@ -48,7 +48,7 @@ prerequisite for preparing this base image.
 | File | Purpose |
 | --- | --- |
 | [`manifest.json`](manifest.json) | SHA-256 lock for every file in this public first-boot handoff; `tools/verify_repo.py` checks it. |
-| [`INPUT-PRODUCTION.md`](INPUT-PRODUCTION.md) | Dependency-ordered source and input checklist for the 17 rows still absent from dogansan's last inventory. It records each producer result and the current installation stop point. |
+| [`INPUT-PRODUCTION.md`](INPUT-PRODUCTION.md) | Dependency-ordered source and input checklist. It records each producer result, the five remaining rows, and the current installation stop point. |
 | [`start_input_production.sh`](start_input_production.sh) | First executable Tahoe-host producer: verifies the pinned 26B131 IPSW, obtains HAO's SHA-256-pinned `ipsw` 3.1.737 without changing the host's version, and creates only Golden Gate userspace input files on an APFS scratch volume. It has no physical-disk target. |
 | [`register_userspace_and_kernel.py`](register_userspace_and_kernel.py) | Second Tahoe-host run: verifies and registers the userspace payload, packages the 26B131 Intel kernel from its read-only System image, and registers the kernel row. It does not write an image or physical disk. |
 | [`produce_tahoe_donors.py`](produce_tahoe_donors.py) | Third Tahoe-host run: verifies the pinned 25G342 installer/KDK and produces eight Tahoe core rows plus the OS cache from HAO source, checking each result before registration. It has no image or physical-disk target. |
@@ -56,6 +56,7 @@ prerequisite for preparing this base image.
 | [`produce_hao_helpers.py`](produce_hao_helpers.py) | Independent Tahoe-host build and hash check for four HAO helper dylibs while the boot-role variant is reviewed; no image or disk target. |
 | [`verified-local-variants.json`](verified-local-variants.json) and [`activate_verified_variants.py`](activate_verified_variants.py) | Exact five-row variant record and guarded source/store activation. The four helper hashes match independently retained X299 source builds; the boot role has matching payload bytes but different extracted-file modes. The older HAO hashes remain documented. |
 | [`produce_builder_support.py`](produce_builder_support.py) | Batches pinned OpenCore and Python archive acquisition, 13 verified wheels, HAO's Python site producer and OCLP source rebuild. Five core support rows are registered only when their original HAO hashes match. |
+| [`produce_runtime_support.py`](produce_runtime_support.py) | Builds the pinned code identity carrier and completes the public HAO runtime archive from the already registered 26B131 images. The two rows are checked independently; it does not target an image, EFI or disk. |
 | [`make_gg_candidate.py`](make_gg_candidate.py) | Derive the six-kext Golden Gate first-boot reference from a **local sanitized full Tahoe EFI** made by the [existing Z790 guide](../STEP-BY-STEP.md). Remove inherited BE200 spoof, old GPU injection, Tahoe kernel patches and stale NVRAM overrides. |
 | [`firstboot-config.plist`](firstboot-config.plist) | Expected sanitized config from the inspected handoff; SHA-256 `0643beed4705fbf7d262ba36d215eabc44668ff88503c086e334e5502c60e669`. It has dummy identifiers and no runnable EFI binaries. |
 | [`personalize_z790_efi.py`](personalize_z790_efi.py) | Locally copy only `SystemSerialNumber`, `MLB`, `SystemUUID` and `ROM` from the owner's working private EFI into a new private candidate. It refuses to overwrite an existing output. Never publish that output. |
@@ -152,7 +153,7 @@ EFI, its manifest and SMBIOS values stay local.
 ## Gate before building an image
 
 The [input-production checklist](INPUT-PRODUCTION.md) names all 25 core rows,
-the 21 common outputs still to register or build, and the three repair rows
+the five remaining outputs still to register or build, including three repair rows
 that require a measured BootKC. It is the current stop point for the physical
 installation.
 

@@ -4,10 +4,24 @@ This is the source-build checklist for dogansan's **first, software-framebuffer
 boot** on the ASUS Z790 Dark Hero. It is not a Navi 21 acceleration stack.
 The three complete Apple archives have been reported with matching SHA-256
 values. The private first-boot EFI and OpenCore configuration checks passed.
-At the last report, HAO still found **15 absent core input rows**: 12
-machine-independent inputs and three BootKC-dependent repair inputs. An absent
+At the latest report, HAO found **5 absent core input rows**: `codeid_carrier`,
+`hao_runtime` and three BootKC-dependent repair inputs. An absent
 row can mean an available archive has not yet been registered; it does not
 necessarily mean another download is required.
+
+**Fifth and sixth producer results reported by dogansan, 17 December:** He
+pulled Graphics commit `f2db177`, activated all five verified local variants,
+and ran `produce_builder_support.py` on Tahoe 25G429 using HAOBUILD as APFS
+scratch. The four helper variants and the boot-donor variant registered with
+their previously documented exact hashes. OpenCore 1.0.5, both pinned Python
+archives, all 13 pinned wheels, the assembled Python site
+(`caf664fc41345fe3a1a711d01da97bc312a982a1890a313b614692c1059ef81f`)
+and OCLP source
+(`ff509df01f179a2d4281372115d6e637a11fa76e2fb7cdb1c643b30f9fc91e08`)
+also registered. His immediately following `--hash` inventory reported
+**5 missing, 0 mismatch, 0 X299-bound repair inputs**. These are his terminal
+results; this machine has not inspected his private store. The ADATA was not
+used.
 
 **Fourth producer result reported by dogansan, 17 December:** All four helper
 dylibs compiled, but the canonical HAO input pins rejected them. Their file
@@ -339,6 +353,34 @@ from **15 to 5 missing**; those five are `codeid_carrier`, `hao_runtime` and
 the three BootKC-dependent repair rows. If a pinned support hash differs,
 keep that product separate and send the full output; do not edit the pin.
 
+## Seventh run: code identity and runtime support
+
+These are the remaining two inputs that do not depend on a linked Z790
+BootKC. On the same Intel Tahoe host, use the public producer and then rerun
+the hashed inventory:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/produce_runtime_support.py"
+python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/check_z790_input_rows.py" \
+  --hao "$HOME/z790-hao-work/hao-patcher" --hash
+```
+
+[`produce_runtime_support.py`](produce_runtime_support.py) checks the source
+commit, Tahoe host and APFS scratch location. It obtains the exact
+`33a0a040` hao-runtime source commit and uses HAO's `asset-build` for
+`codeid_carrier`; only HAO's existing row hash is accepted. Independently,
+it downloads the public `5a7d3fc` runtime archive at HAO's pinned SHA-256,
+uses HAO's `pipeline/place` to unpack it and `pipeline/make-on-mac` to fill
+and verify the Apple-derived stubs and dyld from the already registered
+26B131 userspace images. Neither a changed helper nor an incomplete runtime
+payload is silently accepted. If both succeed, only the three
+BootKC-dependent repair rows should remain missing. This producer does not
+write an image, boot EFI, APFS snapshot or physical disk. Share the complete
+output if either producer stops; do not substitute the X299 runtime payload.
+
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |
@@ -348,13 +390,14 @@ keep that product separate and send the full output; do not edit the pin.
 | Golden Gate 26B131 extraction | `darwin27_kernel`, `golden_gate_userspace` | `tools/kernel-foundation/make kernel` and `patches/golden-gate-userspace/build/make` from the exact IPSW. | No |
 | HAO helpers | `display_state_shim`, `corewifi_compat`, `codeid_carrier`, `windowserver_filter_shim`, `corespotlight_compat_shim` | `tools/asset-build/asset-build ROW OUT` from pinned source and the required Xcode/toolchain. Its hash comparison may reject a locally built variant; record the actual hash and producer rather than silently substituting X299 output. | No |
 | Runtime | `hao_runtime` | `hao-runtime` source with the 26B131 System root and x86_64 cache. Its payload manifest must verify every file. The local X299 variant has not been established as the pinned release asset. | No |
-| Tracked helper | `display_install_helper` | HAO source file; this was the one **present** row in dogansan's last inventory. | No |
+| Tracked helper | `display_install_helper` | HAO source file; this row has remained present in every reported inventory. | No |
 | Bootstrap collection and repairs | `kernel_repair_efi`, `kernel_repair_binding`, `intel_commpage_abi` | First link the nonbootable `dev-z790-bootstrap` BootKC from the actual prepared inputs. Then run HAO `kernel-fixes complete-profile`, `commpage-kext`, `build-repairs`, and `repair-binding profile` against that collection and the exact Tahoe donors. Finally HAO must bind the result to the **final image's** BootKC. | Collection-specific; reuse across boards is possible **only if HAO verifies the collection members and metadata constraints**, not from a matching filename or board name. |
 
 ## The build order
 
-1. On dogansan's Tahoe host, put the 21 common outputs under a **new local
-   HAO store**, retaining each producer's `build.json` or equivalent record.
+1. On dogansan's Tahoe host, complete the two remaining
+   collection-independent inputs in his existing local HAO store, retaining
+   each producer's `build.json` or equivalent record.
    Re-run `check_z790_input_rows.py --hao CHECKOUT --hash`. At this point the
    three repair rows may remain missing; that is expected. Keep the private
    SMBIOS data and the first-boot EFI on that host.
@@ -385,7 +428,7 @@ keep that product separate and send the full output; do not edit the pin.
 The published HAO patch and EFI path pass offline checks. The local X299
 workspace has 22 core rows present but **three X299-named repair rows**;
 its staged Z790 kit has no prelinked BootKC and is not an installable image.
-Dogansan's last report has 15 missing rows. Neither workspace has completed
+Dogansan's latest report has 5 missing rows. Neither workspace has completed
 steps 1–4 above for his board. There is no verified Z790 image, final EFI,
 Finder boot or physical Z790 result to release. The X299 host lacks a complete
 local 26B131 IPSW and is currently booted into Golden Gate, while dogansan's
