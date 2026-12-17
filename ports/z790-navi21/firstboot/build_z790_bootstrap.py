@@ -47,6 +47,20 @@ def free_gib(path):
     return stat.f_bavail * stat.f_frsize / GIB
 
 
+def published_diff(source, relative):
+    patch = (source / "ports/z790-navi21/hao-source-26b131.patch").read_bytes()
+    marker = f"diff --git a/{relative} b/{relative}\n".encode()
+    if patch.count(marker) != 1:
+        fail(f"Public Z790 patch must contain exactly one change for {relative}")
+    start = patch.index(marker)
+    end = patch.find(b"\ndiff --git ", start + len(marker))
+    if end < 0:
+        end = len(patch)
+    else:
+        end += 1
+    return patch[start:end]
+
+
 def run_logged(argv, logfile, env=None):
     print("Running:", " ".join(str(x) for x in argv), flush=True)
     print("Log:", logfile, flush=True)
@@ -63,7 +77,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, default=Path.home() / "z790-hao-work")
     parser.add_argument("--build-volume", type=Path,
-                        default=Path(os.environ.get("Z790_BUILD_VOLUME", "/Volumes/Eros")))
+                        default=Path(os.environ.get("Z790_BUILD_VOLUME", "/Volumes/HAOIMG")))
     parser.add_argument("--inputs-volume", type=Path,
                         default=Path(os.environ.get("Z790_SCRATCH", "/Volumes/HAOBUILD")))
     args = parser.parse_args()
@@ -98,10 +112,16 @@ def main():
     patch_set = (hao / "pipeline/sets/dev-z790-bootstrap.txt").read_text().splitlines()
     if [line for line in patch_set if line and not line.startswith("#")] != EXPECTED_SET:
         fail("Bootstrap patch set changed; refusing an unknown assembly")
-    for relative in ("pipeline/golden-run", "pipeline/stages/golden-assemble.sh"):
-        tracked = subprocess.check_output(["git", "-C", str(hao), "show", f"HEAD:{relative}"])
-        if (hao / relative).read_bytes() != tracked:
-            fail(f"HAO executable differs from its pinned source: {relative}")
+    relative = "pipeline/golden-run"
+    actual_diff = subprocess.check_output([
+        "git", "-C", str(hao), "diff", "--no-ext-diff", "--no-textconv",
+        "--no-color", "--binary", "HEAD", "--", relative])
+    if actual_diff != published_diff(source, relative):
+        fail("pipeline/golden-run differs from the published Z790 board_reference patch")
+    relative = "pipeline/stages/golden-assemble.sh"
+    tracked = subprocess.check_output(["git", "-C", str(hao), "show", f"HEAD:{relative}"])
+    if (hao / relative).read_bytes() != tracked:
+        fail("HAO assembler differs from its pinned source")
     # The source-built variants are independently checked by the HAO lock, not
     # relabelled as canonical release assets. The three repair rows must be absent.
     checker = runpy.run_path(str(source / "ports/z790-navi21/firstboot/check_z790_input_rows.py"))

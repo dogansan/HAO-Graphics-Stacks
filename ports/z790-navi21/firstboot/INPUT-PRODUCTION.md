@@ -484,15 +484,16 @@ purpose is to supply the measured collection for those producers. The
 launcher has no disk argument and does not call `hao install`, `diskutil
 eraseDisk`, or an EFI copier. It requires a separate mounted APFS build
 volume with at least 240 GiB free, 15 GiB on the input volume and 20 GiB on
-the Tahoe store. `/Volumes/Eros` is the proposed build volume **only if**
-its APFS and space checks pass; `/Volumes/HAOBUILD` holds the inputs. The
+the Tahoe store. Dogansan created `/Volumes/HAOIMG`, a dedicated NVMe APFS
+build volume with a reported 402 GiB free; the launcher checks its current
+space before using it. `/Volumes/HAOBUILD` holds the inputs. The
 ADATA SU630 is not a build or installation target in this run.
 
 On dogansan's Intel Tahoe 25G429 host, run as the normal user:
 
 ```sh
 git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
-Z790_BUILD_VOLUME=/Volumes/Eros Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+Z790_BUILD_VOLUME=/Volumes/HAOIMG Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
   "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/build_z790_bootstrap.py"
 ```
 
@@ -508,7 +509,7 @@ requires 20 GiB free on the store. HAO's `golden-run --stage-kit
 so `kit.py` renders a file target. The administrator password is entered
 only in dogansan's Terminal. The command keeps `stage.log`, `assemble.log`,
 the kit, HAO build records and `bootstrap-evidence.json` under
-`/Volumes/Eros/z790-hao-bootstrap-26B131`; it preserves a failed run for
+`/Volumes/HAOIMG/z790-hao-bootstrap-26B131`; it preserves a failed run for
 diagnosis instead of silently retrying. Do not send the kit, image, private
 EFI or logs containing identifiers publicly. Send the final evidence JSON
 and the last error lines if it stops. A successful final line is
@@ -517,6 +518,16 @@ and the last error lines if it stops. A successful final line is
 This command has only been checked statically here. Its result and the
 collection SHA-256 must come from dogansan's Tahoe system before the repair
 commands are pinned. A successful bootstrap is **not** a bootable Z790 image.
+
+**First bootstrap attempt, 17 December:** Dogansan's new `/Volumes/HAOIMG`
+volume passed the 402 GiB free-space check. The launcher stopped before
+creating its output folder because it compared `pipeline/golden-run` with
+unmodified upstream `HEAD`, overlooking the published Z790
+`board_reference` patch. This launcher revision checks that the full
+`golden-run` diff against the pinned HAO commit is **exactly** the diff in
+`hao-source-26b131.patch`; it still requires the assembler script to be
+unmodified upstream. This was a preflight error, not an image-build failure;
+no bootstrap file or ADATA change resulted.
 
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
