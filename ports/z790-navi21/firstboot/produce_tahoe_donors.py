@@ -212,6 +212,10 @@ def main():
     golden = hao / "pipeline/inputs/golden/26B131"
     tahoe = hao / "pipeline/inputs/25G342"
     pins = json.loads((Path(__file__).parent / "canonical-input-hashes.json").read_text())["rows"]
+    variants = json.loads((Path(__file__).parent / "verified-local-variants.json").read_text())["rows"]
+    boot_pin = lock["rows"](str(golden))["tahoe_boot_donors"][0]
+    if boot_pin == variants["tahoe_boot_donors"]["variant"]:
+        pins["tahoe_boot_donors"] = dict(pins["tahoe_boot_donors"], sha256=boot_pin)
     for name in CORE_ROWS:
         folder = tahoe if name in ("tahoe_kmutil", "tahoe_basesystem", "tahoe_kc_builder") else golden
         if lock["rows"](str(folder))[name][0] != pins[name]["sha256"]:

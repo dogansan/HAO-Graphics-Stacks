@@ -62,13 +62,14 @@ def main():
     if not inputs.is_dir():
         fail("Previous Z790 input stage is missing")
     pins = json.loads((Path(__file__).parent / "canonical-input-hashes.json").read_text())["rows"]
+    variants = json.loads((Path(__file__).parent / "verified-local-variants.json").read_text())["rows"]
     lock = runpy.run_path(str(hao / "pipeline/lock.py"))
     errors = []
     for name in ROWS:
         spec = pins[name]
         folder = hao / spec["folder"]
         expected, destination = lock["rows"](str(folder))[name]
-        if expected != spec["sha256"]:
+        if expected not in (spec["sha256"], variants[name]["variant"]):
             fail(f"HAO input pin changed for {name}: {expected}")
         destination = Path(destination)
         if not destination.is_relative_to(hao / "store") or not destination.name.endswith(".dylib"):

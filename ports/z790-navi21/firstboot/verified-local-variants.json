@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "hao_commit": "b3367205d7244fb4289a186cb487fea3f3a40235",
+  "scope": "Z790 26B131 first boot; local source-built variants, not HAO canonical release assets",
+  "rows": {
+    "display_state_shim": {
+      "canonical": "187c53cd08ac6ab27ece99fb1fdd8d154e7153b5d85f7e0dffdc0ba876c8d636",
+      "variant": "13894225cce47b695e13018d674c8be48aaf8936bb859e3d66e6d8b449bd007a",
+      "candidate": "hao-helper-display_state_shim-26B131/dss_shim.dylib"
+    },
+    "corewifi_compat": {
+      "canonical": "ce944f715e31d8eec567f811c2b903be3bdb99b8a870bccb63b5a3b5b67c708b",
+      "variant": "9ba1cc660485d9470f41a61fb613564e5f4b005e815c819018c492501e1270bb",
+      "candidate": "hao-helper-corewifi_compat-26B131/corewifi_compat.dylib"
+    },
+    "windowserver_filter_shim": {
+      "canonical": "6cc11d3b15a93ef971448dd6bcfdecc23b3775d2573fc6a9d639cdf6e4653cf0",
+      "variant": "4484485ee2977b3843be8fad1917d3f44c72be256ddbf43ff768cdd74d270746",
+      "candidate": "hao-helper-windowserver_filter_shim-26B131/windowserver_filter.dylib"
+    },
+    "corespotlight_compat_shim": {
+      "canonical": "7f7f5fcc7a732a7bcc04401ce8adf8361f15d6d41c64ab7b078ccbdb8e509200",
+      "variant": "d95d380dcbcfc9c8c4ef5676433a216fbaf99ac71d3c4d6875b68e4ddff20bfa",
+      "candidate": "hao-helper-corespotlight_compat_shim-26B131/corespotlight_compat.dylib"
+    },
+    "tahoe_boot_donors": {
+      "canonical": "02a2dd2a6f8d15f2d3bd8b812180e3893e5b224ccdb85230a004f7932932a794",
+      "variant": "cc52dedc2341adffe61164d15a35fb826b99f5587d7d15ccf09f67e5f26432a1",
+      "candidate": "tahoe-boot-25G342-26B131"
+    }
+  },
+  "dss_post_edit_sha256": "7ba39e9d520959756b6a499448f3c5b5e9b5c378e622784fd482e7f548a8f3c3"
+}

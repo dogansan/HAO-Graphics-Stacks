@@ -9,6 +9,19 @@ machine-independent inputs and three BootKC-dependent repair inputs. An absent
 row can mean an available archive has not yet been registered; it does not
 necessarily mean another download is required.
 
+**Fourth producer result reported by dogansan, 17 December:** All four helper
+dylibs compiled, but the canonical HAO input pins rejected them. Their file
+hashes are `13894225...` (display), `9ba1cc66...` (CoreWiFi),
+`4484485e...` (WindowServer filter), and `d95d380d...` (CoreSpotlight).
+Each hash exactly matches an independently retained X299 build from the same
+HAO source; these are reproducible source-built variants, not canonical HAO
+release assets. No helper was linked, so the inventory correctly remained
+**15 missing, 0 mismatch, 0 X299-bound**. The fifth reviewed variant is his
+already-produced boot-donor role (`cc52dedc...`): its 134 payload paths and
+file hashes match the local X299 role, with the recorded extracted file modes
+different. The complete exact hashes and source relationship are in
+[`verified-local-variants.json`](verified-local-variants.json).
+
 **First producer result reported by dogansan:** On 16 December, the revised
 `start_input_production.sh` completed on Tahoe 25G429 with
 `Z790_SCRATCH=/Volumes/HAOBUILD`. It fetched and verified pinned blacktop
@@ -259,6 +272,42 @@ output folder is `/Volumes/HAOBUILD/z790-hao-inputs`; no image, EFI, snapshot
 or physical disk is a target. The following inventory exits nonzero while
 other rows are missing; send both outputs, including exact stopped-row text.
 Do not rebuild the eight previously checked Tahoe rows for this step.
+
+## Fifth run: activate and register the five verified local variants
+
+The fourth producer already left the four compiled helpers on HAOBUILD. The
+boot-donor role is also there. **Do not rerun those builds.** Pull the Graphics
+update, perform the read-only verification, then activate the reviewed local
+variant in the separate HAO source checkout and register the five existing
+products:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/activate_verified_variants.py"
+Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/activate_verified_variants.py" --apply
+python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/check_z790_input_rows.py" \
+  --hao "$HOME/z790-hao-work/hao-patcher" --hash
+cd "$HOME/z790-hao-work/hao-patcher"
+python3.14 -I pipeline/patches.py check
+```
+
+The activation checks all five full product hashes, the exact old HAO pins,
+the 134-entry boot role, and that no store destination contains a different
+product **before** changing the local HAO checkout. It updates only five
+input lock rows and the display shim edit expectation, marks the two affected
+patches as needing physical validation, and creates five store links to the
+verified HAOBUILD products. HAO's historical `pipeline/images.json` records
+remain unchanged. The resulting source difference is visible with
+`git -C "$HOME/z790-hao-work/hao-patcher" diff`; it is a named Z790 variant,
+not an assertion that the older HAO release pin has been reproduced.
+No installed macOS, boot EFI, APFS snapshot, image or physical disk is a target.
+If all five rows register, dogansan's inventory should move from **15 to 10
+missing**, with zero mismatches; it remains a failed installation gate until
+the remaining inputs and final BootKC are prepared. The two affected patches
+are explicitly unvalidated for this variant until a physical boot proves them.
 
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |

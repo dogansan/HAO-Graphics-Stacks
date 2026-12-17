@@ -54,6 +54,20 @@ def main():
     if canonical.get("hao_commit") != build["commit"]:
         parser.error("canonical input manifest belongs to a different HAO commit")
     lock = runpy.run_path(str(hao / "pipeline/lock.py"))
+    variants = json.loads((Path(__file__).with_name("verified-local-variants.json")).read_text())
+    active = []
+    for name, row in variants["rows"].items():
+        folder = hao / canonical["rows"][name]["folder"]
+        actual_pin = lock["rows"](str(folder))[name][0]
+        if actual_pin == row["variant"]:
+            active.append(name)
+        elif actual_pin != row["canonical"]:
+            parser.error(f"unknown Z790 input variant: {name}")
+    if active and set(active) != set(variants["rows"]):
+        parser.error("mixed canonical and local variant pins")
+    if active:
+        for name, row in variants["rows"].items():
+            canonical["rows"][name] = dict(canonical["rows"][name], sha256=row["variant"])
     for name, spec in canonical["rows"].items():
         folder = hao / spec["folder"]
         row = lock["rows"](str(folder)).get(name)
