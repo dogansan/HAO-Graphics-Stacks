@@ -10,8 +10,8 @@ hardware report from dogansan.
 | Stage | Status | Next action |
 | --- | --- | --- |
 | Apple inputs, sanitized/private EFI checks, ADATA target | Dogansan reported matching hashes for the 26B131 IPSW, 25G342 installer and KDK; the EFI and source audits passed. The ADATA backup archive has a reported SHA-256. | No repeat inventory or new download requested. Keep the existing Tahoe boot path and ADATA unchanged. |
-| HAO input production | CodeID and the complete 2,905-file Runtime row now match their exact hashes. Current inventory: **3 missing, 1 native-donor hash mismatch, 0 X299-bound repair inputs**. The three missing rows depend on the linked Z790 BootKC. | Run the updated [guarded metadata reconciliation](INPUT-PRODUCTION.md#eighth-run-reconcile-the-two-proven-metadata-differences). It checks whether all Finder `.DS_Store` files together explain the native-donor mismatch. |
-| Z790 image and final EFI | No Z790-specific BootKC, repair binding, complete image or final EFI has been verified. The staged kit made with 13 X299-substitute rows is **not installable**. | We must validate a Z790 bootstrap BootKC, derive and bind its repairs, then supply a guarded **image-only** build and checks. Dogansan runs those commands and shares redacted results. |
+| HAO input production | Dogansan's full HAO hash inventory now reports **3 missing, 0 mismatches, 0 X299-bound repair inputs**. Runtime and native donors match; only the BootKC-dependent repairs remain. | Run the [file-only Z790 bootstrap](INPUT-PRODUCTION.md#ninth-run-build-and-record-the-nonbootable-z790-bootkc) on his Tahoe host and report its measured BootKC. |
+| Z790 image and final EFI | No Z790-specific BootKC, repair binding, complete bootable image or final EFI has been verified. The staged kit made with 13 X299-substitute rows is **not installable**. | After the bootstrap collection is measured, derive and bind its repairs, then build and check the final image and EFI. |
 | Physical test | Not started. | Only after the image and EFI checks pass, verify the backup and freshly identify the whole 240.1 GB ADATA SU630. The first boot uses `-radvesa`. Navi 21 acceleration and a visible VM Finder session are not prerequisites for this first hardware test. |
 
 The target image is **100 GiB**. Any larger free-space figure in a build
@@ -48,7 +48,7 @@ prerequisite for preparing this base image.
 | File | Purpose |
 | --- | --- |
 | [`manifest.json`](manifest.json) | SHA-256 lock for every file in this public first-boot handoff; `tools/verify_repo.py` checks it. |
-| [`INPUT-PRODUCTION.md`](INPUT-PRODUCTION.md) | Dependency-ordered source and input checklist. It records each producer result, the three BootKC-dependent rows, the two current hash mismatches and the installation stop point. |
+| [`INPUT-PRODUCTION.md`](INPUT-PRODUCTION.md) | Dependency-ordered source and input checklist. It records each producer result, the three BootKC-dependent rows, the now-resolved hash mismatches and the installation stop point. |
 | [`start_input_production.sh`](start_input_production.sh) | First executable Tahoe-host producer: verifies the pinned 26B131 IPSW, obtains HAO's SHA-256-pinned `ipsw` 3.1.737 without changing the host's version, and creates only Golden Gate userspace input files on an APFS scratch volume. It has no physical-disk target. |
 | [`register_userspace_and_kernel.py`](register_userspace_and_kernel.py) | Second Tahoe-host run: verifies and registers the userspace payload, packages the 26B131 Intel kernel from its read-only System image, and registers the kernel row. It does not write an image or physical disk. |
 | [`produce_tahoe_donors.py`](produce_tahoe_donors.py) | Third Tahoe-host run: verifies the pinned 25G342 installer/KDK and produces eight Tahoe core rows plus the OS cache from HAO source, checking each result before registration. It has no image or physical-disk target. |
@@ -66,6 +66,7 @@ prerequisite for preparing this base image.
 | [`check_z790_input_rows.py`](check_z790_input_rows.py) | Read-only presence inventory of core HAO input rows; `--hash` also rechecks existing rows and may read many gigabytes. It flags local X299-named repair inputs for review. |
 | [`canonical-input-hashes.json`](canonical-input-hashes.json) | The 25 core row pins from the public HAO `b3367205` source after applying the published Z790 patch; one tracked source file uses HAO's `-` pin. |
 | [`check_z790_kit.py`](check_z790_kit.py) | Read-only check of the staged kit, its `golden-run` build record, the HAO source checkout, and the 25 input hashes. It accepts only the documented canonical or exact reviewed variant hashes and still cannot certify the final BootKC or a physical boot. |
+| [`build_z790_bootstrap.py`](build_z790_bootstrap.py) | Guarded, nonbootable 100 GiB file-image producer on the tester's Tahoe host. It checks all 22 present core input hashes and the private Z790 reference, stages HAO's two-patch bootstrap kit and records the actual BootKC. It has no physical-disk target. |
 | [`build_z790_image_only.sh`](build_z790_image_only.sh) | Guarded, later **file-backed** build launcher. It requires the kit, build record and HAO checkout; it accepts no physical disk identifier and passes no `--disk` flag. Do not run until every input and final BootKC repair path is checked. |
 | [`verify_exact_efi.py`](verify_exact_efi.py) | After a final image build and target EFI copy, compare the built and installed EFI trees byte for byte, excluding only Finder/FAT32 metadata. A differing or extra substantive file fails. |
 
@@ -231,10 +232,9 @@ image launcher. A passing input gate still leaves the final BootKC and
 image-specific EFI for verification after the build.
 
 Dogansan reports that his ADATA SU630 backup is complete and verified by a
-SHA-256 of the compressed image. On his separate Tahoe host, the next gate is
-to produce and checksum-check the remaining 24 core input rows from the
-pinned sources, allowing documented, source-built Z790 variants as on X299.
-First produce a nonbootable bootstrap image and its BootKC, then derive this
+SHA-256 of the compressed image. On his separate Tahoe host, 22 core inputs
+now match their HAO hash checks. First produce a nonbootable bootstrap image
+and its BootKC, then derive this
 board's repairs and stage **his own** complete kit. Our local X299 artifacts
 are not a substitute. The final file-backed image build must bind repairs
 to its **own** BootKC and produce the matching HAO-generated EFI. The strict

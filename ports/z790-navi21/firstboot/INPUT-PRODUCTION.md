@@ -4,11 +4,10 @@ This is the source-build checklist for dogansan's **first, software-framebuffer
 boot** on the ASUS Z790 Dark Hero. It is not a Navi 21 acceleration stack.
 The three complete Apple archives have been reported with matching SHA-256
 values. The private first-boot EFI and OpenCore configuration checks passed.
-Dogansan's latest reported inventory is **3 missing, 1 mismatched, 0
-X299-bound repair inputs**. CodeID and all 2,905 Runtime files are verified;
-the complete Runtime row now matches the X299 hash. Only the native Tahoe
-donor row still differs. The [eighth run](#eighth-run-reconcile-the-two-proven-metadata-differences)
-checks that remaining difference. The three missing rows depend on the linked Z790
+Dogansan's latest reported inventory is **3 missing, 0 mismatches, 0
+X299-bound repair inputs**. CodeID, the complete Runtime row and the native
+Tahoe donor row all pass HAO's exact hash checks. The [eighth run](#eighth-run-reconcile-the-two-proven-metadata-differences)
+resolved the remaining native-donor difference. The three missing rows depend on the linked Z790
 BootKC. Earlier runs had five absent inputs, then a partial Runtime and no
 CodeID; those historical results are recorded below. An absent row can mean
 an available archive has not yet been registered; it does not necessarily
@@ -467,6 +466,58 @@ Share the complete output if either producer stops. The older
 for the original HAO archive if its **exact** pinned bytes are obtained; it
 does not accept the X299 variant.
 
+## Ninth run: build and record the nonbootable Z790 BootKC
+
+Dogansan reported that `reconcile_runtime_and_native.py --repair` matched
+the 2,923-entry Runtime manifest and quarantined six nested Finder
+`.DS_Store` files only after the remaining donor row matched HAO's exact
+`b29646a7bd3ece9ae72213911848a7012f5eae72fa7e05b1c3454c74619b547b`
+hash without them. The full `--hash` inventory then showed **3 missing,
+0 mismatches, 0 X299-bound repair inputs**. This is his Tahoe-host report;
+the private store has not been independently read here. The ADATA was not used.
+
+The next command stages HAO's **two-patch `dev-z790-bootstrap` kit** from his
+22 checked input rows and private Z790 reference, then assembles a **100 GiB
+regular image file** and checks the resulting BootKC. The bootstrap image
+lacks the three kernel repairs and **must not be deployed or booted**. Its
+purpose is to supply the measured collection for those producers. The
+launcher has no disk argument and does not call `hao install`, `diskutil
+eraseDisk`, or an EFI copier. It requires a separate mounted APFS build
+volume with at least 240 GiB free, 15 GiB on the input volume and 20 GiB on
+the Tahoe store. `/Volumes/Eros` is the proposed build volume **only if**
+its APFS and space checks pass; `/Volumes/HAOBUILD` holds the inputs. The
+ADATA SU630 is not a build or installation target in this run.
+
+On dogansan's Intel Tahoe 25G429 host, run as the normal user:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+Z790_BUILD_VOLUME=/Volumes/Eros Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/build_z790_bootstrap.py"
+```
+
+The launcher rechecks all 22 present core rows and the private reference
+against HAO's lock, requires precisely the three repair rows to be absent,
+and refuses an existing output folder. HAO's default store-volume disk
+guard assumes the kit is stored there. The launcher checks the actual APFS
+build and input volumes, then sets `KIT_ON_DRIVE` to the input volume and
+the HAO store floor to zero for this **kit-only** staging run; it separately
+requires 20 GiB free on the store. HAO's `golden-run --stage-kit
+--link-on-target` makes the kit without a VM. HAO's
+`golden-assemble.sh` then runs under `sudo` with **no `--disk` argument**,
+so `kit.py` renders a file target. The administrator password is entered
+only in dogansan's Terminal. The command keeps `stage.log`, `assemble.log`,
+the kit, HAO build records and `bootstrap-evidence.json` under
+`/Volumes/Eros/z790-hao-bootstrap-26B131`; it preserves a failed run for
+diagnosis instead of silently retrying. Do not send the kit, image, private
+EFI or logs containing identifiers publicly. Send the final evidence JSON
+and the last error lines if it stops. A successful final line is
+`Bootstrap BootKC ready for the three repair producers; ADATA was not used.`
+
+This command has only been checked statically here. Its result and the
+collection SHA-256 must come from dogansan's Tahoe system before the repair
+commands are pinned. A successful bootstrap is **not** a bootable Z790 image.
+
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |
@@ -481,12 +532,9 @@ does not accept the X299 variant.
 
 ## The build order
 
-1. On dogansan's Tahoe host, complete the two remaining
-   collection-independent inputs in his existing local HAO store, retaining
-   each producer's `build.json` or equivalent record.
-   Re-run `check_z790_input_rows.py --hao CHECKOUT --hash`. At this point the
-   three repair rows may remain missing; that is expected. Keep the private
-   SMBIOS data and the first-boot EFI on that host.
+1. On dogansan's Tahoe host, retain the successful 22-row input inventory
+   and private reference. The three repair rows remain missing until a
+   collection is linked. Keep private SMBIOS data on that host.
 2. Link a **nonbootable** `dev-z790-bootstrap` collection using the patched
    HAO source. The set deliberately excludes the three repair rows. Record the
    resulting BootKC SHA-256 and its source/assembly record. Merely staging a
@@ -514,11 +562,10 @@ does not accept the X299 variant.
 The published HAO patch and EFI path pass offline checks. The local X299
 workspace has 22 core rows present but **three X299-named repair rows**;
 its staged Z790 kit has no prelinked BootKC and is not an installable image.
-Dogansan's latest report has 3 missing rows and 1 native-donor hash mismatch.
-The Runtime mismatch is resolved. The guarded eighth run above addresses the
-remaining donor mismatch; the three missing rows still require a linked Z790
-BootKC. Neither workspace has completed
-steps 1–4 above for his board. There is no verified Z790 image, final EFI,
+Dogansan's latest report has 3 missing rows and **zero** mismatches. Runtime
+and native donors are both resolved; the three missing rows still require a
+linked Z790 BootKC. Neither workspace has completed steps 2–4 above for his
+board. There is no verified Z790 image, final EFI,
 Finder boot or physical Z790 result to release. The X299 host lacks a complete
 local 26B131 IPSW and is currently booted into Golden Gate, while dogansan's
 complete pinned archives and private EFI are on his Tahoe host. Therefore the
