@@ -10,7 +10,7 @@
     "build_z790_image_only.sh": "0d2e8602459bf688f863f9e2fda4c4968beb71cfd4bf462363c60c4793e126bf",
     "produce_hao_helpers.py": "611e601ba87ce357649b41fdd99e361543c3dd4093be27c55c1007aa35fab904",
     "register_userspace_and_kernel.py": "e980c9e94ee7ba54c7b2f551c7042aff68ba0c5d404ac9f4249475de56375821",
-    "README.md": "f85035840f15e906f42770b659c0bf64da1d21b6e4b498908bd1d1101e588adb",
+    "README.md": "598ef47dfc1130ee3848e914da34b95ee36bd5b85e40b05b94444904b493de3f",
     "verify_exact_efi.py": "41a9fccdc0e25a6357dd5403f8ab3b3dd3d4e8a80f0ade1562089d36e37a87d9",
     "canonical-input-hashes.json": "0edacf9b9e63c64c33a644ef788933b12dcf4a7da9b4787cb62631827d9aa9ef",
     "check_z790_kit.py": "099cba9a64415e0e163c272ce9f3348231ac1486ace525b889508ebd0a7068a1",
