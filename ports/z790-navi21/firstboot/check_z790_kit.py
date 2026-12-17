@@ -68,6 +68,18 @@ def main():
     if active:
         for name, row in variants["rows"].items():
             canonical["rows"][name] = dict(canonical["rows"][name], sha256=row["variant"])
+    runtime_variants = json.loads((Path(__file__).with_name("runtime-support-variant.json")).read_text())
+    if runtime_variants["hao_commit"] != build["commit"]:
+        parser.error("runtime variant record belongs to a different HAO commit")
+    for name, prefix in (("hao_runtime", "runtime"), ("codeid_carrier", "codeid")):
+        if canonical["rows"][name]["sha256"] != runtime_variants[f"{prefix}_row_canonical_sha256"]:
+            parser.error(f"runtime variant record has a different original HAO pin: {name}")
+        folder = hao / canonical["rows"][name]["folder"]
+        actual_pin = lock["rows"](str(folder))[name][0]
+        if actual_pin == runtime_variants[f"{prefix}_row_sha256"]:
+            canonical["rows"][name] = dict(canonical["rows"][name], sha256=actual_pin)
+        elif actual_pin != runtime_variants[f"{prefix}_row_canonical_sha256"]:
+            parser.error(f"unknown Z790 input variant: {name}")
     for name, spec in canonical["rows"].items():
         folder = hao / spec["folder"]
         row = lock["rows"](str(folder)).get(name)

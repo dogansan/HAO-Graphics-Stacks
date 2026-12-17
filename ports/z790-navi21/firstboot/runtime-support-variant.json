@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "hao_commit": "b3367205d7244fb4289a186cb487fea3f3a40235",
+  "runtime_source_commit": "5a7d3fc49758f1555042a5a6f0fb6523a56b124b",
+  "runtime_archive": "assets/hao-runtime-26B131-5a7d3fc49758-public.tar.gz",
+  "runtime_archive_sha256": "1f3b080664321981ed176d18ccdd152e3687c46943e0e127a2686c8d5d801935",
+  "runtime_archive_canonical_sha256": "a036e33c0d37abaf4a1f1afc8e07af46940cb8f0eb4a074022b54c7457153a3b",
+  "runtime_payload_manifest_sha256": "2df3305851df959fead720161053a57571dab529a1b8d3efa894724eb3683972",
+  "runtime_payload_manifest_canonical_sha256": "19efe61f1212314cfad0f4cc5b32a2b605d7ec4e7903791f5c9035c0535e51ee",
+  "runtime_row_sha256": "7ebd3912bf1ab7be68dd0277ddfceb21f794986425e71a65e14264085e1ef7df",
+  "runtime_row_canonical_sha256": "a9fff2dada2fde376028c86a11c66a406fa1fa42aafda5bc1e2b900e40896bdc",
+  "codeid_row_sha256": "09790685b69650f494ab82c3b7d610b00354a121ac722e26a62ff71d31abe48e",
+  "codeid_row_canonical_sha256": "16120d970182b199587ceb963fe718d907eca038826126097e18a30db7e7cb7d",
+  "codeid_source_sha256": {
+    "Makefile": "85456a0fd92d17304f93c807183c4e094b4bcabb6ae9255248f0a2a6e7014a15",
+    "src/code_identity.c": "5c9b6e9a77b7d45100347beb2e402fbdd894da8aeb7c53a8365e6c58e8549bf9",
+    "src/idlist.c": "51422e1a7d00179afba2fed5aef3aae4c0d347d7eef521bc4445ba3ec0380956",
+    "include/hao/codeid.h": "60b0c33a28edcd450690f95d5fc70ae3b19f5acb8164780c1d9ff0844fe6d124",
+    "include/hao/idlist.h": "76b90423493a7b237283edfe2c5e643e97cae8d1b8492108829e0f2c49bab43c"
+  },
+  "basis": "HAO-X299 initial source-built 26B131 runtime and CodeID variants; no Apple-derived dyld or completed stubs are in the published archive. The archive has zero external interface units and no Swift async provider or prebuilt ABI thunks. AOT was omitted. Boot on Z790 is unverified."
+}

@@ -357,36 +357,51 @@ keep that product separate and send the full output; do not edit the pin.
 
 These are the remaining two inputs that do not depend on a linked Z790
 BootKC. **The archive URL pinned by HAO's `release-classes.json` currently
-returns HTTP 404** (checked 17 December). An independently created local
-archive at the same `5a7d3fc` source commit has a **different archive hash,
-payload-manifest hash and runtime row hash**; it is not the pinned asset.
-Do not silently substitute it. The next command produces only
-`codeid_carrier` from its pinned source. It skips the runtime until the exact
-archive is obtained or a separately audited runtime variant is prepared.
-On the same Intel Tahoe host, run the producer and rerun the hashed inventory:
+returns HTTP 404** (checked 17 December). The initial X299 build solved
+that gap with a locally generated, source-identified `5a7d3fc` archive and
+payload. The [public archive](assets/hao-runtime-26B131-5a7d3fc49758-public.tar.gz)
+contains HAO-owned binaries, generators and zeroed stub skeletons, with no
+completed Apple stubs or modified dyld. Its SHA-256 is
+`1f3b080664321981ed176d18ccdd152e3687c46943e0e127a2686c8d5d801935`.
+Its archive, payload-manifest and runtime row hashes differ from HAO's
+unavailable canonical asset. Those differences are named in
+[`runtime-support-variant.json`](runtime-support-variant.json).
+The archive has no external interface units, prebuilt ABI thunks or Swift
+async provider; AOT was omitted in the initial X299 build. The [X299 build
+record](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md#produce-and-register-the-x299-inputs)
+reports 2,905 payload files, 963 embedded programs and a physical boot.
+This establishes a first-boot candidate, not equivalent app compatibility
+or a Z790 physical result.
+
+On dogansan's Intel Tahoe host, the next public producer checks this archive,
+uses HAO's own `place` and `make-on-mac` to regenerate the Apple-derived
+runtime files from his 26B131 images, and requires the complete payload to
+hash to the X299 variant `7ebd3912...`. It independently builds CodeID
+from the pinned `5a7d3fc` source and accepts only HAO's original hash or
+the measured X299 variant `09790685...`. It records the variant source
+changes in his separate HAO checkout. Run this batch and the hashed inventory:
 
 ```sh
 git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
 Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
-  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/produce_runtime_support.py"
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/activate_x299_runtime_variant.py"
 python3.14 -I \
   "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/check_z790_input_rows.py" \
   --hao "$HOME/z790-hao-work/hao-patcher" --hash
 ```
 
-[`produce_runtime_support.py`](produce_runtime_support.py) checks the source
-commit, Tahoe host and APFS scratch location. It obtains the exact
-`33a0a040` hao-runtime source commit and uses HAO's `asset-build` for
-`codeid_carrier`; only HAO's existing row hash is accepted. If the **exact**
-official runtime archive is later available locally, pass
-`--runtime-archive PATH`: the producer checks its HAO-pinned archive SHA-256,
-uses HAO's `pipeline/place` to unpack it and `pipeline/make-on-mac` to fill
-and verify the Apple-derived stubs and dyld from the already registered
-26B131 userspace images. The alternate local archive is not accepted. With
-code identity alone, the expected inventory is **4 missing**. With both rows
-verified, only the three BootKC-dependent repair rows should remain. This
-producer does not write an image, boot EFI, APFS snapshot or physical disk.
-Share the complete output if either producer stops.
+[`activate_x299_runtime_variant.py`](activate_x299_runtime_variant.py) checks
+the Tahoe host, pinned HAO source and APFS scratch. It checks every input and
+both resulting HAO row hashes; a mismatch is kept for review. It does not
+write an image, boot EFI, APFS snapshot or physical disk. With both rows
+verified, only the three BootKC-dependent repair rows should remain.
+The final [`check_z790_kit.py`](check_z790_kit.py) gate accepts only the
+published canonical hashes or the exact source-identified runtime and CodeID
+variant hashes; it still checks the payload bytes and rejects any other pin.
+Share the complete output if either producer stops. The older
+[`produce_runtime_support.py`](produce_runtime_support.py) remains available
+for the original HAO archive if its **exact** pinned bytes are obtained; it
+does not accept the X299 variant.
 
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
