@@ -80,6 +80,38 @@ def main():
             canonical["rows"][name] = dict(canonical["rows"][name], sha256=actual_pin)
         elif actual_pin != runtime_variants[f"{prefix}_row_canonical_sha256"]:
             parser.error(f"unknown Z790 input variant: {name}")
+    repair_report = json.loads((Path(__file__).with_name("kernel-repair-report-20261218.json")).read_text())
+    repair_names = {"intel_commpage_abi", "kernel_repair_efi", "kernel_repair_binding"}
+    if (repair_report.get("hao_commit") != build["commit"]
+            or repair_report.get("bootstrap_bootkc_sha256") !=
+            "ac43e1fe47a5debbeaae645f966df3d9a892dd91ccaee5b51e6a981e129a87db"
+            or repair_report.get("binding_selftest") != "passed"
+            or set(repair_report.get("row_hashes", {})) != repair_names):
+        parser.error("Z790 kernel repair report does not match the reviewed bootstrap")
+    lock_dir = hao / "pipeline/inputs/golden/26B131"
+    repair_rows = lock["rows"](str(lock_dir))
+    evidence_file = None
+    for name in repair_names:
+        variant = repair_report["row_hashes"][name]
+        actual_pin, path = repair_rows[name]
+        if actual_pin != variant:
+            parser.error(f"Z790 repair row is not the measured local variant: {name}")
+        candidate = Path(path).resolve(strict=True)
+        artifact = next((part for part in candidate.parents if part.name ==
+                         "z790-kernel-26B131-ac43e1fe47a5-repair-1"), None)
+        if artifact is None:
+            parser.error(f"Z790 repair row is outside the measured repair artifact: {name}")
+        current = artifact / "repair-evidence.json"
+        if evidence_file is not None and current != evidence_file:
+            parser.error("Z790 repair rows do not share one evidence artifact")
+        evidence_file = current
+        canonical["rows"][name] = dict(canonical["rows"][name], sha256=variant)
+    if evidence_file is None or not evidence_file.is_file():
+        parser.error("Z790 repair evidence is missing")
+    evidence = json.loads(evidence_file.read_text())
+    if any(evidence.get(key) != repair_report[key] for key in
+           ("hao_commit", "bootstrap_bootkc_sha256", "binding_selftest", "row_hashes")):
+        parser.error("Z790 repair evidence differs from the tester's reported values")
     for name, spec in canonical["rows"].items():
         folder = hao / spec["folder"]
         row = lock["rows"](str(folder)).get(name)

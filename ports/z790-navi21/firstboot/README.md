@@ -7,14 +7,14 @@ This page inventories the first-boot source and its checks.
 
 **Do not erase the ADATA yet.** The Z790 source plan and first-boot EFI pass
 offline checks, but there is no built, verified Z790 Golden Gate image or
-matching final EFI. The next blocker is **our build procedure**, not a new
-hardware report from dogansan.
+matching final EFI. The next action is the published file-image build on
+dogansan's Tahoe host.
 
 | Stage | Status | Next action |
 | --- | --- | --- |
 | Apple inputs, sanitized/private EFI checks, ADATA target | Dogansan reported matching hashes for the 26B131 IPSW, 25G342 installer and KDK; the EFI and source audits passed. The ADATA backup archive has a reported SHA-256. | No repeat inventory or new download requested. Keep the existing Tahoe boot path and ADATA unchanged. |
-| HAO input production | Dogansan's 25-core-row inventory reported **3 missing, 0 hash mismatches, 0 X299-bound repair inputs**. KDK, `fl` and PatcherSupportPkg then passed staging. The next stop was a `codeid_carrier` root directory symlink that HAO copied as a link; other folder rows may have the same path type. | [Check and resolve every affected folder-row path](INPUT-PRODUCTION.md#ninth-run-build-and-record-the-nonbootable-z790-bootkc), then run a fresh file-only bootstrap and report its measured BootKC. |
-| Z790 image and final EFI | No Z790-specific BootKC, repair binding, complete bootable image or final EFI has been verified. The staged kit made with 13 X299-substitute rows is **not installable**. | After the bootstrap collection is measured, derive and bind its repairs, then build and check the final image and EFI. |
+| HAO input production | Dogansan reports **25 of 25 core rows present**, zero hash mismatches, zero X299-bound repair inputs, and a passing Z790 binding self-test. KDK, `fl` and PatcherSupportPkg also passed staging. | [Reported repair hashes](kernel-repair-report-20261218.json) are checked against his local files by the final builder. |
+| Z790 image and final EFI | A nonbootable Z790 bootstrap BootKC exists; no complete final image or final EFI has been verified. The staged kit made with 13 X299-substitute rows is **not installable**. | [Run the guarded final file-image builder](../BUILD-PATH.md#continue-dogansans-verified-store), then review its EFI and binding evidence before any ADATA write. |
 | Physical test | Not started. | Only after the image and EFI checks pass, verify the backup and freshly identify the whole 240.1 GB ADATA SU630. The first boot uses `-radvesa`. Navi 21 acceleration and a visible VM Finder session are not prerequisites for this first hardware test. |
 
 The target image is **100 GiB**. Any larger free-space figure in a build
@@ -42,8 +42,9 @@ audit hash matched the values below, and `ocvalidate` passed. A separate local
 been assembled into a Z790 image. Dogansan's separate Tahoe-host run staged
 the kit from his verified inputs and, after a bounded cryptex detach retry,
 completed the [100 GiB bootstrap image and BootKC](bootstrap-report-20261217.json).
-The BootKC is the input for the three Z790 repair producers; the bootstrap
-image itself cannot boot. **No complete Z790 Golden Gate image, VM Finder,
+He then produced the [three Z790 kernel repairs](kernel-repair-report-20261218.json)
+and reported a passing binding self-test. The bootstrap image itself cannot
+boot. **No complete Z790 Golden Gate image, VM Finder,
 physical boot, RX 6800 XT display output or acceleration is verified.**
 
 The first boot uses `-radvesa` for a software framebuffer. The separate
@@ -76,10 +77,12 @@ prerequisite for preparing this base image.
 | [`hao-cryptex-detach-retry.patch`](hao-cryptex-detach-retry.patch) | Incremental source delta for an already patched HAO checkout: retries only transient `hdiutil detach` busy status 16, up to seven times with three-second pauses. The complete Z790 source patch includes the same change for fresh checkouts. Persistent errors still stop the build; no force detach is used. |
 | [`bootstrap-report-20261217.json`](bootstrap-report-20261217.json) | Sanitized report of dogansan's completed 100 GiB bootstrap, including the BootKC, kit and build-record hashes. The next producer rechecks the actual files on his Tahoe host. |
 | [`produce_z790_kernel_repairs.py`](produce_z790_kernel_repairs.py) | Guarded one-command producer for the three missing collection-bound input rows. It uses the measured Z790 BootKC and the staged 25G342 KDK, performs a binding self-test, and only then updates those three local HAO row files. It does not write an image, boot EFI or physical disk. |
+| [`kernel-repair-report-20261218.json`](kernel-repair-report-20261218.json) | Dogansan's reported hashes for the three Z790 repair rows and their bootstrap binding self-test. The staged-kit check rehashes the corresponding local outputs before final assembly. |
 | [`canonical-input-hashes.json`](canonical-input-hashes.json) | The 25 core row pins from the public HAO `b3367205` source after applying the published Z790 patch; one tracked source file uses HAO's `-` pin. |
-| [`check_z790_kit.py`](check_z790_kit.py) | Read-only check of the staged kit, its `golden-run` build record, the HAO source checkout, and the 25 input hashes. It accepts only the documented canonical or exact reviewed variant hashes and still cannot certify the final BootKC or a physical boot. |
+| [`check_z790_kit.py`](check_z790_kit.py) | Read-only check of the staged kit, its `golden-run` build record, the HAO source checkout, and all 25 input hashes, including dogansan's three measured repair variants. The final BootKC binding is checked after image assembly. |
 | [`build_z790_bootstrap.py`](build_z790_bootstrap.py) | Guarded, nonbootable 100 GiB file-image producer on the tester's Tahoe host. It checks all 22 present core input hashes, HAO's KDK/`fl`/PatcherSupportPkg support rows, root directory path types, the exact published cryptex source delta and the private Z790 reference before creating a folder. `--attempt` safely preserves earlier stopped runs. It has no physical-disk target. |
-| [`build_z790_image_only.sh`](build_z790_image_only.sh) | Guarded, later **file-backed** build launcher. It requires the kit, build record and HAO checkout; it accepts no physical disk identifier and passes no `--disk` flag. Do not run until every input and final BootKC repair path is checked. |
+| [`build_z790_final.py`](build_z790_final.py) | Current guarded, **file-backed** final builder. It stages the 13-patch first-boot kit, leaves optional caches out, assembles the image and checks the image-generated EFI, final BootKC binding and OpenCore configuration. It has no physical-disk argument. |
+| [`build_z790_image_only.sh`](build_z790_image_only.sh) | Older low-level file-image launcher for an already staged kit; the ordered path uses `build_z790_final.py`. |
 | [`verify_exact_efi.py`](verify_exact_efi.py) | After a final image build and target EFI copy, compare the built and installed EFI trees byte for byte, excluding only Finder/FAT32 metadata. A differing or extra substantive file fails. |
 
 No Apple binaries, third-party kexts, private identifiers or complete boot
@@ -88,13 +91,11 @@ owner's inputs and then modified by HAO's **image-specific** post step.
 
 **Storage sizes:** The Z790 recipe declares a **100 GiB target image file**;
 dogansan's dedicated **240.1 GB ADATA SU630** is large enough for that image.
-The current experimental image-only launcher separately checks for 220 GiB
-free in the selected *Tahoe build folder*, to allow temporary assembly files
-and a margin. That is a conservative launcher guard, not an ADATA capacity
-requirement or a measured Z790 peak. Choose and measure the build location
-before using this launcher; the 16 TB backup drive may be a candidate if its
-filesystem, free space and backup separation are suitable. No second 220 GiB
-installation disk is required.
+The guarded final builder requires 240 GiB free on the separate APFS
+*build volume* before staging and 150 GiB after staging, for temporary image
+assembly and margin. That is not an ADATA capacity requirement or a measured
+Z790 peak. Dogansan's dedicated `/Volumes/HAOIMG` has 402 GiB free by his
+latest report. No second installation disk is required.
 
 ## Reproduce the offline first-boot check
 
@@ -225,37 +226,21 @@ WindowServer and CoreSpotlight helpers; HAO runtime; and the kernel repair EFI
 and binding. This kit is **not** a distributable or installable Z790 build.
 It did not write an image or disk.
 
-The current image launcher is the **strict canonical-pin route**. Its
-read-only gate compares all 25 core input pins, hashes the 24 content-pinned
-rows, and ties the kit to its build record and HAO checkout:
+The current [final image builder](build_z790_final.py) checks dogansan's
+source-built Z790 variants, including the three measured repair rows, against
+their public hashes. It stages the kit, invokes the strict
+[`check_z790_kit.py`](check_z790_kit.py) gate, assembles a file image and
+checks the generated EFI against the **final** BootKC and binder record.
+The local kit made with X299 substitute rows fails this gate and remains
+unusable. Dogansan reports a completed ADATA SU630 backup, all 25 core rows
+present and a passing bootstrap binding self-test. A passing input gate alone
+does not prove a physical boot or RX 6800 XT acceleration.
 
-```sh
-python3 "$Z790_GRAPHICS/check_z790_kit.py" \
-  "$Z790_WORK/z790-kit-work/share" \
-  "$Z790_WORK/z790-kit-record" \
-  "$Z790_HAO"
-```
-
-The local X299-substituted kit fails this gate. For the source-built Z790
-variant route, record every actual input hash and producer as in the
-[X299 build record](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md),
-then qualify a Z790 bootstrap collection and repairs before using a variant
-image launcher. A passing input gate still leaves the final BootKC and
-image-specific EFI for verification after the build.
-
-Dogansan reports that his ADATA SU630 backup is complete and verified by a
-SHA-256 of the compressed image. On his separate Tahoe host, 22 core inputs
-now match their HAO hash checks. First produce a nonbootable bootstrap image
-and its BootKC, then derive this
-board's repairs and stage **his own** complete kit. Our local X299 artifacts
-are not a substitute. The final file-backed image build must bind repairs
-to its **own** BootKC and produce the matching HAO-generated EFI. The strict
-`build_z790_image_only.sh` currently accepts only canonical pins; a Z790
-variant requires its own audited launcher before use. The private identifiers
-are preserved from the locked reference, but HAO replaces OpenCore core files
-and adds image-specific repairs, so the final boot EFI is the build output,
-not the earlier first-boot reference. Once that EFI is copied to a dedicated
-target's ESP, run `verify_exact_efi.py --expected /path/to/built/EFI --actual
+The private identifiers are preserved from the locked reference, but HAO
+replaces OpenCore core files and adds image-specific repairs. The final boot
+EFI is therefore the build output, not the earlier first-boot reference.
+After copying that EFI to a dedicated target's ESP, run
+`verify_exact_efi.py --expected /path/to/built/EFI --actual
 /path/to/mounted/EFI` and require `EFI MATCH`.
 
 There is **no** whole-disk write in this source handoff. Dogansan plans to

@@ -1,0 +1,11 @@
+{
+  "status": "reported by dogansan from his Tahoe 25G429 host; not boot validated",
+  "hao_commit": "b3367205d7244fb4289a186cb487fea3f3a40235",
+  "bootstrap_bootkc_sha256": "ac43e1fe47a5debbeaae645f966df3d9a892dd91ccaee5b51e6a981e129a87db",
+  "binding_selftest": "passed",
+  "row_hashes": {
+    "intel_commpage_abi": "9e389c17303fd438746e5e15b5c2853292f704b0c10f3cca3775cc9427f54d15",
+    "kernel_repair_efi": "227137326d5c469a6800d6d35117ee7a350603244f9c80b28f0d32d8e2b6294a",
+    "kernel_repair_binding": "080d5b1a6cc83bc87ab90cca143ec7690d8169fc36bcfaea80ed1153561a2765"
+  }
+}

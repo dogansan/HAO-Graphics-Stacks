@@ -4,14 +4,12 @@ This is the source-build checklist for dogansan's **first, software-framebuffer
 boot** on the ASUS Z790 Dark Hero. It is not a Navi 21 acceleration stack.
 The three complete Apple archives have been reported with matching SHA-256
 values. The private first-boot EFI and OpenCore configuration checks passed.
-Dogansan's latest reported inventory is **3 missing, 0 mismatches, 0
-X299-bound repair inputs**. CodeID, the complete Runtime row and the native
-Tahoe donor row all pass HAO's exact hash checks. The [eighth run](#eighth-run-reconcile-the-two-proven-metadata-differences)
-resolved the remaining native-donor difference. The three missing rows depend on the linked Z790
-BootKC. Earlier runs had five absent inputs, then a partial Runtime and no
-CodeID; those historical results are recorded below. An absent row can mean
-an available archive has not yet been registered; it does not necessarily
-mean another download is required. No result here is an installable image.
+Dogansan's latest reported inventory is **0 missing, 0 mismatches, 0
+X299-bound repair inputs**. CodeID, the complete Runtime row, Tahoe donors
+and three Z790 kernel-repair rows all pass HAO's exact hash checks. The
+repair binding self-test passed against the measured bootstrap BootKC. The
+earlier partial and missing-row results below are retained as a chronological
+record. No final image or physical boot is verified yet.
 
 **Fifth and sixth producer results reported by dogansan, 17 December:** He
 pulled Graphics commit `f2db177`, activated all five verified local variants,
@@ -697,6 +695,43 @@ run; do not overwrite a partial one. The output evidence reports all three
 local row hashes. This is still a file-only source-production step and never
 targets the ADATA SU630.
 
+Dogansan reports that this command completed on his Tahoe host: the
+`binding_selftest` passed and all three rows now match the exact hashes in
+[`kernel-repair-report-20261218.json`](kernel-repair-report-20261218.json).
+The subsequent `check_z790_input_rows.py --hash` reported **0 missing,
+0 mismatch and 0 X299-bound repair inputs**. These are his physical host
+results; the final image has not yet been assembled or booted.
+
+## Eleventh run: assemble and check the final file image
+
+On that same Tahoe `25G429` host, keep `/Volumes/HAOIMG` as the dedicated
+APFS file-build volume and `/Volumes/HAOBUILD` as the input scratch volume.
+Run the following as the regular user, without a disk target:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+Z790_BUILD_VOLUME=/Volumes/HAOIMG Z790_SCRATCH=/Volumes/HAOBUILD \
+  python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/build_z790_final.py" \
+  --attempt final-1
+```
+
+The builder checks the pinned HAO changes and all staged inputs, including
+the three local repair variants, before assembling. The four optional cache
+patches are skipped for this first boot; the other 13 patches must match
+HAO's planned order exactly. It stages the kit, rechecks it, builds a
+**100 GiB regular image file** with HAO, then checks the image-generated EFI
+manifest, `ocvalidate`, its final BootKC SHA-256, the `hao-opencore` binder
+record and the IntelCommpage binary hash. On success it writes
+`/Volumes/HAOIMG/z790-hao-final-26B131-final-1/final-evidence.json`.
+The image SHA-256 is included so the future ADATA write can be checked
+against the exact file built here. This command has **no physical disk
+argument** and does not change the ADATA or its EFI. If it stops, send the
+last lines of the named log and preserve the attempt directory; a fresh run
+uses another `--attempt` value after the specific cause is corrected.
+
+## Input provenance reference
+
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |
@@ -739,12 +774,11 @@ targets the ADATA SU630.
 ## Current evidence and stop point
 
 The published HAO patch and EFI path pass offline checks. The local X299
-workspace has 22 core rows present but **three X299-named repair rows**;
-its staged Z790 kit has no prelinked BootKC and is not an installable image.
-Dogansan's latest report has 3 missing rows and **zero** mismatches. Runtime
-and native donors are both resolved; the three missing rows still require a
-linked Z790 BootKC. Neither workspace has completed steps 2–4 above for his
-board. There is no verified Z790 image, final EFI,
+workspace is not the Z790 build host. Dogansan's Tahoe host completed the
+bootstrap and all three kernel-repair producers, with all **25 core rows
+present** and zero mismatches. The remaining step is the final file image,
+its own BootKC binding and matching EFI. There is no verified Z790 final image,
+final EFI,
 Finder boot or physical Z790 result to release. The X299 host lacks a complete
 local 26B131 IPSW and is currently booted into Golden Gate, while dogansan's
 complete pinned archives and private EFI are on his Tahoe host. Therefore the
