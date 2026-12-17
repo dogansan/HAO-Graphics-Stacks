@@ -15,7 +15,7 @@ dogansan's Tahoe host.
 | Apple inputs, sanitized/private EFI checks, ADATA target | Dogansan reported matching hashes for the 26B131 IPSW, 25G342 installer and KDK; the EFI and source audits passed. The ADATA backup archive has a reported SHA-256. | No repeat inventory or new download requested. Keep the existing Tahoe boot path and ADATA unchanged. |
 | HAO input production | Dogansan reports **25 of 25 core rows present**, zero hash mismatches, zero X299-bound repair inputs, and a passing Z790 binding self-test. KDK, `fl` and PatcherSupportPkg also passed staging. | [Reported repair hashes](kernel-repair-report-20261218.json) are checked against his local files by the final builder. |
 | Z790 image and final EFI | A nonbootable Z790 bootstrap BootKC exists; no complete final image or final EFI has been verified. The staged kit made with 13 X299-substitute rows is **not installable**. | [Run the guarded final file-image builder](../BUILD-PATH.md#continue-dogansans-verified-store), then review its EFI and binding evidence before any ADATA write. |
-| Physical test | Not started. | Only after the image and EFI checks pass, verify the backup and freshly identify the whole 240.1 GB ADATA SU630. The first boot uses `-radvesa`. Navi 21 acceleration and a visible VM Finder session are not prerequisites for this first hardware test. |
+| Physical test | Not started. | Only after the image and EFI checks pass, verify the backup and freshly identify the whole 240.1 GB ADATA SU630. The generated EFI contains `-radvesa` by default; the tester may remove it from a copy for a normal-graphics first attempt. Neither path proves Navi 21 acceleration. |
 
 The target image is **100 GiB**. Any larger free-space figure in a build
 launcher refers to temporary space on the Tahoe build host. There is no
@@ -47,9 +47,15 @@ and reported a passing binding self-test. The bootstrap image itself cannot
 boot. **No complete Z790 Golden Gate image, VM Finder,
 physical boot, RX 6800 XT display output or acceleration is verified.**
 
-The first boot uses `-radvesa` for a software framebuffer. The separate
-[Navi 21 overlay](../../../stacks/NAVI21.md) is a later graphics test, not a
-prerequisite for preparing this base image.
+The generated EFI includes `-radvesa` as a software-framebuffer baseline.
+Dogansan may choose to try the normal graphics path first by copying that
+**final** EFI, removing only `-radvesa` from `EFI/OC/config.plist` in the copy,
+and running OpenCore `ocvalidate` on the edited config. Keep the original EFI
+unchanged and accessible from Tahoe as a fallback. The edited config has a
+different SHA-256 from the generated EFI manifest; record its new hash and
+compare any installed EFI with the chosen copy. Removing the flag does not
+establish working RX 6800 XT acceleration. The separate
+[Navi 21 overlay](../../../stacks/NAVI21.md) is a later graphics test.
 
 ## Published files
 

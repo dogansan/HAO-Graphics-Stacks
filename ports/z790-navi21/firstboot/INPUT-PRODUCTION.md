@@ -769,7 +769,9 @@ uses another `--attempt` value after the specific cause is corrected.
 5. Only after a bootable image and matching EFI exist, test the dedicated
    ADATA SU630. Recheck its physical model, serial, capacity and backup before
    any whole-disk erase. The 256 GB USB flash drive is excluded for this
-   first test. The first boot uses `-radvesa`; GPU acceleration is a later test.
+   first test. The generated EFI includes `-radvesa`; dogansan may use a
+   separately validated copy without it for the first attempt, keeping the
+   generated EFI accessible as fallback. GPU acceleration is a later test.
 
 ## Current evidence and stop point
 
