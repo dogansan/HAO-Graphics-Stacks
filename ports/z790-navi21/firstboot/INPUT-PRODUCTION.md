@@ -509,7 +509,9 @@ does not accept the X299 variant.
 The published HAO patch and EFI path pass offline checks. The local X299
 workspace has 22 core rows present but **three X299-named repair rows**;
 its staged Z790 kit has no prelinked BootKC and is not an installable image.
-Dogansan's latest report has 5 missing rows. Neither workspace has completed
+Dogansan's 17 December report has 3 missing rows and 2 hash mismatches.
+The guarded eighth run above addresses only those two mismatches; the three
+missing rows still require a linked Z790 BootKC. Neither workspace has completed
 steps 1–4 above for his board. There is no verified Z790 image, final EFI,
 Finder boot or physical Z790 result to release. The X299 host lacks a complete
 local 26B131 IPSW and is currently booted into Golden Gate, while dogansan's

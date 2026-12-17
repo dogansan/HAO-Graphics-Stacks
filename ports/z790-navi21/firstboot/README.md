@@ -48,7 +48,7 @@ prerequisite for preparing this base image.
 | File | Purpose |
 | --- | --- |
 | [`manifest.json`](manifest.json) | SHA-256 lock for every file in this public first-boot handoff; `tools/verify_repo.py` checks it. |
-| [`INPUT-PRODUCTION.md`](INPUT-PRODUCTION.md) | Dependency-ordered source and input checklist. It records each producer result, the five remaining rows, and the current installation stop point. |
+| [`INPUT-PRODUCTION.md`](INPUT-PRODUCTION.md) | Dependency-ordered source and input checklist. It records each producer result, the three BootKC-dependent rows, the two current hash mismatches and the installation stop point. |
 | [`start_input_production.sh`](start_input_production.sh) | First executable Tahoe-host producer: verifies the pinned 26B131 IPSW, obtains HAO's SHA-256-pinned `ipsw` 3.1.737 without changing the host's version, and creates only Golden Gate userspace input files on an APFS scratch volume. It has no physical-disk target. |
 | [`register_userspace_and_kernel.py`](register_userspace_and_kernel.py) | Second Tahoe-host run: verifies and registers the userspace payload, packages the 26B131 Intel kernel from its read-only System image, and registers the kernel row. It does not write an image or physical disk. |
 | [`produce_tahoe_donors.py`](produce_tahoe_donors.py) | Third Tahoe-host run: verifies the pinned 25G342 installer/KDK and produces eight Tahoe core rows plus the OS cache from HAO source, checking each result before registration. It has no image or physical-disk target. |
