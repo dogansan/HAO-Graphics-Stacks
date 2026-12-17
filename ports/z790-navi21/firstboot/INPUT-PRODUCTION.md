@@ -4,12 +4,15 @@ This is the source-build checklist for dogansan's **first, software-framebuffer
 boot** on the ASUS Z790 Dark Hero. It is not a Navi 21 acceleration stack.
 The three complete Apple archives have been reported with matching SHA-256
 values. The private first-boot EFI and OpenCore configuration checks passed.
-Before the seventh producer run, HAO found **5 absent core input rows**:
-`codeid_carrier`, `hao_runtime` and three BootKC-dependent repair inputs.
-The failed seventh attempt left **4 missing and 1 mismatched**: the Runtime
-payload is partial, while CodeID has not been built. Neither result is an
-installable input. An absent row can mean an available archive has not yet
-been registered; it does not necessarily mean another download is required.
+Dogansan's latest reported inventory is **3 missing, 2 mismatched, 0
+X299-bound repair inputs**. CodeID is registered, and HAO generated all
+2,905 Runtime files. The Runtime row hash and native Tahoe donor row hash
+still differ; the [eighth run](#eighth-run-reconcile-the-two-proven-metadata-differences)
+checks those differences. The three missing rows depend on the linked Z790
+BootKC. Earlier runs had five absent inputs, then a partial Runtime and no
+CodeID; those historical results are recorded below. An absent row can mean
+an available archive has not yet been registered; it does not necessarily
+mean another download is required. No result here is an installable image.
 
 **Fifth and sixth producer results reported by dogansan, 17 December:** He
 pulled Graphics commit `f2db177`, activated all five verified local variants,
