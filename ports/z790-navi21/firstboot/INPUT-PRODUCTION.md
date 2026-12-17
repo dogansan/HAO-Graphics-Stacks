@@ -4,10 +4,12 @@ This is the source-build checklist for dogansan's **first, software-framebuffer
 boot** on the ASUS Z790 Dark Hero. It is not a Navi 21 acceleration stack.
 The three complete Apple archives have been reported with matching SHA-256
 values. The private first-boot EFI and OpenCore configuration checks passed.
-At the latest report, HAO found **5 absent core input rows**: `codeid_carrier`,
-`hao_runtime` and three BootKC-dependent repair inputs. An absent
-row can mean an available archive has not yet been registered; it does not
-necessarily mean another download is required.
+Before the seventh producer run, HAO found **5 absent core input rows**:
+`codeid_carrier`, `hao_runtime` and three BootKC-dependent repair inputs.
+The failed seventh attempt left **4 missing and 1 mismatched**: the Runtime
+payload is partial, while CodeID has not been built. Neither result is an
+installable input. An absent row can mean an available archive has not yet
+been registered; it does not necessarily mean another download is required.
 
 **Fifth and sixth producer results reported by dogansan, 17 December:** He
 pulled Graphics commit `f2db177`, activated all five verified local variants,
@@ -395,6 +397,20 @@ the Tahoe host, pinned HAO source and APFS scratch. It checks every input and
 both resulting HAO row hashes; a mismatch is kept for review. It does not
 write an image, boot EFI, APFS snapshot or physical disk. With both rows
 verified, only the three BootKC-dependent repair rows should remain.
+The first run on dogansan's Tahoe host stopped while an unprivileged HAO
+`make-on-mac` copied the System image's root-owned, setuid
+`security_authtrampoline`; the independent CodeID clone omitted historical
+commit `5a7d3fc` from its default fetch. The corrected wrapper now invokes
+HAO's existing `make-on-mac` through local `sudo` (HAO drops back to the
+invoking user for its runtime tool), uses a fresh scratch work directory so a
+half-copied root view is not reused, and explicitly fetches the pinned
+Runtime source commit before checkout. Run the wrapper above as the ordinary
+Tahoe user and enter the administrator password **only in that Terminal**.
+It resumes the existing partial Runtime payload; do not delete the payload,
+scratch inputs or ADATA. The CodeID source checkout left by the failed run
+is also reused. If either row still fails, send the complete output and the
+printed `make-on-mac.log` path; the expected successful inventory is **3
+missing, 0 mismatch**, all three missing rows being BootKC-dependent.
 The final [`check_z790_kit.py`](check_z790_kit.py) gate accepts only the
 published canonical hashes or the exact source-identified runtime and CodeID
 variant hashes; it still checks the payload bytes and rejects any other pin.

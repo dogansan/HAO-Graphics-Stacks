@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 
 
 HERE = Path(__file__).resolve().parent
@@ -167,8 +168,17 @@ def runtime(hao, scratch, lock, spec):
         release.write_text(json.dumps(body, indent=2, sort_keys=True) + "\n")
     subprocess.run([sys.executable, "-I", str(hao / "pipeline/place"), str(release),
                     str(cache.parent)], check=True)
-    subprocess.run([sys.executable, "-I", str(hao / "pipeline/make-on-mac"), str(release),
-                    "--only", "hao_runtime", "--work", str(scratch / "hao-runtime-variant-work"),
+    # HAO mounts the System image with ownership enabled. Its root view must
+    # copy setuid files that an ordinary user cannot read; make-on-mac then
+    # drops back to the invoking user for hao-runtime-on-mac. A fresh work
+    # directory avoids reusing a root-view left half-copied by a failed run.
+    make_work = Path(tempfile.mkdtemp(prefix="hao-runtime-variant-work-", dir=scratch))
+    print(f"HAO make-on-mac log: {make_work / 'make-on-mac.log'}", flush=True)
+    print("HAO needs local administrator access to read protected System-image files; "
+          "enter the password only in this Terminal.", flush=True)
+    subprocess.run(["sudo", "-v"], check=True)
+    subprocess.run(["sudo", "-n", sys.executable, "-I", str(hao / "pipeline/make-on-mac"),
+                    str(release), "--only", "hao_runtime", "--work", str(make_work),
                     "--cache", str(cache.parent)], check=True)
     actual = lock["row_hash"](str(folder), "hao_runtime", str(destination))
     if actual != spec["runtime_row_sha256"] or lock["check_row"](str(folder), "hao_runtime", str(destination)):
@@ -190,6 +200,18 @@ def codeid(hao, scratch, lock, spec):
     source = scratch / "hao-runtime-5a7d3fc-source"
     if not source.exists():
         subprocess.run(["git", "clone", "--no-checkout", HAO_SOURCE_URL, str(source)], check=True)
+    if source.is_symlink() or not source.is_dir():
+        fail("Runtime source path is not a real directory")
+    if output("git", "-C", source, "rev-parse", "--show-toplevel") != str(source.resolve()):
+        fail("Runtime source path is not the Git worktree root")
+    if output("git", "-C", source, "remote", "get-url", "origin") != HAO_SOURCE_URL:
+        fail("Runtime source has an unexpected origin")
+    if output("git", "-C", source, "rev-parse", "HEAD") != spec["runtime_source_commit"]:
+        # A fresh clone of the current default branch omits this historical
+        # commit; fetch the exact object before checkout. Also resumes a
+        # previous --no-checkout clone whose first checkout failed.
+        subprocess.run(["git", "-C", str(source), "fetch", "origin",
+                        spec["runtime_source_commit"]], check=True)
         subprocess.run(["git", "-C", str(source), "checkout", "--detach",
                         spec["runtime_source_commit"]], check=True)
     if output("git", "-C", source, "rev-parse", "HEAD") != spec["runtime_source_commit"]:
@@ -238,6 +260,8 @@ def main():
     spec = json.loads((HERE / "runtime-support-variant.json").read_text())
     if platform.machine() != "x86_64" or output("sw_vers", "-buildVersion") != "25G429":
         fail("Run only on dogansan's Intel Tahoe 25G429 host")
+    if os.geteuid() == 0:
+        fail("Run this wrapper as the ordinary user; it invokes sudo only for HAO make-on-mac")
     if not any(f" on {scratch_volume} (apfs," in line for line in output("mount").splitlines()):
         fail("Scratch path is not a mounted APFS volume")
     if os.statvfs(scratch_volume).f_bavail * os.statvfs(scratch_volume).f_frsize < 20 * (1 << 30):
