@@ -59,9 +59,31 @@ zero X299-bound repair inputs**. He reported making a four-record diagnostic
 ZIP, but the ZIP itself has not yet been received; the printed SHA-256 values
 for its donor recipe (`690dae2da24e07de40c96bae1dc04f502404befc30934bcef96f678dd43e4f91`)
 and Preboot map (`ef5f63cf366babcafd80ff0813e7c1a668ef3816dc83c1f471120a9588fc8a19`)
-match the local X299 source records. These two matching hashes narrow the
-comparison to the role manifest and extracted file metadata or payload; they
-do not establish why the boot role differs. ADATA was untouched.
+match the local X299 source records. ADATA was untouched.
+
+**Four-record comparison received 17 December:** Dogansan's diagnostic folder
+was compared locally with the X299 boot-role record produced from the same
+pinned `25G342` installer and `b3367205` HAO source. The recipe and Preboot
+map are byte-identical. Both boot manifests list the same **134 paths**, the
+same SHA-256 for **every file**, and identical fields except for `mode` on
+**129 entries**: dogansan's extracted ZIP files are `0644`, while the local
+X299 extraction gave them `0600`. Three source-tree files remain `0600` in
+both manifests; the two generated BuildManifest files are `0644`. Both
+`boot-build.json` records cite the same HAO source-file hashes, recipe, map,
+and Tahoe BuildManifest SHA-256. The producer's `zip` extraction writes new
+files with `open(..., 'xb')`, so those ZIP-source modes depend on the host's
+process umask. HAO's `pipeline/lock.py` includes permission bits and the
+manifest in the directory row hash. Reconstructing the row from the received
+manifest and the matching file hashes reproduced dogansan's
+`cc52dedc2341adffe61164d15a35fb826b99f5587d7d15ccf09f67e5f26432a1`
+exactly; the local `0600` variant gives
+`90ca020418ffa892225e7e175dbaf8868984604bae5d986b259a6cae5a7e5f40`.
+This establishes the reason **those two local artifacts differ**. Neither
+variant matches HAO's pinned `02a2dd2a...`; the pinned artifact's manifest is
+not available here, so its remaining provenance difference has **not** been
+established. Do not silently replace the upstream pin or claim either variant
+is HAO's canonical artifact. The payload bytes are identical across the two
+locally compared manifests, but their recorded install modes differ.
 
 The exact row names and SHA-256 pins are in
 [`canonical-input-hashes.json`](canonical-input-hashes.json). The producer
