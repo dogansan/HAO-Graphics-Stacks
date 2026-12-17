@@ -114,8 +114,10 @@ def main():
         fail("Bootstrap patch set changed; refusing an unknown assembly")
     relative = "pipeline/golden-run"
     actual_diff = subprocess.check_output([
-        "git", "-C", str(hao), "diff", "--no-ext-diff", "--no-textconv",
-        "--no-color", "--binary", "HEAD", "--", relative])
+        "git", "-c", "diff.mnemonicPrefix=false", "-c", "diff.noprefix=false",
+        "-C", str(hao), "diff", "--no-ext-diff", "--no-textconv",
+        "--no-color", "--binary", "--unified=3", "--src-prefix=a/",
+        "--dst-prefix=b/", "HEAD", "--", relative])
     if actual_diff != published_diff(source, relative):
         fail("pipeline/golden-run differs from the published Z790 board_reference patch")
     relative = "pipeline/stages/golden-assemble.sh"
