@@ -529,6 +529,13 @@ unmodified upstream `HEAD`, overlooking the published Z790
 unmodified upstream. This was a preflight error, not an image-build failure;
 no bootstrap file or ADATA change resulted.
 
+**Second bootstrap attempt:** After the patch-aware check, dogansan's Git
+configuration printed eight-character blob hashes in the diff header, while
+the public patch records seven. The two diffs were otherwise identical.
+The launcher now explicitly requests `--abbrev=7`; this comparison passed
+locally with Git defaults set to 7, 8 and 12 characters. His run again
+stopped before creating the bootstrap output folder.
+
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |
