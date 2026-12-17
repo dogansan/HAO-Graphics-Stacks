@@ -594,6 +594,42 @@ The new output is under `/Volumes/HAOIMG/z790-hao-bootstrap-26B131-fl-variant-1`
 The original path and all prior logs remain intact. A successful result is
 still only a **nonbootable file-backed bootstrap** for measuring its BootKC.
 
+**Fourth bootstrap attempt:** Dogansan registered the checked `fl` variant
+and PatcherSupportPkg 2.0.5. HAO passed `kdk`, `fl`, PatcherSupportPkg and
+Python staging, then refused the `codeid_carrier` copy because its HAO store
+path was a *directory symlink*. HAO's `lock.py stage` uses `cp -Rpc` for a
+folder; macOS preserves a root symlink in that copy, and HAO then correctly
+rejects the copy as “not a folder.” Other Z790 producers also registered
+folder rows through root symlinks, so fixing only CodeID would leave the
+same failure waiting at another row. The `fl-variant-1` attempt folder and
+ADATA remain unchanged.
+
+The guarded [`normalize_stage_row_paths.py`](normalize_stage_row_paths.py)
+checks every bootstrap row and the private reference, resolves **only root
+directory symlinks**, verifies the original and resolved folder against the
+same HAO hash and structural rules, then changes only the local row's path
+text to the existing real directory. It does not move, copy or alter any
+artifact, change any input hash, or write an image or EFI. The bootstrap
+launcher now refuses a directory-symlink row before creating a folder.
+
+On dogansan's Tahoe host, run the read-only review and then the guarded
+path update. A new named attempt preserves both earlier folders:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+Z790_ROWS="$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/normalize_stage_row_paths.py"
+python3.14 -I "$Z790_ROWS"
+python3.14 -I "$Z790_ROWS" --apply
+Z790_BUILD_VOLUME=/Volumes/HAOIMG Z790_SCRATCH=/Volumes/HAOBUILD python3.14 -I \
+  "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/build_z790_bootstrap.py" \
+  --attempt direct-rows-1
+```
+
+The output is `/Volumes/HAOIMG/z790-hao-bootstrap-26B131-direct-rows-1`.
+Report the exact preflight stop if any row no longer matches; do not retarget
+or overwrite a mismatched input by hand. A successful bootstrap remains
+nonbootable until the Z790-specific repairs are produced and checked.
+
 | Stage | Core input rows | Producer or source | Binding |
 | --- | --- | --- | --- |
 | Register obtained files | `opencore_release`, `python_x86_64`, `python_arm64` | Verified versioned release archives. OpenCore 1.0.5 was already used for the EFI checks; its HAO input row may still be absent. | No |

@@ -67,6 +67,11 @@ def main():
             if name in CORE: missing += 1
             else: support_missing += 1
             continue
+        if path.is_symlink() and path.is_dir():
+            print(f"STAGE-ROOT-LINK {name}: {path} (HAO cp -Rpc would copy the link, not a folder)")
+            if name in CORE: mismatch += 1
+            else: support_mismatch += 1
+            continue
         if args.hash:
             actual = lock["row_hash"](str(folder), name, str(path))
             if expected != "-" and actual != expected:

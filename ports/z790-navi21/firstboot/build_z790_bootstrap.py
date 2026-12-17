@@ -111,7 +111,8 @@ def main():
             "z790_navi21", "26B131", "25G342", "dev-z790-bootstrap", 100 * GIB):
         fail("Z790 bootstrap recipe differs from the published 100 GiB, nonbootable plan")
     target = json.loads((hao / "pipeline/targets/z790_navi21.json").read_text())
-    if target.get("model") != "MacPro7,1" or "6800 XT" not in target.get("gpu", ""):
+    if (target.get("model") != "MacPro7,1" or "6800 XT" not in target.get("gpu", "")
+            or target.get("efi_build", {}).get("row") != "z790_navi21_reference_efi"):
         fail("Z790 target identity differs from the public first-boot profile")
     patch_set = (hao / "pipeline/sets/dev-z790-bootstrap.txt").read_text().splitlines()
     if [line for line in patch_set if line and not line.startswith("#")] != EXPECTED_SET:
@@ -131,6 +132,14 @@ def main():
     # The source-built variants are independently checked by the HAO lock, not
     # relabelled as canonical release assets. The three repair rows must be absent.
     checker = runpy.run_path(str(source / "ports/z790-navi21/firstboot/check_z790_input_rows.py"))
+    declared = (set(recipe["inputs"].values()) |
+                {"kdk", "fl", "psp_2.0.5", "python_arm64", "python_x86_64",
+                 "python_site", "opencore_release", "z790_navi21_reference_efi"})
+    for patch in EXPECTED_SET:
+        declared.update(json.loads((hao / "patches" / patch / "patch.json").read_text())["inputs"])
+    checked = set(checker["CORE"] + checker["BOOTSTRAP_SUPPORT"]) | {"z790_navi21_reference_efi"}
+    if declared - checked:
+        fail(f"HAO staging requires unchecked input rows: {sorted(declared - checked)}")
     lock = runpy.run_path(str(hao / "pipeline/lock.py"))
     folders = [hao / "pipeline/inputs/golden/26B131", hao / "pipeline/inputs/25G342",
                hao / "pipeline/inputs/common"]
@@ -149,6 +158,9 @@ def main():
             continue
         if name in MISSING:
             fail(f"{name} already exists; this is not the expected bootstrap state")
+        if path.is_symlink() and path.is_dir():
+            fail(f"HAO cannot stage root directory symlink {name}; run normalize_stage_row_paths.py first")
+        lock["source_check"](str(folder), name, str(path))
         actual = lock["row_hash"](str(folder), name, str(path))
         if expected != "-" and actual != expected:
             fail(f"Input row differs: {name}: {actual} != {expected}")
@@ -163,6 +175,9 @@ def main():
     if reference is None:
         fail("Private Z790 reference EFI row is missing")
     folder, (expected, path) = reference
+    if Path(path).is_symlink() and Path(path).is_dir():
+        fail("HAO cannot stage a root directory symlink for the private reference EFI")
+    lock["source_check"](str(folder), "z790_navi21_reference_efi", str(path))
     if not Path(path).exists() or lock["row_hash"](str(folder), "z790_navi21_reference_efi", path) != expected:
         fail("Private Z790 reference EFI does not match its own locked row")
     if lock["check_row"](str(folder), "z790_navi21_reference_efi", path):
