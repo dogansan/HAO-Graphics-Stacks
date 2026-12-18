@@ -35,6 +35,28 @@ its Vega overlay **before** its physical boot; this Z790 line now follows the
 same ordering. The Navi 21 binaries are still an offline candidate until
 the new image is built and tested.
 
+## First-boot desktop scope
+
+The Navi 21 integration supplies the **graphics driver candidate**, not the
+later X299 desktop repairs. The `1,635` paths noted in the
+[X299 reference-root analysis](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/KERNEL-REPAIRS-26B131.md#exact-reproducibility-boundary)
+are KDK-only kernel-extension paths relative to HAO's filtered Tahoe donor
+role. HAO's pristine-image stage merges the 25G342 KDK into System Extensions
+after installing that donor role. These paths are unrelated to Control Center;
+the new Z790 image must still be inspected before claiming its exact contents.
+
+Separately, the working X299 Control Center required a matched set of
+[1,895 HAO interface-unit and thunk files](https://github.com/kgp-macPro/HAO-X299/blob/main/tools/controlcenter/README.md).
+The source-built Runtime variant used for this Z790 first boot explicitly
+lacks those external interface units and prebuilt thunks. The X299's visible
+Wi-Fi/Bluetooth menu bar images also required a later, **Radeon VII-specific**
+[RenderBox correction](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/DECEMBER-5-BREAKTHROUGH.md).
+Neither repair is included or qualified for Navi 21 by this image build.
+Dogansan has no Broadcom card and plans to disable his BE200 in BIOS for this
+test, so working Wi-Fi or Bluetooth controls are not expected at first boot.
+Evaluate Control Center and status-item rendering only after a visible,
+stable Finder and GPU readback, using a separate Navi 21-specific test.
+
 ## Step 1: retain the verified Tahoe inputs
 
 Dogansan reports that his 26B131 IPSW, 25G342 installer and matching KDK
