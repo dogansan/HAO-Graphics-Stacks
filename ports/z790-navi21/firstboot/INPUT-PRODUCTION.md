@@ -730,6 +730,39 @@ argument** and does not change the ADATA or its EFI. If it stops, send the
 last lines of the named log and preserve the attempt directory; a fresh run
 uses another `--attempt` value after the specific cause is corrected.
 
+### Final-1 Z790 target-data correction
+
+Dogansan's `final-1` assembled through the OpenCore post and stopped at its
+reason check. The original published HAO target had `"platform_data": {}`,
+although [`z790-target-audit.json`](z790-target-audit.json) already held the
+32 Z790 reasons and exact file inventories for all six retained kexts. HAO
+passes `platform_data` into each post as `HAO_TARGET_DATA`, so the correction
+belongs in the Z790 target, not in HAO's global reason table. The canonical
+[`hao-source-26b131.patch`](../hao-source-26b131.patch) now includes that
+target data for a clean checkout. For an existing patched checkout, install
+exactly the same data with the guarded sync command:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+python3 "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/sync_z790_target_data.py" \
+  --hao "$HOME/z790-hao-work/hao-patcher"
+df -h /Volumes/HAOIMG /Volumes/HAOBUILD
+```
+
+The sync checks the pinned HAO commit, the published audit hash and every
+other target field. It refuses to overwrite different local target data.
+`build_z790_final.py` now checks the target before staging, and
+`check_z790_kit.py` checks the staged `target-data.json` before assembly. HAO
+cannot resume this failed attempt at its `posts` step because that post
+already started; its resume guard explicitly refuses such a partial post.
+Preserve `final-1` as evidence. If `HAOIMG` has at least 240 GiB free, rerun
+the final builder above with `--attempt final-2`. The already produced donor,
+runtime and kernel-repair input rows remain in place; only staging and image
+assembly repeat. **Neither command writes the ADATA SU630.** If `HAOIMG`
+has less than 240 GiB free, stop and inspect the failed attempt's mounts and
+logs before retiring its file image; do not delete any folder by an assumed
+`diskN` number.
+
 ## Input provenance reference
 
 | Stage | Core input rows | Producer or source | Binding |

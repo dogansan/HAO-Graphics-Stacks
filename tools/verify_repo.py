@@ -161,6 +161,16 @@ def check_z790_firstboot() -> None:
     audit = json.loads((Z790_FIRSTBOOT / "z790-target-audit.json").read_text())
     if len(audit.get("opencore_reasons", {})) != 32 or set(audit.get("kext_provenance", {})) != expected_kexts:
         fail("Z790 firstboot: audit reasons or kext inventory changed")
+    patch = (Z790_FIRSTBOOT.parent / "hao-source-26b131.patch").read_text()
+    marker = "diff --git a/pipeline/targets/z790_navi21.json b/pipeline/targets/z790_navi21.json\n"
+    if patch.count(marker) != 1:
+        fail("Z790 firstboot: public HAO patch has no unique target definition")
+    target_hunk = patch.split(marker, 1)[1].split("\ndiff --git ", 1)[0]
+    target_lines = [line[1:] for line in target_hunk.splitlines()
+                    if line.startswith("+") and not line.startswith("+++")]
+    target = json.loads("\n".join(target_lines))
+    if target.get("model") != "MacPro7,1" or target.get("platform_data") != audit:
+        fail("Z790 firstboot: public HAO target lacks the published reasons or kext provenance")
     for bundle in audit["kext_provenance"].values():
         if not isinstance(bundle.get("files"), dict) or not bundle["files"]:
             fail("Z790 firstboot: empty kext inventory")

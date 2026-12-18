@@ -26,6 +26,10 @@ def main():
         parser.error("unexpected image size")
     if config.get("environment", {}).get("HAO_TARGET_MODEL") != "MacPro7,1":
         parser.error("unexpected OpenCore target model")
+    audit = json.loads((Path(__file__).with_name("z790-target-audit.json")).read_text())
+    staged_data = kit / "target-data.json"
+    if not staged_data.is_file() or json.loads(staged_data.read_text()) != audit:
+        parser.error("staged Z790 target data lacks the published OpenCore reasons or kext provenance")
     if any(key in config for key in ("disk", "confirm_disk", "disk_identity", "image")):
         parser.error("kit already names a disk or image target")
     if "hao-opencore" not in [post.get("name") for post in config.get("posts", [])]:

@@ -157,6 +157,9 @@ def main():
     target = json.loads((hao / "pipeline/targets/z790_navi21.json").read_text())
     if target.get("model") != "MacPro7,1" or "6800 XT" not in target.get("gpu", ""):
         fail("Z790 target identity differs from the reviewed plan")
+    audit = json.loads((HERE / "z790-target-audit.json").read_text())
+    if target.get("platform_data") != audit:
+        fail("Z790 target reasons or kext provenance differ from the published audit; run sync_z790_target_data.py")
     patch_set = [line for line in (hao / "pipeline/sets/z790_navi21.txt").read_text().splitlines()
                  if line and not line.startswith("#")]
     if tuple(patch_set) != EXPECTED_SET:

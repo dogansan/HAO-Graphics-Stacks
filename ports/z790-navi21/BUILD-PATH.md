@@ -26,6 +26,11 @@ He reports a complete [100 GiB bootstrap image and measured Z790 BootKC](firstbo
 The [repair report](firstboot/kernel-repair-report-20261218.json) pins the
 three resulting rows. The final image builder rehashes them on his Tahoe host
 and rechecks the repairs against the final image's own BootKC.
+Dogansan's first final-image attempt (`final-1`) completed the 100 GiB file
+image through HAO's OpenCore post but stopped when the staged Z790 target had
+no `platform_data`. The published target now carries the previously audited
+32 OpenCore reasons and six kext inventories. The existing checkout can be
+updated with the [guarded target-data sync](firstboot/INPUT-PRODUCTION.md#final-1-z790-target-data-correction).
 The public source patch and plan passed offline checks here. These are
 distinct checks: neither is a boot test.
 
@@ -45,19 +50,23 @@ no command in the current path writes it.
 | 3. Produce the collection-independent HAO inputs | Exact Apple inputs and locally built HAO variants, verified with `check_z790_input_rows.py --hash`. A fresh machine follows the eight producer sections below in order; an already verified store does **not** repeat them. | [Producer 1](firstboot/INPUT-PRODUCTION.md#first-producer-run-on-the-tahoe-host) → [2](firstboot/INPUT-PRODUCTION.md#second-run-register-userspace-and-package-the-intel-kernel) → [3](firstboot/INPUT-PRODUCTION.md#third-run-produce-the-25g342-tahoe-donor-group) → [4](firstboot/INPUT-PRODUCTION.md#fourth-run-build-four-independent-hao-helpers) → [5](firstboot/INPUT-PRODUCTION.md#fifth-run-activate-and-register-the-five-verified-local-variants) → [6](firstboot/INPUT-PRODUCTION.md#sixth-run-obtain-the-five-builder-support-inputs-in-one-batch) → [7](firstboot/INPUT-PRODUCTION.md#seventh-run-code-identity-and-runtime-support) → [8](firstboot/INPUT-PRODUCTION.md#eighth-run-reconcile-the-two-proven-metadata-differences). |
 | 4. Link a Z790 bootstrap BootKC | Nonbootable 100 GiB file image, kit and build records, BootKC SHA-256. Completed on dogansan's Tahoe host; [reported evidence](firstboot/bootstrap-report-20261217.json). | [Single guarded bootstrap command](firstboot/INPUT-PRODUCTION.md#ninth-run-build-and-record-the-nonbootable-z790-bootkc). |
 | 5. Derive and register the three kernel repairs | `complete-profile`, `commpage-kext`, `build-repairs` and `repair-binding profile` used the measured Z790 collection and staged 25G342 KDK. Dogansan reports all three exact hashes and a passing binding self-test. | [Guarded producer](firstboot/produce_z790_kernel_repairs.py), [reported hashes](firstboot/kernel-repair-report-20261218.json), and [HAO recipe source](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/tools/kernel-fixes/README.md). |
-| 6. Assemble and qualify the final image | The next step checks all 25 rows, stages the full 13-patch first-boot kit, assembles the file image and verifies the image's own BootKC, repair binding, OpenCore configuration, EFI manifest and image hash. | [Single guarded final builder](firstboot/build_z790_final.py). The four optional cache patches are skipped for this first boot. No final result is claimed until dogansan returns its evidence. |
+| 6. Assemble and qualify the final image | The corrected attempt checks all 25 rows and the staged Z790 target data, then verifies the file image's BootKC, repair binding, OpenCore configuration, EFI manifest and image hash. | [Guarded final builder](firstboot/build_z790_final.py) and [correction after `final-1`](firstboot/INPUT-PRODUCTION.md#final-1-z790-target-data-correction). The four optional cache patches are skipped. No final result is claimed until dogansan returns its evidence. |
 | 7. Physical boot and graphics | Only after a bootable image and matching EFI are checked, identify the whole ADATA by model, serial and capacity and verify its backup. The generated EFI includes `-radvesa`; the tester may try a validated copy without that flag first and retain the original as fallback. Qualify visible DisplayPort output first, then Navi 21 acceleration and RenderBox. | [Physical and GPU gates](../../stacks/NAVI21-Z790-HAO-TEST.md) and [Navi 21 inventory](../../stacks/NAVI21.md). Removing `-radvesa` is a test of the normal graphics path, not evidence of acceleration. |
 
 ## Continue dogansan's verified store
 
-His bootstrap and repair-producer runs completed. On his Tahoe `25G429` host,
-run the final image builder as the regular user:
+His bootstrap and repair-producer runs completed. His `final-1` stopped in
+HAO's OpenCore post. On his Tahoe `25G429` host, sync the published target
+data and run the corrected final image builder as the regular user:
 
 ```sh
 git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+python3 "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/sync_z790_target_data.py" \
+  --hao "$HOME/z790-hao-work/hao-patcher"
+df -h /Volumes/HAOIMG /Volumes/HAOBUILD
 Z790_BUILD_VOLUME=/Volumes/HAOIMG Z790_SCRATCH=/Volumes/HAOBUILD \
   python3.14 -I "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/build_z790_final.py" \
-  --attempt final-1
+  --attempt final-2
 ```
 
 The command requires the exact pinned HAO source, published Z790 changes,
@@ -68,8 +77,11 @@ identifier or EFI destination is accepted. Its output folder contains
 `stage.log`, `kit-check.log`, `assemble.log`, `ocvalidate.log` and, on success,
 `final-evidence.json`. The final evidence checks the generated EFI against
 its manifest and its IntelCommpage binary against the binder's installed hash.
-The ADATA SU630 remains untouched. A stopped attempt is preserved; use a new
-`--attempt` value after the specific cause is fixed.
+The ADATA SU630 remains untouched. HAO cannot resume `final-1` after the
+OpenCore post began; the corrected run stages a fresh kit and file image but
+reuses the verified inputs and kernel-repair rows. It requires at least
+240 GiB free on `/Volumes/HAOIMG` before starting. If less is free, stop and
+inspect the failed attempt before retiring it.
 
 The chronological reports, hash investigations and superseded attempts are
 retained in [the evidence log](firstboot/INPUT-PRODUCTION.md). They explain

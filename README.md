@@ -10,7 +10,8 @@ does not provide an installable EFI for every listed GPU.
 
 For the experimental Z790 / RX 6800 XT work, start with the
 [current build path](ports/z790-navi21/BUILD-PATH.md). It distinguishes the
-verified input preparation from the still-unbuilt Z790 image and GPU stack.
+verified inputs and the interrupted final file-image attempt from a booted
+Z790 system or a qualified GPU stack.
 
 For maintenance and contributions, see [UPDATING](UPDATING.md) and
 [CONTRIBUTING](CONTRIBUTING.md). Every PR receives an offline manifest, licence
