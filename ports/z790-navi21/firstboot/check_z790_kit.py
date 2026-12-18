@@ -44,6 +44,8 @@ def main():
         parser.error("record has different Apple build inputs")
     if build.get("commit") != "b3367205d7244fb4289a186cb487fea3f3a40235":
         parser.error("record has a different pinned HAO source commit")
+    if build.get("recipe", {}).get("inputs", {}).get("extensions") != "tahoe_navi21_extensions_donors":
+        parser.error("staged Z790 kit selected the stock extensions row")
     if Path(build.get("workspace", "/missing")).resolve() != hao:
         parser.error("record does not name this HAO checkout")
     if Path(build.get("work", "/missing")).resolve() / "share" != kit:
@@ -53,6 +55,22 @@ def main():
         actual = kit / "assembly-source" / relative
         if not expected or hashlib.sha256(actual.read_bytes()).hexdigest() != expected:
             parser.error(f"kit differs from build record: {relative}")
+
+    # golden-run checks the copied role against its lock while staging. Recheck
+    # the ten executable files in that exact staged copy before assembly.
+    extension = kit / "assembly-inputs/extensions"
+    extension_manifest = json.loads((extension / "manifest.json").read_text())
+    overlay = extension_manifest.get("navi21_overlay", {})
+    signed = overlay.get("signed_files_sha256", {})
+    if (extension_manifest.get("operation") != "extensions" or
+            extension_manifest.get("origin", {}).get("build") != "25G342" or
+            len(signed) != 10 or
+            not overlay.get("overlay_manifest_sha256")):
+        parser.error("staged extensions input lacks the complete Navi 21 overlay")
+    for relative, expected in signed.items():
+        path = extension / "payload/extensions" / relative
+        if not path.is_file() or path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            parser.error(f"staged Navi 21 executable differs: {relative}")
 
     canonical = json.loads((Path(__file__).with_name("canonical-input-hashes.json")).read_text())
     if canonical.get("hao_commit") != build["commit"]:

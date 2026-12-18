@@ -33,6 +33,10 @@ EXPECTED_SET = (
     "golden-gate-unsupported-daemons", "hao-command")
 SKIPPED_CACHES = {"golden-gate-user-seed", "golden-gate-user-template",
                   "golden-gate-font-registry", "golden-gate-icon-caches"}
+NAVI_ROW = "tahoe_navi21_extensions_donors"
+NAVI_BUNDLES = ("AMDRadeonX6000MTLDriver.bundle", "AMDRadeonX6000Shared.bundle",
+                "AMDShared.bundle", "AMDRadeonX6000GLDriver.bundle",
+                "AMDRadeonVADriver2.bundle")
 
 
 def fail(message):
@@ -47,12 +51,43 @@ def stage_input_audit(hao, source, recipe, audit_log):
     for name in EXPECTED_SET:
         if name not in SKIPPED_CACHES:
             needed.update(json.loads((hao / "patches" / name / "patch.json").read_text()).get("inputs", []))
-    checked = set(checker["CORE"] + checker["BOOTSTRAP_SUPPORT"]) | {"z790_navi21_reference_efi"}
+    checked = set(checker["CORE"] + checker["BOOTSTRAP_SUPPORT"]) | {
+        "z790_navi21_reference_efi", NAVI_ROW}
     if needed - checked:
         fail(f"Final staging requires unchecked rows: {sorted(needed - checked)}")
     BOOT["run_logged"]([sys.executable, "-I", source / "ports/z790-navi21/firstboot/check_z790_input_rows.py",
                         "--hao", hao, "--bootstrap-support", "--hash"],
                        audit_log)
+
+
+def graphics_input_audit(hao, recipe):
+    if recipe.get("inputs", {}).get("extensions") != NAVI_ROW:
+        fail("Z790 final image must select the checked Navi 21 extensions row")
+    folder = hao / "pipeline/inputs/golden/26B131"
+    lock = runpy.run_path(str(hao / "pipeline/lock.py"))
+    rows = lock["rows"](str(folder))
+    if NAVI_ROW not in rows:
+        fail("Z790 Navi 21 extensions row is absent")
+    pin, path = rows[NAVI_ROW]
+    path = Path(path)
+    if path.is_symlink() or not path.is_dir() or not path.is_relative_to(hao / "store/artifacts"):
+        fail("Z790 Navi 21 extensions row is not a real HAO store artifact")
+    if lock["row_hash"](str(folder), NAVI_ROW, str(path)) != pin or lock["check_row"](str(folder), NAVI_ROW, str(path)):
+        fail("Z790 Navi 21 extensions row differs from its lock")
+    manifest = json.loads((path / "manifest.json").read_text())
+    overlay = manifest.get("navi21_overlay", {})
+    signed = overlay.get("signed_files_sha256", {})
+    names = {f"System/Library/Extensions/{name}" for name in NAVI_BUNDLES}
+    if (manifest.get("operation") != "extensions" or
+            manifest.get("origin", {}).get("build") != "25G342" or
+            overlay.get("source_row_sha256") != rows["tahoe_extensions_donors"][0] or
+            not re.fullmatch(r"[0-9a-f]{64}", overlay.get("overlay_manifest_sha256", "")) or
+            len(signed) != 10 or
+            any(not relative.startswith(tuple(name + "/" for name in names)) or
+                BOOT["sha256"](path / "payload/extensions" / relative) != digest
+                for relative, digest in signed.items())):
+        fail("Z790 Navi 21 role lacks the verified five-bundle overlay")
+    return path, manifest
 
 
 def verify_final(assembly, kit, record):
@@ -159,8 +194,7 @@ def main():
             recipe.get("patch_set"), recipe.get("size_bytes")) != (
             "z790_navi21", "26B131", "25G342", "z790_navi21", 100 * GIB):
         fail("Final recipe differs from the reviewed Z790 plan")
-    if recipe.get("inputs", {}).get("extensions") == "tahoe_extensions_donors":
-        fail("Z790 final image is blocked: the stock Tahoe extensions row has no checked Navi 21 userspace overlay. Build and verify an offline integrated GPU image before another disk write or boot.")
+    graphics_input_audit(hao, recipe)
     target = json.loads((hao / "pipeline/targets/z790_navi21.json").read_text())
     if target.get("model") != "MacPro7,1" or "6800 XT" not in target.get("gpu", ""):
         fail("Z790 target identity differs from the reviewed plan")

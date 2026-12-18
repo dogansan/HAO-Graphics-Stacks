@@ -8,9 +8,11 @@ Z790 Dark Hero, i5-14600K and Gigabyte RX 6800 XT (`1002:73bf`, revision
 USB, PCI paths, EFI identity and firmware settings must be checked again for
 another machine.
 
-**Current stop:** only Step 2 below is ready for dogansan to run now. No new
-image, disk write or Golden Gate boot is requested. Steps 3–5 need a checked
-implementation and host result before they become executable instructions.
+**Current stop:** dogansan completed Step 2 on Tahoe and reported the exact
+[offline manifest](../../evidence/navi21-z790-dogansan-offline-25g342.json).
+Steps 3 and 4 below are ready for a Tahoe-host run; they have been checked
+against a local 25G342 donor, but have not yet produced a Z790 final image.
+No new ADATA write or Golden Gate boot is requested.
 The earlier `final-3` image and its corrected CryptexFixup EFI reached
 WindowServer, which aborted in CoreDisplay. That image lacks the Navi 21
 userspace overlay and retains `-radvesa`; it is historical evidence, not a
@@ -21,10 +23,10 @@ starting point to patch or boot again.
 | Step | State | Required output before continuing |
 | --- | --- | --- |
 | 1. Pin source, Apple inputs and private Z790 EFI | **Reported complete** on dogansan's Tahoe host. Preserve these inputs. | HAO input rows checked, private seven-kext reference with CryptexFixup 1.0.5, `-crypt_force_avx` and `-v`; dedicated ADATA backup verified. |
-| 2. Build Navi 21 userspace offline | **Ready now.** Local Z790-shaped replay passed; dogansan's own result is pending. | Five signed bundles, `manifest.json`, eight reconstructed cache files, ten signed Mach-O files and complete AMD dependency closure. No installed system changes. |
-| 3. Bind the overlay into HAO's Tahoe extensions input | **Implementation pending.** Do not reuse the stock row under a new name. | New source-identified, checksum-locked donor artifact selected by the Z790 recipe; staged five-bundle hashes and X6000 collection membership checked. |
-| 4. Assemble a new 100 GiB file image and matching EFI | **Blocked by Step 3.** | Rebuilt BootKC and its three dependent repair inputs where affected; final EFI bound to that BootKC, with CryptexFixup and without `-radvesa`; installed files, signatures, compiler pairing, EFI and image hashes checked offline. |
-| 5. Transfer and boot on the dedicated ADATA SU630 | **Blocked by Step 4.** | New image-specific read-only target preflight, guarded whole-disk write and readback, GPT/APFS/EFI verification, then one physical boot through the firmware picker. |
+| 2. Build Navi 21 userspace offline | **Reported complete** by dogansan on Tahoe; the published manifest is byte-identical to his reported SHA-256. | Five signed bundles, `manifest.json`, eight reconstructed cache files and ten signed Mach-O files. No installed system changes. |
+| 3. Bind the overlay into HAO's Tahoe extensions input | **Ready for Tahoe-host verification.** The producer was checked with a local 25G342 donor; its output on dogansan's host remains to be measured. | New source-identified, checksum-locked donor artifact selected only by the Z790 final recipe; five bundle signatures and exact executable hashes checked. |
+| 4. Assemble a new 100 GiB file image and matching EFI | **Ready after Step 3 passes.** The Tahoe-host result remains to be measured. | Rebuilt BootKC and image-specific EFI binding, CryptexFixup and no `-radvesa`; installed bundle files, signatures, compiler pairing, EFI and image hashes checked offline. |
+| 5. Transfer and boot on the dedicated ADATA SU630 | **Blocked by Step 4 and a new image-specific writer.** | New image-specific read-only target preflight, guarded whole-disk write and readback, GPT/APFS/EFI verification, then one physical boot through the firmware picker. |
 | 6. Qualify Navi 21 on the physical card | **Not yet tested.** | Visible Finder and DisplayPort output; attached display/framebuffer, Metal shader compile plus render/compute readback; OpenGL, OpenCL, VideoToolbox, RenderBox, hotplug and stability reported separately. |
 
 This table is the gate order. A successful intermediate command does not
@@ -51,9 +53,11 @@ remains unqualified until Steps 3–5 have executable, checked producers.
 
 ## Step 2: build the five-bundle Navi 21 candidate on Tahoe
 
-Run the following in dogansan's **working Tahoe Terminal**. It reads his
-already verified local files, writes only a new scratch output directory on
-`HAOBUILD`, and stops if `candidate-1` already exists. The `AMDShared.bundle`
+For a fresh reproduction, run the following in the working **Tahoe Terminal**.
+Dogansan has already completed this step; he should continue at Step 3,
+because the command stops if `candidate-1` already exists. It reads verified
+local files and writes only a new scratch output directory on `HAOBUILD`.
+The `AMDShared.bundle`
 shell is selected from the extensions role or from the complete same-build
 installer extraction. The script pins its metadata, reconstructs four absent
 AMDShared executables from the `25G342` OS cache, normalizes the two recorded
@@ -104,23 +108,65 @@ cat "$Z790_OUT/manifest.json"
 )
 ```
 
-Send the full output and the small `manifest.json` text. Do not publish or
-transfer the Apple-derived bundle files. The [local Z790-shaped replay
+Dogansan reported `manifest.json` SHA-256
+`9c9bb38017e9ff5c0b1b13545f2dd1630b2a228a16c185961377ca05d5e6a432`.
+The [local Z790-shaped replay
 manifest](../../evidence/navi21-z790-offline-check-25g342.json) proves the
-producer completed against our pinned local donor; dogansan's own manifest
-must be checked separately. Neither result proves the RX 6800 XT works on
-Golden Gate.
+producer completed against our pinned local donor; the
+[reported Tahoe-host manifest](../../evidence/navi21-z790-dogansan-offline-25g342.json)
+records his independent result. Do not publish or transfer Apple-derived
+bundle files. Neither result proves the RX 6800 XT works on Golden Gate.
 
-## Steps 3–5: required implementation before another ADATA write
+## Steps 3–4: integrate graphics and rebuild the file image
 
-The public source does **not yet** provide a checked producer that replaces
-the stock Tahoe extensions row with the five signed bundles and selects it
-in the Z790 HAO recipe. Implement and verify that producer first. Then run
-the new image build through BootKC-dependent repairs and bind the final EFI
-to the measured new BootKC. The final image must contain CryptexFixup 1.0.5,
-`-crypt_force_avx`, `-v` and no `-radvesa` from creation. Check the installed
-bundle hashes against Step 2 and audit all expected AMD files, code
-signatures, compiler-library pairing and EFI paths in the **file image**.
+Run this block as the regular user in dogansan's **Tahoe 25G429 Terminal**.
+It copies the complete, locked Tahoe extensions role to a new HAO artifact,
+changes only the eight added and seven modified Navi 21 files, and selects
+that role in the Z790 final recipe. It also makes a new private EFI reference
+without `-radvesa`, retaining CryptexFixup, `-crypt_force_avx` and `-v`.
+The pinned Tahoe role already contains the X6000, framebuffer, HWServices and
+X6800HWLibs kernel extensions; the new role retains them and supplies the
+five matching userspace bundles before the collection and image are rebuilt.
+The old private reference, historical `final-3` image and installed EFIs
+remain available. The file-image builder then stages a fresh kit and rebuilds
+the 100 GiB image and its BootKC/EFI binding. The last command mounts only
+that file image read-only and compares its installed bundles and compiler
+file with the staged inputs before writing a small audit report.
+
+```zsh
+(
+set -e
+Z790_WORK="$HOME/z790-hao-work"
+Z790_GRAPHICS="$Z790_WORK/HAO-Graphics-Stacks"
+Z790_FIRSTBOOT="$Z790_GRAPHICS/ports/z790-navi21/firstboot"
+Z790_PYTHON="$HOME/.local/bin/python3.14"
+Z790_ATTEMPT="navi21-1"
+Z790_FINAL="/Volumes/HAOIMG/z790-hao-final-26B131-$Z790_ATTEMPT"
+
+git -C "$Z790_GRAPHICS" status --short
+git -C "$Z790_GRAPHICS" pull --ff-only
+Z790_SCRATCH=/Volumes/HAOBUILD "$Z790_PYTHON" -I \
+  "$Z790_FIRSTBOOT/produce_navi21_extensions.py" \
+  --expected-manifest-sha256 \
+  9c9bb38017e9ff5c0b1b13545f2dd1630b2a228a16c185961377ca05d5e6a432
+"$Z790_PYTHON" -I "$Z790_FIRSTBOOT/prepare_navi21_reference.py"
+Z790_BUILD_VOLUME=/Volumes/HAOIMG Z790_SCRATCH=/Volumes/HAOBUILD \
+  "$Z790_PYTHON" -I "$Z790_FIRSTBOOT/build_z790_final.py" \
+  --attempt "$Z790_ATTEMPT"
+"$Z790_PYTHON" -I "$Z790_FIRSTBOOT/inspect_navi21_image.py" \
+  --final-root "$Z790_FINAL"
+)
+```
+
+The block stops at the first failed gate and preserves the earlier build
+folders. If it completes, send the printed role hash and private config hash,
+the small `final-evidence.json` and `navi21-image-audit.json` reports, and the
+OpenCore validator result. Keep the private EFI and Apple binaries local.
+The role is selected only by `z790-navi21-26B131.json`; the old bootstrap
+recipe remains an historical record. The image audit is an offline file check,
+not evidence of a working DisplayPort output or Metal acceleration.
+
+## Step 5: ADATA transfer after the file-image audit
 
 The historical `final-3` builder now rejects the stock graphics row and the
 old ADATA writer is disabled. Publish a new, image-hash-bound read-only
