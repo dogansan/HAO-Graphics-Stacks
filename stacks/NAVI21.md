@@ -164,13 +164,14 @@ when cards share a Navi 21 driver family.
    path, but the Navi 21 userspace recipe remains absent.
 2. Rebuild the five userspace bundles from **dogansan's own pinned 25G342
    donor inputs** and compare their hashes and dependencies with the offline
-   candidate above. A guarded offline patch of the ADATA from Tahoe/Recovery
-   may avoid rebuilding the 100 GiB image; the full image is the fallback.
+   candidate above. This file-only builder may run on Golden Gate if its
+   inputs and build tools are accessible; Tahoe is not a host requirement.
    HAO's normal `--live` path refuses files under
-   `System/Library/Extensions`, so the offline route needs its own checked
-   installer and rollback. Rebuild and verify affected collections/cache;
-   rebind EFI repairs only if the BootKC changes. The exact integration
-   recipe is still to be implemented and physically tested.
+   `System/Library/Extensions`. A guarded snapshot installer on GG or an
+   offline ADATA patch from Tahoe/Recovery may avoid rebuilding the 100 GiB
+   image, but neither Z790 procedure is ready yet. Preserve rollback;
+   rebuild and verify affected collections/cache, and rebind EFI repairs
+   only if the BootKC changes. The full image is the fallback.
 3. Boot that GPU candidate without `-radvesa`. Confirm a visible display,
    framebuffer/AppleDisplay attachment, EDID, Metal shader compilation and
    render/compute readback. Test OpenGL, OpenCL, VideoToolbox, RenderBox,

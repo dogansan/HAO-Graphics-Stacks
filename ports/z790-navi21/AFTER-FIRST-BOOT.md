@@ -68,27 +68,32 @@ compiler. If the boot fails, photograph the last visible lines, boot Tahoe
 again through its unchanged EFI, and report where it stopped. Do not rerun
 the whole-disk writer to troubleshoot a boot failure.
 
-## 2. Build the Navi 21 userspace candidate on Tahoe
+## 2. Build the Navi 21 userspace candidate from the pinned donor files
 
-Once the base result is recorded, return to dogansan's **Tahoe 25G429**
-installation. The existing pinned 25G342 donor extraction and extension
-role allow an isolated build of the candidate without touching the ADATA.
-Use a fresh output directory and stop if any checked input is missing:
+The running OS does **not** have to be Tahoe for this file-only build. The
+`25G342` pin identifies the **donor files**, not the host OS. After the base
+result is recorded, dogansan can stay on Golden Gate if the pinned donor
+extraction, source checkout, Python 3.14, `codesign` and `otool` are
+accessible there. The command below assumes his existing Tahoe work paths;
+set `Z790_WORK`, `Z790_INPUTS` and the Python path to their mounted locations
+if they differ on Golden Gate. The script writes only a new output directory,
+not the running system or ADATA. Stop if any checked input is missing:
 
 ```sh
-Z790_WORK="$HOME/z790-hao-work"
-Z790_INPUTS="/Volumes/HAOBUILD/z790-hao-inputs"
+Z790_WORK="${Z790_WORK:-$HOME/z790-hao-work}"
+Z790_INPUTS="${Z790_INPUTS:-/Volumes/HAOBUILD/z790-hao-inputs}"
+Z790_PYTHON="${Z790_PYTHON:-$HOME/.local/bin/python3.14}"
 Z790_EXT="$Z790_INPUTS/tahoe-extensions-25G342-26B131/payload/extensions/System/Library/Extensions"
 Z790_CACHE="$Z790_INPUTS/donor-inputs-25G342-26B131/out/os-cache"
 Z790_OUT="$Z790_INPUTS/navi21-userspace-25G342-z790-candidate-1"
 if test -d "$Z790_EXT" && test -f "$Z790_CACHE/dyld_shared_cache_x86_64h" && \
-   test -f "$Z790_CACHE/SystemVersion.plist" && test -x "$HOME/.local/bin/python3.14" && \
+   test -f "$Z790_CACHE/SystemVersion.plist" && test -x "$Z790_PYTHON" && \
    test ! -e "$Z790_OUT"; then
-  "$HOME/.local/bin/python3.14" -I "$Z790_WORK/HAO-Graphics-Stacks/tools/navi21_overlay.py" \
+  "$Z790_PYTHON" -I "$Z790_WORK/HAO-Graphics-Stacks/tools/navi21_overlay.py" \
     --donor-extensions "$Z790_EXT" \
     --cache "$Z790_CACHE" \
     --extractor "$Z790_WORK/hao-patcher/tools/cache-dylib/cache_dylib.py" \
-    --python "$HOME/.local/bin/python3.14" \
+    --python "$Z790_PYTHON" \
     --out "$Z790_OUT"
 else
   echo 'Navi 21 input or fresh output check failed; no overlay was built.'
@@ -108,11 +113,14 @@ kernel members, framebuffer/display state and userspace paths with the
 25G342 candidate. A full 100 GiB image rebuild is **not automatically
 required**. HAO's ordinary `patch --live` refuses every path under
 `System/Library/Extensions`, including these userspace bundles, because it
-classifies them as installer paths. The shorter possible route is a guarded
-offline patch of the ADATA from Tahoe/Recovery, with a preserved bootable
-snapshot and exact EFI rollback. That procedure has not yet been implemented
-or tested for this Z790 image. The known file-image assembly remains the
-fallback if an offline patch cannot be qualified.
+classifies them as installer paths. A guarded snapshot installer launched
+from the running Golden Gate system could avoid a Tahoe reboot, but that
+procedure has **not** been implemented or qualified on this Z790 image.
+Another route is an offline patch of the ADATA from Tahoe/Recovery. Both
+need a preserved bootable snapshot and exact EFI rollback. The known
+file-image assembly remains the fallback if neither shorter route can be
+qualified. Do not send dogansan back to Tahoe solely to build the overlay;
+choose the installation route only after inspecting the first GG boot.
 
 Either route needs a checksum-locked Navi 21 installation recipe and checks
 of signatures, dependencies and the actual kernel/dyld loading paths.
