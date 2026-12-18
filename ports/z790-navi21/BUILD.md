@@ -8,14 +8,14 @@ Z790 Dark Hero, i5-14600K and Gigabyte RX 6800 XT (`1002:73bf`, revision
 USB, PCI paths, EFI identity and firmware settings must be checked again for
 another machine.
 
-**Current stop:** dogansan completed Steps 2 and 3 on Tahoe, assembled the full
-100 GiB `navi21-2` file image and finalized both EFI copies. The checked
-[file-image report](firstboot/final-evidence-reported-navi21-20261218.json)
-records image SHA-256 `3824344b52dcfd872b1212c42a98e8106a79164aad6c866b6bddfb4c5a60f492`.
-The separate read-only Navi 21 image audit stopped while parsing the same
-two-disk `hdiutil` output; the audit now shares the finalizer's checked GPT
-selector. **Rerun only the read-only audit** below. No new ADATA write or
-Golden Gate boot is requested yet.
+**Current stop:** dogansan completed Steps 2–4 on Tahoe. The full 100 GiB
+`navi21-2` [file image and EFI](firstboot/final-evidence-reported-navi21-20261218.json)
+and the separate [read-only installed-bundle audit](firstboot/navi21-image-audit-reported-20261218.json)
+passed. The image SHA-256 is
+`3824344b52dcfd872b1212c42a98e8106a79164aad6c866b6bddfb4c5a60f492`.
+The dedicated ADATA still contains the earlier graphics-free GG test. Step 5
+below prepares a guarded whole-disk replacement with this audited Navi 21
+image; no physical Navi 21 boot has happened yet.
 The earlier `final-3` image and its corrected CryptexFixup EFI reached
 WindowServer, which aborted in CoreDisplay. That image lacks the Navi 21
 userspace overlay and retains `-radvesa`; it is historical evidence, not a
@@ -28,8 +28,8 @@ starting point to patch or boot again.
 | 1. Pin source, Apple inputs and private Z790 EFI | **Reported complete** on dogansan's Tahoe host. Preserve these inputs. | HAO input rows checked, historical private six-kext reference locked, pinned CryptexFixup trial files available separately, dedicated ADATA backup verified. Step 3 creates the corrected seven-kext reference. |
 | 2. Build Navi 21 userspace offline | **Reported complete** by dogansan on Tahoe; the published manifest is byte-identical to his reported SHA-256. | Five signed bundles, `manifest.json`, eight reconstructed cache files and ten signed Mach-O files. No installed system changes. |
 | 3. Bind the overlay into HAO's Tahoe extensions input | **Reported complete.** Dogansan registered role hash `b2a1d24d35fc35b320c7c4252178250ec5d177fdd08d5f25d177abf4b797a60c` and locked the private GPU reference. | New source-identified, checksum-locked donor artifact selected only by the Z790 final recipe; five bundle signatures and exact executable hashes checked. |
-| 4. Assemble a new 100 GiB file image and matching EFI | **Assembly and EFI finalization complete for `navi21-2`; read-only installed-bundle audit pending.** | Rebuilt BootKC and image-specific EFI binding, CryptexFixup, `-crypt_force_avx`, `-v` and no `-radvesa`; installed bundle files, signatures, compiler pairing, EFI and image hashes checked offline. |
-| 5. Transfer and boot on the dedicated ADATA SU630 | **Blocked by Step 4 and a new image-specific writer.** | New image-specific read-only target preflight, guarded whole-disk write and readback, GPT/APFS/EFI verification, then one physical boot through the firmware picker. |
+| 4. Assemble a new 100 GiB file image and matching EFI | **Reported complete for `navi21-2`, including the separate read-only audit.** | Rebuilt BootKC and image-specific EFI binding, CryptexFixup, `-crypt_force_avx`, `-v` and no `-radvesa`; installed bundle files, signatures, compiler pairing, EFI and image hashes checked offline. |
+| 5. Transfer and boot on the dedicated ADATA SU630 | **Guarded writer ready for a Tahoe-host run; ADATA is unchanged.** | New image-specific read-only target preflight, guarded whole-disk write and readback, GPT/APFS/EFI verification, then one physical boot through the firmware picker. |
 | 6. Qualify Navi 21 on the physical card | **Not yet tested.** | Visible Finder and DisplayPort output; attached display/framebuffer, Metal shader compile plus render/compute readback; OpenGL, OpenCL, VideoToolbox, RenderBox, hotplug and stability reported separately. |
 
 This table is the gate order. A successful intermediate command does not
@@ -256,8 +256,7 @@ sudo "$Z790_PYTHON" -I \
 
 Preserve `navi21-2`, `final-3`, the previous ADATA installation and all
 private EFI copies. Send the two small JSON reports and the OpenCore
-validation result. Do not copy the resulting image to the ADATA until a new
-image-specific read-only transfer preflight and writer are published.
+validation result. Dogansan has completed this section; continue at Step 5.
 
 ### Resume after the completed EFI finalization
 
@@ -288,20 +287,56 @@ or change the file image and does not access the ADATA.
 
 ## Step 5: ADATA transfer after the file-image audit
 
-The historical `final-3` builder now rejects the stock graphics row and the
-old ADATA writer is disabled. Publish a new, image-hash-bound read-only
-preflight and guarded writer only after the new image passes. The target is
-the dedicated **240.1 GB ADATA SU630 SATA SSD**, identified again by model,
-capacity and serial fingerprint immediately before a full-disk erase. The
-`diskN` number is not stable. The working Tahoe and Samsung boot drives are
-not targets. Do not infer safety from the previous `final-3` readback.
+The historical `final-3` ADATA writer remains disabled. The new
+[`inspect_navi21_adata.py`](firstboot/inspect_navi21_adata.py) and
+[`write_navi21_adata.py`](firstboot/write_navi21_adata.py) are pinned to
+dogansan's exact `navi21-2` image, its EFI and read-only audit, the verified
+ADATA backup and the known ADATA serial fingerprint. They are **not generic
+writers for another tester's disk**. The preflight expects the dedicated
+**240.1 GB ADATA SU630 SATA SSD** with the two partitions left by the old GG
+test. The entire ADATA, including that installation, will be erased. The
+working Tahoe and Samsung boot drives must be on other physical disks.
+
+Run the following on dogansan's **Tahoe 25G429** system. The first command is
+read-only and has no mount or disk-write operation. `set -e` stops the block
+if it fails. The writer then repeats every source, backup, target and hash
+check under `sudo` before unmounting and writing the dynamically discovered
+ADATA disk; it does not accept a guessed `diskN`. It writes and reads back the
+100 GiB image, relocates and verifies GPT for the 240.1 GB disk, expands APFS,
+and compares the installed EFI byte for byte with the image-bound EFI.
+
+```zsh
+(
+set -e
+Z790_GRAPHICS="$HOME/z790-hao-work/HAO-Graphics-Stacks"
+Z790_FIRSTBOOT="$Z790_GRAPHICS/ports/z790-navi21/firstboot"
+Z790_PYTHON="$HOME/.local/bin/python3.14"
+git -C "$Z790_GRAPHICS" status --short
+git -C "$Z790_GRAPHICS" pull --ff-only
+"$Z790_PYTHON" -I "$Z790_FIRSTBOOT/inspect_navi21_adata.py"
+sudo "$Z790_PYTHON" -I "$Z790_FIRSTBOOT/write_navi21_adata.py" \
+  --write --erase ADATA-SU630 \
+  --target-serial-sha256 83b6fdfc25e5603db3543069177115ab752df29ec50156633335585446015c2c
+)
+```
+
+Proceed to a physical boot **only** if the final output says
+`NAVI21_ADATA_TRANSFER_COMPLETE`, `EFI MATCH`, and the disk verification and
+APFS resize succeed. Otherwise preserve the terminal output and stay in
+Tahoe. The image and backup hashes are read again during the guarded write;
+this can take time but does not rebuild the image.
 
 ## Step 6: physical graphics qualification
 
-Only after the new image and its bound EFI pass the offline checks and
-physical transfer should the tester boot the ADATA through the one-time
-firmware picker. Record the exact booted build and EFI config hash. Visible
-Finder and DisplayPort output are the first gate, followed by IORegistry
+After a completed Step 5, use the ASUS **F8 one-time firmware picker** to
+boot the ADATA's UEFI entry once. Do not reset NVRAM or alter the Samsung
+fallback EFI. The first attempt uses the built Navi 21 stack, `-v` and
+`-crypt_force_avx`, **without `-radvesa`**. Keep the DisplayPort cable on the
+RX 6800 XT and record the screen with a phone through login or a clear stop.
+If the machine reboots or the display remains black, return to Tahoe and
+preserve the ADATA logs before changing EFI or boot arguments. Record the
+exact booted build and EFI config hash. Visible Finder and DisplayPort output
+are the first gate, followed by IORegistry
 display attachment, real Metal shader compilation and render/compute
 readback. Then test OpenGL, OpenCL, VideoToolbox, RenderBox, HDMI/hotplug and
 long uptime individually. HurricanX's RX 6900 XT shader/compiler findings

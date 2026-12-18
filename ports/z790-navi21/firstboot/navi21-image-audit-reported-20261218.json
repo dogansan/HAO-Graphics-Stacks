@@ -1,0 +1,14 @@
+{
+  "bundles": {
+    "AMDRadeonVADriver2.bundle": 5,
+    "AMDRadeonX6000GLDriver.bundle": 6,
+    "AMDRadeonX6000MTLDriver.bundle": 10,
+    "AMDRadeonX6000Shared.bundle": 9,
+    "AMDShared.bundle": 13
+  },
+  "compiler_sha256": "f6f396f1de9da15ade127b54adc20a82a2d482e83453bc67a55e34919fb8b89b",
+  "image_sha256": "3824344b52dcfd872b1212c42a98e8106a79164aad6c866b6bddfb4c5a60f492",
+  "overlay_manifest_sha256": "9c9bb38017e9ff5c0b1b13545f2dd1630b2a228a16c185961377ca05d5e6a432",
+  "signed_executables": 10,
+  "status": "NAVI21_IMAGE_AUDIT_PASSED; no disk written"
+}
