@@ -141,8 +141,9 @@ not been installed in that image. A VM cannot qualify physical DisplayPort
 output or Metal readback on the RX 6800 XT.
 
 Follow the [post-boot sequence](AFTER-FIRST-BOOT.md): confirm the base HAO
-desktop, build the local 25G342 Navi userspace candidate, integrate it in a
-separate recoverable image, then measure display attachment, Metal shader
+desktop, build the local 25G342 Navi userspace candidate, integrate it via
+a checked offline ADATA patch if feasible (or a new image if needed), then
+measure display attachment, Metal shader
 compilation and readback before testing RenderBox, OpenCL and video. Until
 those pass, this is a reproducible **base Z790 build path**, not a working
 RX 6800 XT graphics package.

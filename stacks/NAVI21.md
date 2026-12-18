@@ -164,11 +164,13 @@ when cards share a Navi 21 driver family.
    path, but the Navi 21 userspace recipe remains absent.
 2. Rebuild the five userspace bundles from **dogansan's own pinned 25G342
    donor inputs** and compare their hashes and dependencies with the offline
-   candidate above. Integrate them through a new, recoverable HAO graphics
-   image or checked snapshot, not by manually copying them into the live
-   sealed System volume. Rebuild and verify affected collections/cache and
-   bind EFI repairs to that image's final BootKC as required. The exact
-   integration recipe is still to be implemented and physically tested.
+   candidate above. A guarded offline patch of the ADATA from Tahoe/Recovery
+   may avoid rebuilding the 100 GiB image; the full image is the fallback.
+   HAO's normal `--live` path refuses files under
+   `System/Library/Extensions`, so the offline route needs its own checked
+   installer and rollback. Rebuild and verify affected collections/cache;
+   rebind EFI repairs only if the BootKC changes. The exact integration
+   recipe is still to be implemented and physically tested.
 3. Boot that GPU candidate without `-radvesa`. Confirm a visible display,
    framebuffer/AppleDisplay attachment, EDID, Metal shader compilation and
    render/compute readback. Test OpenGL, OpenCL, VideoToolbox, RenderBox,

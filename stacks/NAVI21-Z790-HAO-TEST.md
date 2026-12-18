@@ -51,11 +51,13 @@ its own image-specific EFI and kernel repairs.
 2. On Tahoe, build and hash the [offline Navi 21 userspace
    candidate](../ports/z790-navi21/AFTER-FIRST-BOOT.md#2-build-the-navi-21-userspace-candidate-on-tahoe)
    from the exact `25G342` donor inputs. This does not touch the ADATA.
-3. Integrate the GPU candidate through a separate HAO image recipe. Compare
-   the booted X6000 kernel members and userspace paths, verify dependencies
-   and signatures, and bind OpenCore repairs to that image's final BootKC.
-   Preserve the working base image as a rollback point. There is no
-   published, verified one-command GPU installation yet.
+3. Integrate the GPU candidate through a guarded offline patch of the ADATA
+   from Tahoe/Recovery if that route can be qualified; a fresh 100 GiB image
+   is the fallback, not an automatic requirement. Compare the booted X6000
+   kernel members and userspace paths and verify dependencies and signatures.
+   Rebuild affected collections/cache and rebind OpenCore repairs if the
+   BootKC changes. Preserve the working base snapshot and EFI as rollback.
+   There is no published, verified one-command GPU installation yet.
 4. Boot the GPU candidate without `-radvesa`. Confirm physical DisplayPort
    and HDMI output, framebuffer and `AppleDisplay` attachment, a Metal
    shader compile, render and compute readback. A loaded accelerator or

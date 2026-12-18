@@ -52,7 +52,8 @@ X299 included its Vega driver overlay before physical boot; this Z790
 image has no Navi 21 userspace installation recipe and retains `-radvesa`.
 It establishes the board/OS boot baseline only. The [after-first-boot
 guide](AFTER-FIRST-BOOT.md) assigns the next GPU integration and physical
-checks; the offline overlay alone is not an installed graphics stack.
+checks, including a possible offline ADATA patch that avoids rebuilding the
+100 GiB image. The offline overlay alone is not an installed graphics stack.
 The 100 GiB bootstrap image is intentionally nonbootable. The dedicated
 `/Volumes/HAOIMG` NVMe APFS volume is a **file-build workspace**. The
 240.1 GB ADATA SU630 is the separate, backed-up whole-disk target. Its physical

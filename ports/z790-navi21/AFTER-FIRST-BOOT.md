@@ -100,22 +100,31 @@ privately; do not upload Apple-derived bundle files to the public repository.
 The source checks require the same `25G342` donor and pinned HAO extractor
 used for the offline candidate. A different donor build is a new variant.
 
-## 3. Integrate and test a separate GPU image
+## 3. Integrate the GPU stack on a recoverable test target
 
 The maintainers must compare the **booted Z790 image's** loaded X6000
 kernel members, framebuffer/display state and userspace paths with the
-25G342 candidate. Then they must implement a separate, checksum-locked HAO
-Navi 21 installation recipe, verify code signatures and dependencies, and
-rebuild any affected kernel collection or dyld cache as the measured image
-requires. The image-generated EFI and its repairs must again be bound to the
-**new final BootKC**. Keep the current booted base image and its exact EFI as
-the rollback point; do not copy the candidate bundles into its live sealed
-System volume by hand. There is no published, verified one-command GPU
-installation yet.
+25G342 candidate. A full 100 GiB image rebuild is **not automatically
+required**. HAO's ordinary `patch --live` refuses every path under
+`System/Library/Extensions`, including these userspace bundles, because it
+classifies them as installer paths. The shorter possible route is a guarded
+offline patch of the ADATA from Tahoe/Recovery, with a preserved bootable
+snapshot and exact EFI rollback. That procedure has not yet been implemented
+or tested for this Z790 image. The known file-image assembly remains the
+fallback if an offline patch cannot be qualified.
 
-Only after that new image passes file and EFI checks should dogansan put it
-on the dedicated ADATA or a separate tested snapshot, then boot **without**
-`-radvesa`. Record DisplayPort connector, EDID/AppleDisplay attachment,
+Either route needs a checksum-locked Navi 21 installation recipe and checks
+of signatures, dependencies and the actual kernel/dyld loading paths.
+Relink only the collections or cache that the measured changes require.
+If the **BootKC changes**, regenerate and verify the EFI's kernel repairs,
+IntelCommpage binding and HaoExec stamp against that exact new BootKC; a
+userspace-only change does not by itself require a new BootKC. Keep the
+currently booted base snapshot and its byte-verified EFI as the rollback
+point. Do not copy the bundles into the live System volume by hand. There
+is no published, verified one-command GPU installation yet.
+
+After the chosen installation passes file, collection and EFI checks,
+boot **without** `-radvesa`. Record DisplayPort connector, EDID/AppleDisplay attachment,
 framebuffer power state, Metal device creation, a real shader compile and
 render/compute readback. A black screen with a loaded accelerator is a
 failure, not proof of graphics. Qualify HDMI/hotplug, OpenGL, OpenCL and
