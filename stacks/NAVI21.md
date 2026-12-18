@@ -183,10 +183,27 @@ assigns the first read-only measurements and provides the local offline
 overlay build command. It identifies the remaining HAO integration work
 without presenting an untested live-system patch as ready to install.
 
-HurricaneX has reported a working [HAO RX 6900 XT result](https://www.insanelymac.com/forum/topic/363480-x299-installed-macos-2721-built-by-hao-patcher-under-macos-2674/),
-which is a useful comparison for Navi 21. The published discussion does not
-yet supply a complete source diff or pinned, reproducible RX 6800 XT recipe.
+## HurricanX's physical RX 6900 XT comparison
+
+HurricanX reports HAO `26B131` on an X299 with an RX 6900 XT (`1002:73bf`).
+His local MPSGraph Shared-heap workaround becomes active and a 1,024-word
+Metal blit readback passes, but a **shader compile still fails** with
+`XPC_ERROR_CONNECTION_INTERRUPTED` from `MTLCompilerService`. Those two
+results must be kept separate: successful device creation and blit do not
+qualify shader compilation or RenderBox on dogansan's RX 6800 XT.
+
+He also reports OpenGL contexts and renderer output through the X6000
+driver, and OpenCL source compilation plus 256/256-word readback after
+changing two AMDIL backend dylib Mach-O subtypes from `x86_64h` to
+`x86_64` and restoring the two AMD compiler LaunchAgents. These are
+hardware-reported leads, not imported files or independently reproduced
+Z790 results. His later `AIKernelFunction::getImpl` investigation suggests
+checking the `libGPUCompilerImplLazy.dylib`/dyld-cache symbol pairing when
+shader compilation fails; it has not established a verified fix for the
+Z790 image. The [HAO discussion](https://www.insanelymac.com/forum/topic/363480-x299-installed-macos-2721-built-by-hao-patcher-under-macos-2674/)
+does not yet supply a complete source diff or pinned, reproducible RX 6800
+XT recipe for this port.
+
 The separate NullMoth `26B123`/`25G429` path is not a test of this HAO
-`26B131`/`25G342` candidate. In particular, a loaded accelerator or a
-running WindowServer alone cannot prove connector output or explain a black
-screen.
+`26B131`/`25G342` candidate. A loaded accelerator or a running WindowServer
+alone cannot prove connector output or explain a black screen.

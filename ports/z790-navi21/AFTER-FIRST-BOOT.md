@@ -128,7 +128,11 @@ boot **without** `-radvesa`. Record DisplayPort connector, EDID/AppleDisplay att
 framebuffer power state, Metal device creation, a real shader compile and
 render/compute readback. A black screen with a loaded accelerator is a
 failure, not proof of graphics. Qualify HDMI/hotplug, OpenGL, OpenCL and
-VideoToolbox separately.
+VideoToolbox separately. If a blit passes but shader compilation fails with
+`XPC_ERROR_CONNECTION_INTERRUPTED`, compare the compiler service and the
+`libGPUCompilerImplLazy.dylib`/dyld-cache symbol pairing before attributing
+the problem to the display connector. This follows HurricanX's reported
+RX 6900 XT lead; it is not an implemented Z790 fix.
 
 ## 4. Decide RenderBox changes from a physical probe
 
