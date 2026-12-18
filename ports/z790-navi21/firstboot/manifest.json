@@ -25,7 +25,7 @@
     "firstboot-config.plist": "5561f53ec2d108a042191a145b3565eaf9762c1222cc5a346511f6f1fb8dfba4",
     "hao-cryptex-detach-retry.patch": "ccb0861a842b77da210ca8704d4881db5d43b7e0b84c48fe40056a8b22db4e62",
     "inspect_adata_write.py": "e761c72a532d97953b9de1159da7d5e214ffc26829743a49794daa77467eb3d6",
-    "inspect_navi21_adata.py": "b8f204b773c25267e9c44b9909987f702d6e2904bae1088b0d0d4f7b78670ac1",
+    "inspect_navi21_adata.py": "b7000b5eccc87d7003ae08a5b67fbafd3379ad9f8e061b1909c240beab015e47",
     "inspect_navi21_image.py": "4ff532766728af4c0a0dbadbfd775460ed555a47c191bdd5cbf6aae578a5ce05",
     "kernel-repair-report-20261218.json": "ee4d18098ea8975b1dd8809083096c7b47c75422f8ea04506069bbb9113f85b5",
     "make_gg_candidate.py": "d1b48a7c9b5d994545044e3b1cc4e51446f0fa62b840628129b5a4e8e86db1c2",

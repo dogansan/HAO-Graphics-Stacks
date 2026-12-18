@@ -58,9 +58,12 @@ def target():
         if not re.fullmatch(r"disk\d+", device):
             continue
         info = OLD["disk_info"](device)
-        if info.get("MediaName") == "ADATA SU630":
+        # An APFS container can inherit the underlying SATA media name. Only
+        # the physical device may be considered for a whole-disk write.
+        if (info.get("MediaName") == "ADATA SU630"
+                and info.get("VirtualOrPhysical") == "Physical"):
             candidates.append((device, info, row))
-    require(len(candidates) == 1, "Expected exactly one whole ADATA SU630 disk")
+    require(len(candidates) == 1, "Expected exactly one physical ADATA SU630 disk")
     device, info, row = candidates[0]
     require(info.get("DeviceIdentifier") == device and info.get("WholeDisk") is True
             and info.get("Internal") is True and info.get("VirtualOrPhysical") == "Physical"
