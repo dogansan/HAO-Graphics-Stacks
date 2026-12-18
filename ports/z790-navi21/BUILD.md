@@ -216,6 +216,19 @@ separate APFS container disk. The finalizer selects the GPT disk by its
 whole-disk row is present. The attempts with `c9b1264` and `b2745e3`
 stopped at this check before mounting the EFI or changing the image.
 
+**Attachment parser failures on Tahoe 25G429:**
+
+| Finalizer revision | `hdiutil attach -nomount -plist` result | Why it stopped |
+| --- | --- | --- |
+| `c9b1264` | Only `/dev/diskNs1` and `/dev/diskNs2` slice entries, no `/dev/diskN` whole-disk entry. | The fallback derived the parent correctly, then an unconditional failure discarded it. |
+| `b2745e3` | `/dev/disk25` (`GUID_partition_scheme`) and its slices **plus** `/dev/disk26` (`Apple_APFS`) and its slices. | The parser treated both virtual whole disks as equally eligible and refused the ambiguous choice. |
+
+The current parser chooses the unique `GUID_partition_scheme` whole disk
+with an `s1` slice, or derives the sole slice parent when `hdiutil` omits all
+whole-disk entries. It rejects mixed or incomplete output. In both reported
+stops, OpenCore validation had passed, but the image EFI had not been mounted;
+no EFI or ADATA bytes were changed.
+
 ```zsh
 (
 set -e
