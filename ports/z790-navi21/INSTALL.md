@@ -8,9 +8,11 @@ the chronological attempts and is not a second procedure to execute.
 
 **Current stop point:** dogansan reports that the 100 GiB HAO `26B131`
 image and its EFI were built, checked, and written to the dedicated ADATA
-SU630 with full readback. The **first physical boot is next**. Neither a
-booted Z790 desktop nor an installed Navi 21 graphics stack has been
-reported. Do not describe this path as end-to-end qualified yet.
+SU630 with full readback. His [first physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md)
+describes an Apple logo, then a black screen and automatic reboot. The
+**next step is one verbose diagnostic boot**, not another image build or
+disk write. Neither a booted Z790 desktop nor an installed Navi 21 graphics
+stack has been reported. Do not describe this path as end-to-end qualified.
 
 ## Fixed inputs and completed stages
 
@@ -28,16 +30,15 @@ linked procedures. Other boards require their own hardware audit and
 BootKC-bound EFI; the ADATA target identity and disk number are never reused
 from another machine or boot.
 
-## Next stage: first physical boot
+## Next stage: diagnose the first physical boot
 
-Use the [first-boot steps](BUILD-PATH.md#first-physical-z790-boot) and the
-byte-verified EFI with `-radvesa` for this baseline run. Keep Tahoe and its
-EFI as the fallback; select the ADATA with the firmware's **one-time boot
-menu**. Do not rerun the disk writer to diagnose a boot failure. If Finder
-appears, collect the [single read-only report](AFTER-FIRST-BOOT.md#1-confirm-the-base-hao-boot-on-the-adata)
-and record visible DisplayPort output and the exact booted volume. If boot
-fails, record the last visible lines and return through the unchanged Tahoe
-boot path.
+Follow the [single verbose diagnostic](firstboot/PHYSICAL-BOOT-REPORT.md#one-next-diagnostic-boot).
+Keep the original ADATA config and the Tahoe EFI as rollback. Append only
+`-v` to the **ADATA** boot arguments, validate the edited config and make
+one F8 boot with a phone video of the last visible lines. Report whether
+the previous attempts used the byte-verified EFI or an edited copy. Do not
+rerun the disk writer. If Finder appears, collect the [single read-only
+report](AFTER-FIRST-BOOT.md#1-confirm-the-base-hao-boot-on-the-adata).
 
 The first boot answers whether the board and base OS work. `-radvesa`
 disables Radeon acceleration. Trying an EFI copy without that flag is a

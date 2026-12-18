@@ -8,8 +8,10 @@ port's source and hardware context.
 **Experimental HAO Golden Gate base system on Z790.** Dogansan reports that
 the final `26B131` image was built and transferred to his dedicated ADATA
 SU630 with full physical readback, APFS growth and an exact EFI comparison.
-The first physical boot, visible RX 6800 XT output and accelerated graphics
-have not yet been reported. The [after-first-boot path](AFTER-FIRST-BOOT.md)
+The [first physical boot attempt](firstboot/PHYSICAL-BOOT-REPORT.md) reached
+an Apple logo, then a black screen and automatic reboot. A desktop, visible
+RX 6800 XT output and accelerated graphics have not been reported. The
+[after-first-boot path](AFTER-FIRST-BOOT.md)
 explains why the separate Navi 21 userspace candidate is not in this image
 and what must be tested before it becomes a working graphics stack.
 

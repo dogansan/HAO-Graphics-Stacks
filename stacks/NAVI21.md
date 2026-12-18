@@ -5,7 +5,9 @@ For the proposed RX 6800 XT / Z790 physical collaboration, see the
 
 **Status: base Z790 image transferred; offline userspace overlay candidate.**
 Dogansan reports a completed physical transfer of the HAO `26B131` base
-image, but no first boot or accelerated Navi 21 result. This page is a
+image. His [first physical attempts](../ports/z790-navi21/firstboot/PHYSICAL-BOOT-REPORT.md)
+reached the Apple logo, then blacked out and rebooted; no successful boot
+or accelerated Navi 21 result is reported. This page is a
 source-backed porting record, not an installed or physically tested graphics
 stack. The HAO-X299 reference targets Radeon VII and must not be used as an
 RX 6800 EFI or graphics overlay. No Apple binary is redistributed here.

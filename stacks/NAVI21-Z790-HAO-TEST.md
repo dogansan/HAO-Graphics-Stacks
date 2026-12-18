@@ -2,8 +2,9 @@
 
 **Current result:** dogansan reports that the 100 GiB HAO `26B131`
 image, its BootKC-bound EFI and the full physical transfer to his dedicated
-ADATA SU630 passed local checks. The ADATA's first boot has **not** yet been
-reported. The installed image is a **base OS candidate**, not a qualified
+ADATA SU630 passed local checks. His [first boot attempts](../ports/z790-navi21/firstboot/PHYSICAL-BOOT-REPORT.md)
+reached the Apple logo, then a black screen and automatic reboot. A
+successful boot has **not** yet been reported. The installed image is a **base OS candidate**, not a qualified
 RX 6800 XT graphics build. Its EFI includes `-radvesa`, and its HAO patch set
 has no Navi 21 userspace installation recipe. See the [ordered build and boot
 path](../ports/z790-navi21/BUILD-PATH.md) and [steps after the first

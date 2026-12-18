@@ -1,7 +1,8 @@
 {
   "files": {
-    "INPUT-PRODUCTION.md": "745583846360119c33357247e2686fc2ca157f26a5b4e0df82dcba52b9e0f83a",
-    "README.md": "1828dc6800f46e25446b2e6bba5cc6cdc4feb75ee32f608446bed54d8b977629",
+    "INPUT-PRODUCTION.md": "d31c8fc2f7a3f38d2b08264ebc187741914394cf9834fe14c2e1bef094654aff",
+    "PHYSICAL-BOOT-REPORT.md": "ad63e89fdfcdceedefc1e78864fb8100c199d26014b95a3f63b09a41b887bd8b",
+    "README.md": "81588c0187af74b796ab48e7256f3b337b95668b80faea1039e76ff55fd3deb0",
     "activate_fl_variant.py": "d72779757436dca6f377e728c86028bb9e87ac36a05ad9fa21cf15bf5e64c5f8",
     "activate_verified_variants.py": "8fedccb06ebd08b86ed86524f8707dbc73c14122ed807fb0498ad9c2c00886e5",
     "activate_x299_runtime_variant.py": "3423e11fec6e903a8bd8e4b07f8825df8fec431c00cdd5880370a42d3aca272e",

@@ -3,8 +3,9 @@
 For the current end-to-end sequence, start with the [canonical installation
 line](INSTALL.md), then use the [Z790 build path](BUILD-PATH.md) for the
 exact commands and evidence.
-The file image and physical ADATA transfer are now reported complete; the
-first boot is the next gate, followed by the separate
+The file image and physical ADATA transfer are reported complete; the
+[first physical attempt](firstboot/PHYSICAL-BOOT-REPORT.md) failed after the
+Apple logo. The verbose diagnostic is the next gate, followed by the separate
 [Navi 21 integration path](AFTER-FIRST-BOOT.md). This page supplies the
 offline source and hardware-reference steps, including older base-EFI audit
 evidence.
@@ -13,7 +14,7 @@ These steps reproduce the **source check and base-EFI check** completed for
 dogansan's ASUS ROG Maximus Z790 Dark Hero, Core i5-14600K and Gigabyte RX
 6800 XT (`1002:73bf`, revision `c1`). They do not install Golden Gate or
 enable Navi 21 acceleration. The source target is experimental; its first
-physical boot has not yet been reported. Use macOS with Git, Python 3 and
+successful physical boot has not yet been reported. Use macOS with Git, Python 3 and
 `unzip`.
 
 **Updated first-boot path:** After Steps 1–4 have generated the full local

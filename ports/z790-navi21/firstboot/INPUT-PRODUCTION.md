@@ -1,5 +1,10 @@
 # Z790 26B131 input production and installation gate
 
+This is the chronological producer record. The [canonical installation
+line](../INSTALL.md) and [physical boot report](PHYSICAL-BOOT-REPORT.md)
+give the current status. Statements below about what was still missing
+describe the point in time of each attempt.
+
 This is the source-build checklist for dogansan's **first, software-framebuffer
 boot** on the ASUS Z790 Dark Hero. It is not a Navi 21 acceleration stack.
 The three complete Apple archives have been reported with matching SHA-256

@@ -6,8 +6,10 @@ builder and technical criteria for the still-pending GPU installer.
 
 This page starts **after** the dedicated ADATA SU630 has received the
 `26B131` image and its EFI. Dogansan reports that the 100 GiB physical
-readback, APFS growth and 428-file EFI comparison passed. A first physical
-boot or accelerated RX 6800 XT result has not yet been reported. The
+readback, APFS growth and 428-file EFI comparison passed. His
+[first physical attempt](firstboot/PHYSICAL-BOOT-REPORT.md) reached an Apple
+logo, then went black and rebooted. No successful boot or accelerated RX
+6800 XT result has been reported. The
 [build and transfer record](BUILD-PATH.md) is the prerequisite.
 
 ## Why the first image is a base system, not a finished Navi 21 stack
