@@ -46,6 +46,16 @@ def plist(*args):
     return plistlib.loads(command(*args))
 
 
+def checked_build_volume(root):
+    """Require a named build folder directly on a separately mounted APFS volume."""
+    if not re.fullmatch(r"z790-hao-final-26B131-[a-z0-9][a-z0-9-]*", root.name):
+        fail("Expected a named Z790 final file-image folder")
+    volume = root.parent
+    mounts = command("/sbin/mount").decode().splitlines()
+    if not any(f" on {volume} (apfs," in line for line in mounts):
+        fail("Z790 final file image must be directly under a mounted APFS build volume")
+
+
 def attached_whole(entities):
     """Find the image's GPT disk, excluding its second APFS virtual disk."""
     entries = [row.get("dev-entry") or "" for row in entities]
@@ -100,9 +110,7 @@ def main():
             "/usr/bin/sw_vers", "-buildVersion").decode().strip() != "25G429":
         fail("Run with sudo on dogansan's Intel Tahoe 25G429 host")
     root = args.final_root.resolve(strict=True)
-    if (root.parent != Path("/Volumes/HAOIMG") or
-            not re.fullmatch(r"z790-hao-final-26B131-[a-z0-9][a-z0-9-]*", root.name)):
-        fail("Expected a named Z790 final file-image folder on /Volumes/HAOIMG")
+    checked_build_volume(root)
     evidence_path = root / "final-evidence.json"
     if evidence_path.exists():
         fail("Final evidence already exists; preserve the completed image")

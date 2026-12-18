@@ -44,6 +44,8 @@ that the resulting image will boot or accelerate the GPU. The final image
 builder remains bound to the reviewed Z790 recipe and Tahoe host; the ADATA
 writer is pinned to dogansan's exact disk and image. See the
 [reuse boundary](BUILD.md#reuse-boundary) before adapting either command.
+The [adaptation map](ADAPTATION.md) lists the scripts and checks to review
+for a different computer, build volume or destination disk.
 
 The [historical offline steps](STEP-BY-STEP.md) cover the pinned
 HAO source, public handoff verification, local EFI generation, checksum

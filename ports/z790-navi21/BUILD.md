@@ -43,6 +43,11 @@ same read-only preflight, readback and installed-EFI checks. That general
 transfer tool has not been implemented or qualified. The current dogansan
 test remains on the exact pinned path below.
 
+For a different work volume, EFI, board or destination, the
+[adaptation map](ADAPTATION.md) lists the corresponding commands **and** code
+checks. Editing only shell variables will not bypass the source-specific
+guards.
+
 ## The one build line
 
 | Step | State | Required output before continuing |
