@@ -57,10 +57,13 @@ def walk(value):
 
 def serial_fingerprint():
     sata = json.loads(output("/usr/sbin/system_profiler", "-json", "SPSerialATADataType"))
-    matches = [row for row in walk(sata) if row.get("device_model") == "ADATA SU630"
-               and row.get("device_serial")]
+    matches = [row["device_serial"].strip() for row in walk(sata)
+               if isinstance(row.get("device_model"), str)
+               and row["device_model"].strip() == "ADATA SU630"
+               and isinstance(row.get("device_serial"), str)
+               and row["device_serial"].strip()]
     require(len(matches) == 1, "Expected exactly one ADATA SU630 SATA serial in System Profiler")
-    return hashlib.sha256(matches[0]["device_serial"].encode()).hexdigest()
+    return hashlib.sha256(matches[0].encode()).hexdigest()
 
 
 def disk_info(device):
