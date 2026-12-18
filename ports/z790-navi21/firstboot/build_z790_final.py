@@ -259,8 +259,13 @@ def main():
         assembly = root / "assembly"
         BOOT["run_logged"](["sudo", "/bin/sh", kit / "assembly-source/golden-assemble.sh",
                             kit, assembly, "--no-cryptex-cache"], root / "assemble.log")
-        evidence = verify_final(assembly, kit, record)
-        (root / "final-evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
+        # HAO's generic hao-opencore post deliberately removes -v. The Z790
+        # first-boot image requires it; update only the detached file image's
+        # ESP and its exported EFI, then recheck the complete build evidence.
+        BOOT["run_logged"](["sudo", sys.executable, "-I",
+                            source / "ports/z790-navi21/firstboot/finalize_navi21_efi.py",
+                            "--final-root", root, "--apply"], root / "efi-finalize.log")
+        evidence = json.loads((root / "final-evidence.json").read_text())
         print(json.dumps(evidence, indent=2), flush=True)
         print("Final file image and EFI verified locally; ADATA was not used.", flush=True)
     except BaseException:

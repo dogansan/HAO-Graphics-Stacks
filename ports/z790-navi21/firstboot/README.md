@@ -6,6 +6,11 @@ but it still contains `-radvesa` and this handoff does not package the Navi
 21 userspace driver into the first image. Do not use the historical `final-3`
 image as a new physical boot candidate.
 
+Dogansan's later Navi 21 `navi21-2` file image completed its 100 GiB assembly.
+Its last EFI check stopped because HAO's generic post removed `-v`. The
+[current guide](../BUILD.md#finish-dogansans-existing-navi21-2-image) now
+finishes that existing file image without rebuilding it.
+
 The [historical Z790 build record](../BUILD-PATH.md) is retained for audit.
 This page inventories the historical first-boot source and its checks. The already written `final-3` image and its six-kext EFI are evidence; the EFI-only CryptexFixup trial cleared its cryptex error, but WindowServer then failed. The seven-kext candidate below still contains `-radvesa` and lacks Navi 21 image integration. A new complete offline image is required before another physical boot.
 
@@ -114,6 +119,7 @@ and removes `-radvesa` before its next physical boot.
 | [`build_z790_final.py`](build_z790_final.py) | Current guarded, **file-backed** final builder. It stages the 13-patch first-boot kit, leaves optional caches out, assembles the image and checks the image-generated EFI, final BootKC binding and OpenCore configuration. It has no physical-disk argument. |
 | [`produce_navi21_extensions.py`](produce_navi21_extensions.py) | Checks dogansan's published five-bundle manifest and packages its exact signed files into a new locked 25G342 extensions role. If an earlier run preserved the role before registering its lock row, it audits every entry and resumes registration without replacing the artifact. Selects that role only in the Z790 final image recipe; does not change an installed system or disk. |
 | [`prepare_navi21_reference.py`](prepare_navi21_reference.py) | Makes a private GPU-boot EFI copy from the locked historical six-kext reference and the pinned CryptexFixup trial files, or from an already corrected seven-kext reference. It checks CryptexFixup and OpenCore, adds `-v` and `-crypt_force_avx` where needed, removes `-radvesa`, and records the former row for recovery. No installed EFI changes. |
+| [`finalize_navi21_efi.py`](finalize_navi21_efi.py) | Finalizes the already assembled Z790 file image after HAO's generic post removes `-v`: checks both EFI copies, restores diagnostic `-v` in only their configs, updates the exported manifest and verifies the bound image. No physical disk is a target. |
 | [`inspect_navi21_image.py`](inspect_navi21_image.py) | Attaches the newly built 100 GiB image read-only, compares the five installed Navi 21 bundle trees with the staged signed role and checks the compiler file before detaching. A passing result is required before preparing any new physical write. |
 | [`sync_z790_target_data.py`](sync_z790_target_data.py) | Updates an already patched HAO checkout with the published Z790 OpenCore reasons and kext inventories before staging a new final kit. The canonical source patch now carries the same data. |
 | [`build_z790_image_only.sh`](build_z790_image_only.sh) | Older low-level file-image launcher for an already staged kit; the ordered path uses `build_z790_final.py`. |

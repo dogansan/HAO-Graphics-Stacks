@@ -8,11 +8,14 @@ Z790 Dark Hero, i5-14600K and Gigabyte RX 6800 XT (`1002:73bf`, revision
 USB, PCI paths, EFI identity and firmware settings must be checked again for
 another machine.
 
-**Current stop:** dogansan completed Step 2 on Tahoe and reported the exact
-[offline manifest](../../evidence/navi21-z790-dogansan-offline-25g342.json).
-Steps 3 and 4 below are ready for a Tahoe-host run; they have been checked
-against a local 25G342 donor, but have not yet produced a Z790 final image.
-No new ADATA write or Golden Gate boot is requested.
+**Current stop:** dogansan completed Steps 2 and 3 on Tahoe. The full 100 GiB
+`navi21-2` file image and BootKC were assembled, but the final EFI check
+stopped because HAO's generic `hao-opencore` post explicitly removes `-v`
+from boot arguments. The private Z790 reference has `-v` and
+`-crypt_force_avx`; the image EFI has CryptexFixup and `-crypt_force_avx` but
+lost `-v`. [Finish this existing image](#finish-dogansans-existing-navi21-2-image)
+before the read-only Navi 21 audit. No new ADATA write or Golden Gate boot is
+requested yet.
 The earlier `final-3` image and its corrected CryptexFixup EFI reached
 WindowServer, which aborted in CoreDisplay. That image lacks the Navi 21
 userspace overlay and retains `-radvesa`; it is historical evidence, not a
@@ -24,8 +27,8 @@ starting point to patch or boot again.
 | --- | --- | --- |
 | 1. Pin source, Apple inputs and private Z790 EFI | **Reported complete** on dogansan's Tahoe host. Preserve these inputs. | HAO input rows checked, historical private six-kext reference locked, pinned CryptexFixup trial files available separately, dedicated ADATA backup verified. Step 3 creates the corrected seven-kext reference. |
 | 2. Build Navi 21 userspace offline | **Reported complete** by dogansan on Tahoe; the published manifest is byte-identical to his reported SHA-256. | Five signed bundles, `manifest.json`, eight reconstructed cache files and ten signed Mach-O files. No installed system changes. |
-| 3. Bind the overlay into HAO's Tahoe extensions input | **Ready for Tahoe-host verification.** Dogansan reports that the artifact exists but its lock row was not written. The resumed producer audits the preserved artifact before registration. | New source-identified, checksum-locked donor artifact selected only by the Z790 final recipe; five bundle signatures and exact executable hashes checked. |
-| 4. Assemble a new 100 GiB file image and matching EFI | **Ready after Step 3 passes.** The Tahoe-host result remains to be measured. | Rebuilt BootKC and image-specific EFI binding, CryptexFixup and no `-radvesa`; installed bundle files, signatures, compiler pairing, EFI and image hashes checked offline. |
+| 3. Bind the overlay into HAO's Tahoe extensions input | **Reported complete.** Dogansan registered role hash `b2a1d24d35fc35b320c7c4252178250ec5d177fdd08d5f25d177abf4b797a60c` and locked the private GPU reference. | New source-identified, checksum-locked donor artifact selected only by the Z790 final recipe; five bundle signatures and exact executable hashes checked. |
+| 4. Assemble a new 100 GiB file image and matching EFI | **Assembly complete for `navi21-2`; final EFI correction and image audit pending.** | Rebuilt BootKC and image-specific EFI binding, CryptexFixup, `-crypt_force_avx`, `-v` and no `-radvesa`; installed bundle files, signatures, compiler pairing, EFI and image hashes checked offline. |
 | 5. Transfer and boot on the dedicated ADATA SU630 | **Blocked by Step 4 and a new image-specific writer.** | New image-specific read-only target preflight, guarded whole-disk write and readback, GPT/APFS/EFI verification, then one physical boot through the firmware picker. |
 | 6. Qualify Navi 21 on the physical card | **Not yet tested.** | Visible Finder and DisplayPort output; attached display/framebuffer, Metal shader compile plus render/compute readback; OpenGL, OpenCL, VideoToolbox, RenderBox, hotplug and stability reported separately. |
 
@@ -157,7 +160,10 @@ X6800HWLibs kernel extensions; the new role retains them and supplies the
 five matching userspace bundles before the collection and image are rebuilt.
 The old private reference, historical `final-3` image and installed EFIs
 remain available. The file-image builder then stages a fresh kit and rebuilds
-the 100 GiB image and its BootKC/EFI binding. The last command mounts only
+the 100 GiB image and its BootKC/EFI binding. HAO's generic post removes
+`-v` intentionally; the Z790 builder now finalizes the completed file image
+by adding `-v` to both its image ESP and exported EFI, then updates the
+manifest and validates the whole result. The last command mounts only
 that file image read-only and compares its installed bundles and compiler
 file with the staged inputs before writing a small audit report.
 
@@ -193,6 +199,41 @@ OpenCore validator result. Keep the private EFI and Apple binaries local.
 The role is selected only by `z790-navi21-26B131.json`; the old bootstrap
 recipe remains an historical record. The image audit is an offline file check,
 not evidence of a working DisplayPort output or Metal acceleration.
+
+### Finish dogansan's existing `navi21-2` image
+
+Dogansan has **already run** both producers and the complete 100 GiB assembly.
+Do not rerun them and do not start `navi21-3`. In the working Tahoe terminal,
+pull the updated public checkout and run only the image finalizer below. It
+requires the already completed `assembly/work/build.json`, the HAO exported
+EFI and an identical EFI partition inside the named file image. It changes
+only `boot-args` in those two EFI copies, records the new EFI manifest, runs
+OpenCore validation and emits `final-evidence.json`. The ADATA and the
+working Tahoe EFI are not targets.
+
+```zsh
+(
+set -e
+Z790_GRAPHICS="$HOME/z790-hao-work/HAO-Graphics-Stacks"
+Z790_FINAL="/Volumes/HAOIMG/z790-hao-final-26B131-navi21-2"
+Z790_PYTHON="$HOME/.local/bin/python3.14"
+git -C "$Z790_GRAPHICS" status --short
+git -C "$Z790_GRAPHICS" pull --ff-only
+test ! -e "$Z790_FINAL/final-evidence.json"
+test -f "$Z790_FINAL/assembly/work/build.json"
+sudo "$Z790_PYTHON" -I \
+  "$Z790_GRAPHICS/ports/z790-navi21/firstboot/finalize_navi21_efi.py" \
+  --final-root "$Z790_FINAL" --apply
+"$Z790_PYTHON" -I \
+  "$Z790_GRAPHICS/ports/z790-navi21/firstboot/inspect_navi21_image.py" \
+  --final-root "$Z790_FINAL"
+)
+```
+
+Preserve `navi21-2`, `final-3`, the previous ADATA installation and all
+private EFI copies. Send the two small JSON reports and the OpenCore
+validation result. Do not copy the resulting image to the ADATA until a new
+image-specific read-only transfer preflight and writer are published.
 
 ## Step 5: ADATA transfer after the file-image audit
 
