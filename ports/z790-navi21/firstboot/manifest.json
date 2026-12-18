@@ -1,7 +1,7 @@
 {
   "files": {
     "INPUT-PRODUCTION.md": "3e0f83d394b9b4ab469c8ab76a46fa2a795372111e7374a3d8c560ae95092b15",
-    "README.md": "f7441100433271acd4af767446d30a59555d2894061b40f68e58d6f655cce5d8",
+    "README.md": "756a17655ef6e9a9054cfb4f4ec1c9ec5f0e68518a7c73479911696f218581a2",
     "activate_fl_variant.py": "d72779757436dca6f377e728c86028bb9e87ac36a05ad9fa21cf15bf5e64c5f8",
     "activate_verified_variants.py": "8fedccb06ebd08b86ed86524f8707dbc73c14122ed807fb0498ad9c2c00886e5",
     "activate_x299_runtime_variant.py": "3423e11fec6e903a8bd8e4b07f8825df8fec431c00cdd5880370a42d3aca272e",
@@ -36,6 +36,7 @@
     "sync_z790_target_data.py": "05e65ab97cfa9b4e60ddc9de1c340fe44922a8971754d8648c067abe003590b9",
     "verified-local-variants.json": "a3ae7ffe784f575e69970c351236d19050438d615a6e95647bf55bc0d9e41faa",
     "verify_exact_efi.py": "41a9fccdc0e25a6357dd5403f8ab3b3dd3d4e8a80f0ade1562089d36e37a87d9",
+    "write_adata.py": "c3c5e55fde8f7f007978b25f760fe990f60301a1a578a4b4214348ba8d1ba318",
     "write_z790_audit.py": "3e7edfabfe50bdb66b1fd2b6d33155baa3dfd7370c4db6eb07a5c676b4fbd122",
     "z790-target-audit.json": "eb97f2f883be3b11237df2c0027a200d5e04f5af41aa790075dc9d2a7c686ca4"
   },

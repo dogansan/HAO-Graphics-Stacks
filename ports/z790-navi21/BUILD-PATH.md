@@ -113,6 +113,41 @@ Send the complete output privately for review. A passing result is a gate for
 preparing the guarded transfer, **not** a physical boot or GPU result; the
 `diskN` identifier must be rediscovered again at write time.
 
+## Write the final image to the dedicated ADATA
+
+After the read-only preflight passes on the same Tahoe boot, the next action
+is the physical transfer. The approved target is dogansan's internal 240.1 GB
+ADATA SU630. **All six existing ADATA partitions (including Windows and
+Ubuntu) will be erased.** The 256 GB USB flash drive and all other internal
+disks are excluded. The command discovers the ADATA again and requires the
+serial fingerprint printed by the passing check; it never relies on the
+previous `disk2` number. Run only on dogansan's Tahoe `25G429` host:
+
+```sh
+git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
+sudo python3 -I "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/firstboot/write_adata.py" \
+  --write \
+  --target-serial-sha256 '<fingerprint from the passing preflight>' \
+  --erase ADATA-SU630
+```
+
+Enter the administrator password only in the local Terminal. The
+[writer source](firstboot/write_adata.py) checks the source, backup location,
+current target identity and image partition table before unmounting the
+ADATA. It rehashes the final image and backup before erasing the ADATA,
+checks the source SHA-256 during the 100 GiB transfer, reads the
+physical 100 GiB back, verifies and relocates both GPT copies to the ADATA's
+full capacity, grows the APFS container and compares the installed EFI byte
+for byte with the final image's EFI. The same hashes were already checked by
+the read-only preflight; this command checks them again immediately before
+the destructive operation and leaves the backup untouched. Do not
+try to boot if any step fails; send the complete output for diagnosis.
+
+The transferred EFI retains the validated `-radvesa` baseline. Before the
+first boot, dogansan may make a separately validated copy without that flag
+to try the normal Navi 21 path, keeping the generated EFI available as a
+fallback. The physical transfer alone does not establish GPU acceleration.
+
 The chronological reports, hash investigations and superseded attempts are
 retained in [the evidence log](firstboot/INPUT-PRODUCTION.md). They explain
 why particular local variants were accepted; they are not additional steps
