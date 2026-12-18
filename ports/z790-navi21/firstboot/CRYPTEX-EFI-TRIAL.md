@@ -6,9 +6,9 @@ The first physical ADATA boot reached `launchd`, then stopped with OS cryptex
 both for the rebuilt OS cryptex. This is a plausible cause, not a proven Z790
 fix. No new 100 GiB image or whole-disk write is needed for this test.
 
-The original [six-kext first-boot config](firstboot-config.plist) and its hash
-remain published as the historical `final-3` input. The [corrected sanitized
-config](firstboot-config-cryptex.plist) shows the two added settings publicly.
+The original [six-kext first-boot config](firstboot-config-final3-historical.plist) and its hash
+remain published as the historical `final-3` input. The [canonical corrected sanitized
+config](firstboot-config.plist) shows the two added settings publicly.
 It has dummy SMBIOS values and is **not** a substitute for dogansan's private,
 image-bound EFI. The local script below derives the same change from his
 actual installed config and extracts the exact CryptexFixup 1.0.5 files from

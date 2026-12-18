@@ -1,7 +1,7 @@
 # Z790 first-boot EFI and image-only handoff
 
 The [current Z790 build path](../BUILD-PATH.md) is the ordered entry point.
-This page inventories the first-boot source and its checks.
+This page inventories the first-boot source and its checks. **A new build must use the corrected seven-kext candidate below.** The already written `final-3` image and its six-kext EFI are historical evidence; dogansan follows the separate EFI-only correction for that disk. The 100 GiB image does not need to be rewritten solely to add CryptexFixup.
 
 ## Installation status and next owner
 
@@ -37,15 +37,17 @@ i5-14600K and Gigabyte RX 6800 XT (`1002:73bf`, revision `c1`). Dogansan
 consented to publication of the sanitized hardware material. Other owners
 must check their own ACPI, USB map, PCI paths and firmware settings.
 
-**Current result:** The source patch and HAO plan pass offline. A local
-422-file candidate made from dogansan's full sanitized Tahoe reference passes
-OpenCore 1.0.5 `ocvalidate`. The HAO configuration audit has zero untraced
+**Historical `final-3` result:** The source patch and HAO plan passed offline. A local
+422-file six-kext candidate made from dogansan's full sanitized Tahoe reference passed
+OpenCore 1.0.5 `ocvalidate`. That check did not establish that the cryptex kext was present.
+**Corrected source check:** A fresh 424-file candidate includes the pinned CryptexFixup 1.0.5 files, has `-crypt_force_avx`, passes the dedicated EFI gate and OpenCore 1.0.5 `ocvalidate`. The HAO configuration audit has zero untraced
 elements after 32 board-specific, explicitly provisional explanations and
-exact inventories for the six retained kexts. A synthetic identity test
+exact inventories for all seven kexts. A synthetic identity test
 showed that HAO's `board_reference` builder carries four private SMBIOS
-fields into its output. Dogansan independently repeated the offline checks
-with his private reference: the sanitized first-boot config hash and Z790
-audit hash matched the values below, and `ocvalidate` passed. A separate local
+fields into its output. Dogansan independently repeated the historical
+six-kext offline checks with his private reference; those old hashes are
+preserved in the `final-3` evidence, not used as new-build acceptance values.
+A separate local
 `--stage-kit --link-on-target` experiment completed and its base EFI passed
 `ocvalidate`; it used 13 locally overridden X299 input rows and has **not**
 been assembled into a Z790 image. Dogansan's separate Tahoe-host run staged
@@ -61,14 +63,10 @@ attempts [failed after the Apple logo](PHYSICAL-BOOT-REPORT.md). **No VM
 Finder, successful physical boot, RX 6800 XT display output or acceleration
 is verified.**
 
-The generated EFI includes `-radvesa` as a software-framebuffer baseline.
-Dogansan may choose to try the normal graphics path first by copying that
-**final** EFI, removing only `-radvesa` from `EFI/OC/config.plist` in the copy,
-and running OpenCore `ocvalidate` on the edited config. Keep the original EFI
-unchanged and accessible from Tahoe as a fallback. The edited config has a
-different SHA-256 from the generated EFI manifest; record its new hash and
-compare any installed EFI with the chosen copy. Removing the flag does not
-establish working RX 6800 XT acceleration. The separate
+The corrected new-build EFI retains `-radvesa` as a software-framebuffer
+baseline and includes the cryptex fix at creation. Dogansan's already written
+ADATA needs the [EFI-only correction](CRYPTEX-EFI-TRIAL.md) first. Removing
+`-radvesa` does not establish working RX 6800 XT acceleration. The separate
 [Navi 21 overlay](../../../stacks/NAVI21.md) is a later graphics test.
 
 ## Published files
@@ -91,12 +89,12 @@ establish working RX 6800 XT acceleration. The separate
 | [`produce_runtime_support.py`](produce_runtime_support.py) | Builds the pinned code identity carrier. Given an exact HAO-pinned runtime archive as an optional input, it completes and verifies the runtime from the registered 26B131 images. It does not target an image, EFI or disk. |
 | [`assets/hao-runtime-26B131-5a7d3fc49758-public.tar.gz`](assets/hao-runtime-26B131-5a7d3fc49758-public.tar.gz), [`assets/HAO-RUNTIME-LICENSE.txt`](assets/HAO-RUNTIME-LICENSE.txt), [`runtime-support-variant.json`](runtime-support-variant.json) and [`activate_x299_runtime_variant.py`](activate_x299_runtime_variant.py) | Public, source-identified initial X299 Runtime variant and guarded Z790 reproduction. The archive has no completed Apple stubs or modified dyld. Its source, missing optional components and differences from HAO's unavailable release asset are recorded. The CodeID input is built from source on the Tahoe host. |
 | [`runtime-row-lines.txt`](runtime-row-lines.txt) and [`reconcile_runtime_and_native.py`](reconcile_runtime_and_native.py) | Exact X299 Runtime row hash inputs (paths, modes and SHA-256 values, without Apple bytes) and guarded metadata repair. The Runtime row passed on dogansan's host; the script now checks Finder files at every depth in the native donor. It refuses to alter file content, image, EFI or disk. |
-| [`make_gg_candidate.py`](make_gg_candidate.py) | Derive the six-kext Golden Gate first-boot reference from a **local sanitized full Tahoe EFI** made by the [existing Z790 guide](../STEP-BY-STEP.md). Remove inherited BE200 spoof, old GPU injection, Tahoe kernel patches and stale NVRAM overrides. |
-| [`firstboot-config.plist`](firstboot-config.plist) | Historical sanitized `final-3` input; SHA-256 `0643beed4705fbf7d262ba36d215eabc44668ff88503c086e334e5502c60e669`. It lacks CryptexFixup and has dummy identifiers. |
-| [`firstboot-config-cryptex.plist`](firstboot-config-cryptex.plist) | Corrected public config template with CryptexFixup after Lilu and `-crypt_force_avx`; SHA-256 `725a37ac46869f28b39927f43ede71663872d4aed530e86b4d4be0955b6d7b07`. It still has dummy identifiers and is not an installed EFI. |
+| [`make_gg_candidate.py`](make_gg_candidate.py) | Derive the seven-kext Golden Gate first-boot reference from a **local sanitized full Tahoe EFI** made by the [existing Z790 guide](../STEP-BY-STEP.md). Remove inherited BE200 spoof, old GPU injection, Tahoe kernel patches and stale NVRAM overrides. |
+| [`firstboot-config.plist`](firstboot-config.plist) | **Canonical corrected** sanitized config with CryptexFixup after Lilu and `-crypt_force_avx`; SHA-256 `725a37ac46869f28b39927f43ede71663872d4aed530e86b4d4be0955b6d7b07`. Dummy identifiers; no binaries. |
+| [`firstboot-config-final3-historical.plist`](firstboot-config-final3-historical.plist) | Historical six-kext `final-3` input, SHA-256 `0643beed4705fbf7d262ba36d215eabc44668ff88503c086e334e5502c60e669`. Do not use for a new build. |
 | [`prepare_cryptex_efi.py`](prepare_cryptex_efi.py) and [`CRYPTEX-EFI-TRIAL.md`](CRYPTEX-EFI-TRIAL.md) | Reproducible, EFI-only test against dogansan's actual final-3 config. The script stages a private config and the two hash-checked CryptexFixup 1.0.5 files from HAO's pinned OCLP source without modifying a disk. The guide covers the guarded two-file ADATA EFI change and one boot attempt. |
 | [`personalize_z790_efi.py`](personalize_z790_efi.py) | Locally copy only `SystemSerialNumber`, `MLB`, `SystemUUID` and `ROM` from the owner's working private EFI into a new private candidate. It refuses to overwrite an existing output. Never publish that output. |
-| [`write_z790_audit.py`](write_z790_audit.py) and [`z790-target-audit.json`](z790-target-audit.json) | Generate and show the 32 provisional Z790 reasons and file hashes for the six retained kexts. The checked JSON has SHA-256 `eb97f2f883be3b11237df2c0027a200d5e04f5af41aa790075dc9d2a7c686ca4`. |
+| [`write_z790_audit.py`](write_z790_audit.py) and [`z790-target-audit.json`](z790-target-audit.json) | Generate and show the 32 provisional Z790 reasons and file hashes for all seven first-boot kexts. The checked JSON has SHA-256 `ad9158f028328bd6b2a5b1fd8eaf944fbb1d68ddfcbc2481ce35ca2f6140bf0c`. |
 | [`check_z790_input_rows.py`](check_z790_input_rows.py) | Read-only presence inventory of core HAO input rows; `--hash` also rechecks existing rows and may read many gigabytes. It flags local X299-named repair inputs and directory-symlink roots that HAO cannot stage. |
 | [`activate_fl_variant.py`](activate_fl_variant.py) | Guarded local registration of the Tahoe-host `fl` binary whose SHA-256 independently matches the retained X299 build. The canonical HAO release pin remains recorded; no image, EFI or disk is touched. |
 | [`normalize_stage_row_paths.py`](normalize_stage_row_paths.py) | Check all bootstrap input roots and, with `--apply`, point local HAO folder rows at their existing real directories. HAO's `cp -Rpc` preserves a root symlink and refuses the staged copy; this fixes that path issue for every affected row without moving artifacts or changing hashes. |
@@ -138,16 +136,21 @@ Z790_WORK="$HOME/z790-hao-work"
 Z790_GRAPHICS="$Z790_WORK/HAO-Graphics-Stacks/ports/z790-navi21/firstboot"
 Z790_HAO="$Z790_WORK/hao-patcher"
 
+curl -fL --output "$Z790_WORK/CryptexFixup-1.0.5-RELEASE.zip" \
+  https://github.com/acidanthera/CryptexFixup/releases/download/1.0.5/CryptexFixup-1.0.5-RELEASE.zip
+shasum -a 256 "$Z790_WORK/CryptexFixup-1.0.5-RELEASE.zip"
 python3 "$Z790_GRAPHICS/make_gg_candidate.py" \
   --source-efi "$Z790_WORK/hardware-reference/EFI" \
+  --cryptexfixup-zip "$Z790_WORK/CryptexFixup-1.0.5-RELEASE.zip" \
   --output "$Z790_WORK/gg-firstboot-sanitized"
+python3 "$Z790_GRAPHICS/check_cryptex_efi.py" \
+  "$Z790_WORK/gg-firstboot-sanitized"
 shasum -a 256 "$Z790_WORK/gg-firstboot-sanitized/EFI/OC/config.plist"
 "$Z790_WORK/ocvalidate" \
   "$Z790_WORK/gg-firstboot-sanitized/EFI/OC/config.plist"
 ```
 
-For dogansan's inspected reference, the config SHA should equal the value
-above. Different hardware inputs require review, not a forced hash match.
+The release archive must hash to `25041d94a0fe9a0261caf0ba89b36dfcb21682bf3c697a34bcaddc839576ab30`. The builder verifies the archive and both kext files before creating any candidate. For dogansan's inspected reference, the config SHA should equal `725a37ac46869f28b39927f43ede71663872d4aed530e86b4d4be0955b6d7b07`. Different hardware inputs require review, not a forced hash match.
 The helper rejects non-placeholder identities in its source.
 
 The owner's real identifiers are inserted **only on that owner's Mac**. Use
@@ -162,6 +165,8 @@ python3 "$Z790_GRAPHICS/personalize_z790_efi.py" \
   --output "$Z790_WORK/gg-firstboot-private"
 "$Z790_WORK/ocvalidate" \
   "$Z790_WORK/gg-firstboot-private/EFI/OC/config.plist"
+python3 "$Z790_GRAPHICS/check_cryptex_efi.py" \
+  "$Z790_WORK/gg-firstboot-private"
 ```
 
 Use **that private reference**, not the published dummy config or an older

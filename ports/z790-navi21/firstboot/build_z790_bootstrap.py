@@ -182,6 +182,11 @@ def main():
         fail("Private Z790 reference EFI does not match its own locked row")
     if lock["check_row"](str(folder), "z790_navi21_reference_efi", path):
         fail("Private Z790 reference EFI failed HAO's structural check")
+    gate = runpy.run_path(str(source / "ports/z790-navi21/firstboot/check_cryptex_efi.py"))
+    try:
+        gate["check"](Path(path))
+    except (ValueError, KeyError, FileNotFoundError) as error:
+        fail(f"Private Z790 reference EFI is missing CryptexFixup or -crypt_force_avx: {error}")
 
     root = build_volume / ("z790-hao-bootstrap-26B131" + ("-" + args.attempt if args.attempt else ""))
     if root.exists():

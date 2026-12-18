@@ -21,7 +21,7 @@ successful physical boot has not yet been reported. Use macOS with Git, Python 3
 Tahoe hardware reference, continue with the [December 16 first-boot source
 and exact commands](firstboot/README.md). Steps 5–6 below document the older
 Tahoe-reference base EFI and its 67/17 audit findings; they are retained as a
-baseline, not the current six-kext Golden Gate candidate.
+baseline, not the current seven-kext Golden Gate candidate.
 
 ## 1. Get the two exact source trees
 

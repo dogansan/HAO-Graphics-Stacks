@@ -121,8 +121,10 @@ for name in bundles:
     if not files:
         raise SystemExit(f"enabled bundle has no files: {name}")
     provenance[name] = {
-        "kind": "contributor-supplied",
-        "source": "dogansan sanitized Tahoe Z790 EFI, locally locked bytes; upstream release identity pending",
+        "kind": "pinned-upstream-release" if name == "CryptexFixup.kext" else "contributor-supplied",
+        "source": ("Acidanthera CryptexFixup 1.0.5 RELEASE; exact two files verified before EFI creation"
+                   if name == "CryptexFixup.kext" else
+                   "dogansan sanitized Tahoe Z790 EFI, locally locked bytes; upstream release identity pending"),
         "files": files,
     }
 

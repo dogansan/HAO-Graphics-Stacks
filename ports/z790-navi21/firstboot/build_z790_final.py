@@ -100,6 +100,11 @@ def verify_final(assembly, kit, record):
     if not config.is_file():
         fail("Image-generated OpenCore config is absent")
     parsed = plistlib.loads(config.read_bytes())
+    gate = runpy.run_path(str(HERE / "check_cryptex_efi.py"))
+    try:
+        gate["check"](efi_root)
+    except (ValueError, KeyError, FileNotFoundError) as error:
+        fail(f"Final Z790 EFI is missing CryptexFixup or -crypt_force_avx: {error}")
     if parsed["PlatformInfo"]["Generic"]["SystemProductName"] != "MacPro7,1":
         fail("Image-generated EFI uses another SMBIOS")
     args = parsed["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]["boot-args"]
@@ -160,6 +165,19 @@ def main():
     audit = json.loads((HERE / "z790-target-audit.json").read_text())
     if target.get("platform_data") != audit:
         fail("Z790 target reasons or kext provenance differ from the published audit; run sync_z790_target_data.py")
+    reference_row = hao / "pipeline/inputs/25G342/z790_navi21_reference_efi"
+    rows = [line.split(maxsplit=1) for line in reference_row.read_text().splitlines()
+            if line.strip() and not line.startswith("#")]
+    if len(rows) != 1 or len(rows[0]) != 2:
+        fail("Expected exactly one locked private Z790 reference EFI")
+    reference = Path(rows[0][1])
+    if not reference.is_absolute():
+        reference = hao / reference
+    gate = runpy.run_path(str(HERE / "check_cryptex_efi.py"))
+    try:
+        gate["check"](reference)
+    except (ValueError, KeyError, FileNotFoundError) as error:
+        fail(f"Private Z790 reference EFI is missing CryptexFixup or -crypt_force_avx: {error}")
     patch_set = [line for line in (hao / "pipeline/sets/z790_navi21.txt").read_text().splitlines()
                  if line and not line.startswith("#")]
     if tuple(patch_set) != EXPECTED_SET:

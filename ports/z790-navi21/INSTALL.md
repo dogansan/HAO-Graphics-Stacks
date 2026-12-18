@@ -12,8 +12,8 @@ SU630 with full readback. His [first physical boot report](firstboot/PHYSICAL-BO
 describes an Apple logo, then a black screen and automatic reboot. The
 subsequent [verbose attempt](firstboot/PHYSICAL-BOOT-REPORT.md#verbose-attempt-os-cryptex-authentication-fails)
 reached PID 1 and then failed OS cryptex authentication with
-`Authentication error (80)` before an orderly reboot. The next step is a
-read-only check of the ADATA config and cryptex records. Neither a booted
+`Authentication error (80)` before an orderly reboot. The next step on his
+already written ADATA is the [checked EFI-only CryptexFixup trial](firstboot/CRYPTEX-EFI-TRIAL.md). Neither a booted
 Z790 desktop nor an installed Navi 21 graphics stack has been reported.
 Do not describe this path as end-to-end qualified.
 
@@ -21,10 +21,12 @@ Do not describe this path as end-to-end qualified.
 
 | Stage | Reproduce using | Dogansan's reported evidence |
 | --- | --- | --- |
-| 1. Pin HAO and prepare a private Z790 EFI reference | [Source and EFI Steps 1–4](STEP-BY-STEP.md#1-get-the-two-exact-source-trees), then the [six-kext first-boot reference](firstboot/README.md#reproduce-the-offline-first-boot-check). | HAO `b3367205d7244fb4289a186cb487fea3f3a40235`, Golden Gate `26B131`, Tahoe donor `25G342`, OpenCore `1.0.5`; source checks and `ocvalidate` passed. |
+| 1. Pin HAO and prepare a private Z790 EFI reference | [Source and EFI Steps 1–4](STEP-BY-STEP.md#1-get-the-two-exact-source-trees), then the [seven-kext first-boot reference](firstboot/README.md#reproduce-the-offline-first-boot-check). | HAO `b3367205d7244fb4289a186cb487fea3f3a40235`, Golden Gate `26B131`, Tahoe donor `25G342`, OpenCore `1.0.5`; source checks and `ocvalidate` passed. |
 | 2. Produce and verify the HAO input store | Follow the producer sequence linked from [the build path](BUILD-PATH.md#start-from-a-working-tahoe-installation-on-this-board), stages 3–5. Stop on any missing or mismatched row. | 25 core rows matched; Z790 BootKC repairs and binding self-test passed. [Bootstrap](firstboot/bootstrap-report-20261217.json) and [repair](firstboot/kernel-repair-report-20261218.json) reports. |
 | 3. Assemble the final file image and its bound EFI | Run the [guarded final builder](BUILD-PATH.md#rebuild-from-a-verified-store) once all input rows pass. Use a fresh attempt name; keep earlier attempts as evidence. | `final-3` produced a 100 GiB image, SHA-256 `0bfe999144168dcbf3dff14daf260c9aaf0ef4cc32c68d8679eeb6020e9aacc6`. [Final evidence](firstboot/final-evidence-reported-20261218.json). |
 | 4. Transfer to a dedicated whole disk | Run the [read-only target inspection](BUILD-PATH.md#read-only-adata-write-preflight-on-dogansans-tahoe-host), then the [guarded writer](BUILD-PATH.md#write-the-final-image-to-the-dedicated-adata) against the re-identified ADATA SU630. | 100 GiB physical readback, GPT relocation, APFS growth and 428 byte-identical EFI files passed. [Transfer report](firstboot/physical-transfer-reported-20261218.json). |
+
+**For a new build, the initial EFI must include the pinned CryptexFixup 1.0.5 bundle, its enabled OpenCore entry and `-crypt_force_avx`. The candidate builder and both image builders now check this before producing a boot candidate. The original `final-3` image predates this correction and remains historical; its already written ADATA uses the [EFI-only trial](firstboot/CRYPTEX-EFI-TRIAL.md).**
 
 The public reference contains sanitized board material; each owner supplies
 their own private SMBIOS values, Apple donor files and third-party EFI

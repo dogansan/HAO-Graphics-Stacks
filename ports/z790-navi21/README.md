@@ -18,7 +18,7 @@ explains why the separate Navi 21 userspace candidate is not in this image
 and what must be tested before it becomes a working graphics stack.
 
 **First-boot handoff:** The [complete sanitized first-boot
-source and handoff](firstboot/README.md) now include the six-kext candidate,
+source and handoff](firstboot/README.md) now include the seven-kext candidate,
 private-identity generator, 32 provisional Z790 reasons, exact retained-kext
 file hashes, input-row inventory, guarded image-only launcher and final EFI
 comparison. Static OpenCore and HAO configuration checks pass. The original
@@ -138,7 +138,7 @@ together, with an independent boot fallback.
 ## Current physical and graphics gates
 
 The older Tahoe reference had 67 unexplained elements and 17 kext
-provenance gaps. The [six-kext first-boot candidate](firstboot/README.md)
+provenance gaps. The [seven-kext first-boot candidate](firstboot/README.md)
 records 32 **provisional** board reasons; its final BootKC repairs and EFI
 were bound and checked with dogansan's `final-3` image. The physical transfer
 passed, but boot and display output remain untested. The Navi 21 overlay has

@@ -437,10 +437,10 @@ index b0cf661..8fb8421 100644
      if set(settings) - SETTINGS:
 diff --git a/pipeline/targets/z790_navi21.json b/pipeline/targets/z790_navi21.json
 new file mode 100644
-index 0000000..0283154
+index 0000000..4ff03e4
 --- /dev/null
 +++ b/pipeline/targets/z790_navi21.json
-@@ -0,0 +1,118 @@
+@@ -0,0 +1,126 @@
 +{
 +  "model": "MacPro7,1",
 +  "board_id": "Mac-27AD2F918AE68F61",
@@ -514,6 +514,14 @@ index 0000000..0283154
 +          "Contents/MacOS/AppleIGC": "304f10d6e378ffbefe296942eeb0638303b742418e613a21dce54c7e0b7adc15",
 +          "Contents/Resources/README.md": "e40be258a6e64c8ae0babb94a4916067d609266fe92c843ab67ab9dfe1a440dd",
 +          "Contents/_CodeSignature/CodeResources": "e1cb827c579d7b3dbc51cf791539ce279766318e093206ad53d718d067da4d95"
++        }
++      },
++      "CryptexFixup.kext": {
++        "kind": "pinned-upstream-release",
++        "source": "Acidanthera CryptexFixup 1.0.5 RELEASE; exact two files verified before EFI creation",
++        "files": {
++          "Contents/Info.plist": "e386c05d7b41fefe2c9f9c6da2042ad1c95561adc1439b7f1c8a6ea0f987dc37",
++          "Contents/MacOS/CryptexFixup": "7d746c6a07f3afdd53235d7a7d5bb3a1f2ed94e8dd99eeeabb0e54c04e8444f7"
 +        }
 +      },
 +      "Lilu.kext": {

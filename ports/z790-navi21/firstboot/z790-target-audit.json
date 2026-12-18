@@ -44,6 +44,14 @@
         "Contents/_CodeSignature/CodeResources": "e1cb827c579d7b3dbc51cf791539ce279766318e093206ad53d718d067da4d95"
       }
     },
+    "CryptexFixup.kext": {
+      "kind": "pinned-upstream-release",
+      "source": "Acidanthera CryptexFixup 1.0.5 RELEASE; exact two files verified before EFI creation",
+      "files": {
+        "Contents/Info.plist": "e386c05d7b41fefe2c9f9c6da2042ad1c95561adc1439b7f1c8a6ea0f987dc37",
+        "Contents/MacOS/CryptexFixup": "7d746c6a07f3afdd53235d7a7d5bb3a1f2ed94e8dd99eeeabb0e54c04e8444f7"
+      }
+    },
     "Lilu.kext": {
       "kind": "contributor-supplied",
       "source": "dogansan sanitized Tahoe Z790 EFI, locally locked bytes; upstream release identity pending",
