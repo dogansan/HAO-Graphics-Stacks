@@ -1,0 +1,18 @@
+{
+  "status": "file-backed final image assembled and EFI bound; physical boot not tested",
+  "hao_commit": "b3367205d7244fb4289a186cb487fea3f3a40235",
+  "target": "z790_navi21",
+  "golden_build": "26B131",
+  "donor_build": "25G342",
+  "kit_json_sha256": "572fe30a166819a0ae54711c0335ac4ffa1c265b313829fedee154670151e1e2",
+  "image_path": "/Volumes/HAOIMG/z790-hao-final-26B131-navi21-2/assembly/target.img",
+  "image_bytes": 107374182400,
+  "image_sha256": "3824344b52dcfd872b1212c42a98e8106a79164aad6c866b6bddfb4c5a60f492",
+  "bootkc_sha256": "bd2797bf1ee4748aa142853fd821126d296d0904178c20861bebbdc3e8c29fa9",
+  "binder_mode": "binder",
+  "binder_record_sha256": "e8cc480c2510e27de97d0abb889e0698e0452c5ae0be925ee659ecdcadc97704",
+  "efi_path": "/Volumes/HAOIMG/z790-hao-final-26B131-navi21-2/assembly/work/boot-efi/payload/EFI",
+  "efi_manifest_sha256": "f7397b81873e12ff3087582b1acf157b4065d8d9b00d07d42e0c48a5eb649a48",
+  "efi_config_sha256": "8db66b1527aa882b845318a89b3a20d83327e9ff1c8df07c54270d1626011e37",
+  "build_record_sha256": "5591f84932d050615a1ec5bb405c7c91d7d5e21c30199f36bd9aea9bf01c76ee"
+}

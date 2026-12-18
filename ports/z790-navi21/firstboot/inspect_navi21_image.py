@@ -11,7 +11,7 @@ import hashlib
 import json
 from pathlib import Path
 import plistlib
-import re
+import runpy
 import subprocess
 import time
 
@@ -23,6 +23,7 @@ BUNDLES = ("AMDRadeonX6000MTLDriver.bundle", "AMDRadeonX6000Shared.bundle",
            "AMDRadeonVADriver2.bundle")
 EXT = Path("System/Library/Extensions")
 IMAGE_BYTES = 100 * (1 << 30)
+SELECT_GPT_DISK = runpy.run_path(str(Path(__file__).with_name("finalize_navi21_efi.py")))["attached_whole"]
 
 
 def fail(message):
@@ -81,14 +82,7 @@ def main():
         ["/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-owners", "on",
          "-plist", str(image)], stderr=subprocess.PIPE)
     entities = plistlib.loads(attached).get("system-entities", [])
-    whole = [e.get("dev-entry") for e in entities
-             if re.fullmatch(r"/dev/disk\d+", e.get("dev-entry", ""))]
-    if len(whole) != 1:
-        inferred = {re.match(r"/dev/disk\d+", e.get("dev-entry", "")).group()
-                    for e in entities if re.match(r"/dev/disk\d+", e.get("dev-entry", ""))}
-        if len(inferred) == 1:
-            detach(inferred.pop())
-        fail("Cannot identify the one attached image device; detach it manually before continuing")
+    whole = SELECT_GPT_DISK(entities)
     try:
         systems = []
         for entity in entities:
@@ -132,7 +126,7 @@ def main():
                       compiler_sha256=EXPECTED_COMPILER, bundles=verified,
                       signed_executables=len(signed))
     finally:
-        detach(whole[0])
+        detach(whole)
     output = root / "navi21-image-audit.json"
     if output.exists():
         fail("Image audit already exists; preserve the earlier report")
