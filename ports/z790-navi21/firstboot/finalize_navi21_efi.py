@@ -166,9 +166,9 @@ def main():
                 or image_config.read_bytes() != original_config):
             fail("File-image EFI is not byte-identical to HAO's exported EFI")
         if old_v_count == 0:
+            written = True
             image_config.write_bytes(updated_bytes)
             exported_config.write_bytes(updated_bytes)
-            written = True
             manifest["files"]["EFI/OC/config.plist"] = sha(exported_config)
             manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
         if substantive_files(mnt / "EFI") != substantive_files(export / "EFI"):

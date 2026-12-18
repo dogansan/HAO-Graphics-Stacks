@@ -19,7 +19,7 @@
     "check_z790_kit.py": "07f312aae7c57bb96bf6fa70b9d8a0db4f90c2462615b56b657ad7a19d4d439e",
     "collect_tahoe_boot_diagnostics.py": "fd77a41bb1c1070a49f2267d17ad519af5f43afc8ab4d94ed18ccc3bea3f1f9f",
     "final-evidence-reported-20261218.json": "9ff0dbb35f12c6a6e008167a9b1632298e9de3dbf9fbc9b93c82fc96847469ba",
-    "finalize_navi21_efi.py": "b9630e94e9616c7a30db0ba58cfc36e8105ef43f3fdf1ce7c0db28b80127afe6",
+    "finalize_navi21_efi.py": "7282f51ef1680f9ce231bbcab3fc3b2f37d580670471ef24cda766871352bac0",
     "firstboot-config-final3-historical.plist": "0643beed4705fbf7d262ba36d215eabc44668ff88503c086e334e5502c60e669",
     "firstboot-config.plist": "5561f53ec2d108a042191a145b3565eaf9762c1222cc5a346511f6f1fb8dfba4",
     "hao-cryptex-detach-retry.patch": "ccb0861a842b77da210ca8704d4881db5d43b7e0b84c48fe40056a8b22db4e62",
