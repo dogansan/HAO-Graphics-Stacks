@@ -112,6 +112,26 @@ python3.12 tools/navi21_overlay.py \
   --out build/navi21-userspace-25g342-candidate
 ```
 
+For Z790, the produced extensions role can contain the `AMDShared.bundle`
+shell but lack its executable and three AMD compiler plug-ins. The same
+`25G342` cache map contains all four; the overlay source extracts each
+missing file from that cache and checks the signed bundle's AMD dependencies.
+It also rewrites the on-disk `libAMDNTPlugin.dylib` from `x86_64h` to
+`x86_64`, records both subtype corrections in the manifest, and signs
+embedded plug-ins before their bundle's main executable.
+If the role lacks the entire shell, pass `--amdshared-template` with the
+`AMDShared.bundle` directory from the complete, same-build installer tree.
+The script checks its `Info.plist` hash before using it. This is an offline
+input correction, not a physical Navi 21 acceleration result.
+
+A local offline replay with a Z790-shaped extensions role and the pinned
+`25G342` OS cache completed all eight cache extractions, ten signed Mach-O
+files, five bundle signature checks and eight AMD dependency checks. Its
+[hash-only manifest](../evidence/navi21-z790-offline-check-25g342.json) has
+SHA-256 `3a4308fd6b36dca500d0a5cc8ede7990fb874c669f9a80c6d46ff6021bc88d74`.
+That replay checks the producer; dogansan still needs to run it on his own
+inputs, and it does not establish a bootable Z790 image.
+
 The local build produced ten signed Mach-O files; `codesign --verify --deep
 --strict` passed on all five bundles. [Output hashes and build scope](../evidence/navi21-userspace-overlay-25g342.json)
 are published, while the Apple files remain in the ignored local `build/`

@@ -29,8 +29,9 @@ neither fact establishes that the complete driver attaches or renders on
 this Z790 machine.
 
 The [five-bundle Navi 21 overlay](../../tools/navi21_overlay.py) was built
-and signed **offline** from local 25G342 inputs. It has not been installed
-into this image, loaded by WindowServer, or tested on dogansan's RX 6800 XT.
+and signed **offline** from local X299 25G342 inputs. Dogansan's separate
+Z790 offline build has not yet completed. No such overlay has been installed
+into his image, loaded by WindowServer, or tested on his RX 6800 XT.
 The [Radeon VII RenderBox workaround](../../stacks/NAVI21.md#renderbox-and-card-coverage)
 is also not a Navi 21 patch. Removing `-radvesa` from the present EFI can
 test the normal graphics path, but it does not add the missing userspace
@@ -91,18 +92,26 @@ set `Z790_WORK`, `Z790_INPUTS` and the Python path to their mounted locations
 if they differ on Golden Gate. The script writes only a new output directory,
 not the running system or ADATA. Stop if any checked input is missing:
 
-```sh
+```zsh
 Z790_WORK="${Z790_WORK:-$HOME/z790-hao-work}"
 Z790_INPUTS="${Z790_INPUTS:-/Volumes/HAOBUILD/z790-hao-inputs}"
 Z790_PYTHON="${Z790_PYTHON:-$HOME/.local/bin/python3.14}"
 Z790_EXT="$Z790_INPUTS/tahoe-extensions-25G342-26B131/payload/extensions/System/Library/Extensions"
 Z790_CACHE="$Z790_INPUTS/donor-inputs-25G342-26B131/out/os-cache"
 Z790_OUT="$Z790_INPUTS/navi21-userspace-25G342-z790-candidate-1"
+Z790_AMD_TEMPLATE="${Z790_AMD_TEMPLATE:-$Z790_INPUTS/tahoe-25G342-unpack/tree/System/Library/Extensions/AMDShared.bundle}"
+Z790_EXTRA=()
+if test ! -f "$Z790_EXT/AMDShared.bundle/Contents/Info.plist"; then
+  Z790_EXTRA=(--amdshared-template "$Z790_AMD_TEMPLATE")
+fi
 if test -d "$Z790_EXT" && test -f "$Z790_CACHE/dyld_shared_cache_x86_64h" && \
    test -f "$Z790_CACHE/SystemVersion.plist" && test -x "$Z790_PYTHON" && \
+   { test -f "$Z790_EXT/AMDShared.bundle/Contents/Info.plist" ||
+     test -f "$Z790_AMD_TEMPLATE/Contents/Info.plist"; } && \
    test ! -e "$Z790_OUT"; then
   "$Z790_PYTHON" -I "$Z790_WORK/HAO-Graphics-Stacks/tools/navi21_overlay.py" \
     --donor-extensions "$Z790_EXT" \
+    "${Z790_EXTRA[@]}" \
     --cache "$Z790_CACHE" \
     --extractor "$Z790_WORK/hao-patcher/tools/cache-dylib/cache_dylib.py" \
     --python "$Z790_PYTHON" \
@@ -111,6 +120,17 @@ else
   echo 'Navi 21 input or fresh output check failed; no overlay was built.'
 fi
 ```
+
+The Z790 extensions role may contain the `AMDShared.bundle` metadata and
+resources without its executable or three AMD compiler plug-ins. The builder
+extracts those four missing files from the same pinned `25G342` OS cache. If
+the entire bundle shell is absent from that role, the command above uses the
+bundle from the already unpacked, complete `25G342` installer and checks its
+`Info.plist` against the pinned donor hash. The existing bundle is preferred
+when present. It normalizes the remaining `x86_64h` GL and
+`libAMDNTPlugin.dylib` headers to `x86_64`, signs nested plug-ins before their
+bundle executable, and checks every AMD dynamic-library dependency after
+signing, reporting all missing paths together.
 
 This produces five signed bundle trees and `manifest.json` **only** in
 `Z790_OUT`. It does not install them. Send the manifest and any error text
