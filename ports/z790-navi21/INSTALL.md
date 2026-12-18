@@ -37,12 +37,15 @@ from another machine or boot.
 
 Review the [verbose boot report](firstboot/PHYSICAL-BOOT-REPORT.md#verbose-attempt-os-cryptex-authentication-fails).
 Dogansan confirmed that the first four attempts used the byte-verified EFI;
-the fifth added only `-v` and kept `-radvesa`. Obtain the edited config's
-actual SHA-256 and boot arguments, inspect its SIP/Secure Boot settings,
-and compare the rebuilt OS cryptex's seal/root-hash records with the installed
-Preboot. Keep the original ADATA config and Tahoe EFI as rollback. Do not
-rerun the disk writer or make another boot attempt while the authentication
-failure is unexplained.
+the fifth added only `-v` and kept `-radvesa`. The Z790 EFI omitted
+`CryptexFixup.kext` and `-crypt_force_avx`, while HAO's generic and our X299
+path include them for the modified OS cryptex. This is a plausible explanation
+for the observed authentication error 80. Prepare and validate a reversible
+**EFI-only** test using the pinned OCLP CryptexFixup 1.0.5 payload before
+considering another 100 GiB image write. Obtain the edited config's actual
+SHA-256 and boot arguments, inspect its SIP/Secure Boot settings, and retain
+the original ADATA config and Tahoe EFI as rollback. The corrected EFI has
+not yet been tested on this Z790.
 
 `-radvesa` disables Radeon acceleration. The observed failure happens while
 PID 1 is authenticating the OS cryptex, before WindowServer or the Navi 21

@@ -28,16 +28,30 @@ processes, unmounts Preboot and System, and reaches `MACH Reboot` around 20
 seconds. The video does not show a kernel-panic backtrace, a WindowServer
 start, or a Navi 21 graphics test. The repeated ACPI `_PRW` messages occur
 earlier; `igc: disable()` appears during shutdown. Neither establishes the
-reboot cause. The precise reason the OS cryptex authentication failed is
-**not yet known**.
+reboot cause.
 
-**Current stop:** Do not write another image, alter the GPU stack, remove
-`-radvesa`, or repeat this boot. First inspect the actual edited ADATA config
-(`boot-args`, `csr-active-config`, `SecureBootModel`) and the OS cryptex
-seal/root-hash records in the final build and installed Preboot. HAO's source
-expects authenticated root to be disabled and explicitly relies on sealing
-the rebuilt OS cryptex; those expectations must be checked against this boot.
-Keep the existing Tahoe fallback and original ADATA config.
+## CryptexFixup gap in the generated Z790 EFI
+
+The published Z790 first-boot config contains no `CryptexFixup.kext` entry,
+and `make_gg_candidate.py` retains only six kexts. Its boot arguments also
+omit `-crypt_force_avx`. The Z790 board-reference target does not run HAO's
+`opencore-generic` pack, which adds both to the generic image. In the HAO
+generic/X299 build, CryptexFixup 1.0.5 from the pinned OCLP source is loaded
+immediately after Lilu; HAO's generic documentation records an OS cryptex
+graft failure with error 80 without it. The i5-14600K supports AVX2, for
+which `-crypt_force_avx` is needed to activate this fixup. This is a strong,
+specific candidate explanation for the Z790 failure, but the corrected EFI
+has not yet been boot-tested on the Z790.
+
+**Current stop:** Do not write another image, alter the GPU stack or remove
+`-radvesa`. First prepare an EFI-only, reversible CryptexFixup test from the
+pinned OCLP payload, retaining the original ADATA config and Tahoe fallback.
+Verify both kext file hashes against HAO's `kext-provenance.json`, add the
+OpenCore kext entry immediately after Lilu, append `-crypt_force_avx`, and
+validate the result with OpenCore 1.0.5 `ocvalidate` before a single boot.
+Also record the actual edited ADATA config (`boot-args`, `csr-active-config`,
+`SecureBootModel`) and the OS cryptex seal/root-hash records. If the EFI-only
+test still fails, these records remain necessary for diagnosis.
 
 ## Completed verbose diagnostic procedure
 
