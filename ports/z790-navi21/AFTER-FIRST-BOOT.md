@@ -52,6 +52,7 @@ Z790_REPORT="$HOME/z790-first-boot-26B131.txt"
   diskutil info /
   diskutil apfs list
   system_profiler SPDisplaysDataType
+  shasum -a 256 /System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libGPUCompilerImplLazy.dylib
   kextstat | grep -E 'AMDRadeonX6000|AMDSupport|AppleGraphics|WhateverGreen' || true
   ioreg -w0 -l -rc IOAccelerator | grep -E 'IOClass|MetalPluginName|IOGLBundleName' || true
   ioreg -w0 -l -rc IOFramebuffer | grep -E 'ATY,|AppleDisplay|EDID|FramebufferStarted|IOPowerManagement' || true
@@ -131,8 +132,11 @@ failure, not proof of graphics. Qualify HDMI/hotplug, OpenGL, OpenCL and
 VideoToolbox separately. If a blit passes but shader compilation fails with
 `XPC_ERROR_CONNECTION_INTERRUPTED`, compare the compiler service and the
 `libGPUCompilerImplLazy.dylib`/dyld-cache symbol pairing before attributing
-the problem to the display connector. This follows HurricanX's reported
-RX 6900 XT lead; it is not an implemented Z790 fix.
+the problem to the display connector. HurricanX's RX 6900 XT follow-up now
+reports a passing shader compile, render readback and compute readback after
+the Golden Gate compiler-library correction we sent him. The installed-file
+hash and complete change manifest still need to be recorded before porting
+that result to this Z790 image.
 
 ## 4. Decide RenderBox changes from a physical probe
 

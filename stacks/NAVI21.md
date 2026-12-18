@@ -186,21 +186,28 @@ without presenting an untested live-system patch as ready to install.
 ## HurricanX's physical RX 6900 XT comparison
 
 HurricanX reports HAO `26B131` on an X299 with an RX 6900 XT (`1002:73bf`).
-His local MPSGraph Shared-heap workaround becomes active and a 1,024-word
-Metal blit readback passes, but a **shader compile still fails** with
-`XPC_ERROR_CONNECTION_INTERRUPTED` from `MTLCompilerService`. Those two
-results must be kept separate: successful device creation and blit do not
-qualify shader compilation or RenderBox on dogansan's RX 6800 XT.
+His earlier run had an active MPSGraph Shared-heap workaround and a passing
+1,024-word Metal blit readback, but shader compilation failed with
+`XPC_ERROR_CONNECTION_INTERRUPTED` from `MTLCompilerService`. After the
+Golden Gate compiler-library correction we sent him, his follow-up screenshot
+reports **`shaderCompile: OK`**, **compute readback PASS (1,024 words)** and
+**render readback PASS**. This is a material advance on physical HAO Navi 21.
+The exact X299 `26B131` `libGPUCompilerImplLazy.dylib` we identified as the
+matching candidate is version `32023.255.4`, 76,873,216 bytes, SHA-256
+`f6f396f1de9da15ade127b54adc20a82a2d482e83453bc67a55e34919fb8b89b`.
+The screenshot does not show the final installed-file hash or all file changes,
+so the exact minimal fix still needs a reproducible manifest.
 
 He also reports OpenGL contexts and renderer output through the X6000
 driver, and OpenCL source compilation plus 256/256-word readback after
 changing two AMDIL backend dylib Mach-O subtypes from `x86_64h` to
 `x86_64` and restoring the two AMD compiler LaunchAgents. These are
 hardware-reported leads, not imported files or independently reproduced
-Z790 results. His later `AIKernelFunction::getImpl` investigation suggests
-checking the `libGPUCompilerImplLazy.dylib`/dyld-cache symbol pairing when
-shader compilation fails; it has not established a verified fix for the
-Z790 image. The [HAO discussion](https://www.insanelymac.com/forum/topic/363480-x299-installed-macos-2721-built-by-hao-patcher-under-macos-2674/)
+Z790 results. The `AIKernelFunction::getImpl` symbol mismatch between the
+Tahoe-lineage Lazy library and Golden Gate's dyld cache led to the compiler
+file comparison and the matching `26B131` candidate above. The successful
+follow-up is evidence for that route, but it does not yet validate the Z790
+image or isolate every change HurricanX made. The [HAO discussion](https://www.insanelymac.com/forum/topic/363480-x299-installed-macos-2721-built-by-hao-patcher-under-macos-2674/)
 does not yet supply a complete source diff or pinned, reproducible RX 6800
 XT recipe for this port.
 
