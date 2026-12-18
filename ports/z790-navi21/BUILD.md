@@ -21,6 +21,28 @@ WindowServer, which aborted in CoreDisplay. That image lacks the Navi 21
 userspace overlay and retains `-radvesa`; it is historical evidence, not a
 starting point to patch or boot again.
 
+## Reuse boundary
+
+This is a reproducible procedure for the **recorded Z790 test configuration**,
+not a universal HAO image or disk installer. The offline Navi 21 overlay
+producer is reusable with the pinned `25G342` donor. The final image builder
+[`build_z790_final.py`](firstboot/build_z790_final.py) accepts a work folder,
+separate APFS build/input volumes and a fresh attempt name, but it also
+requires the reviewed `z790_navi21` recipe, dogansan's board-specific private
+EFI and audit, `26B131`/`25G342`, and an Intel Tahoe `25G429` build host.
+Another machine needs its own validated EFI, hardware audit and target recipe
+before using that builder. Changing volume paths alone does not make the
+image suitable for another board or GPU.
+
+The physical writer in Step 5 is narrower still: its target model, capacity,
+serial fingerprint, existing two-partition layout, backup and finished image
+hashes are fixed to dogansan's ADATA SU630. Other testers **must not** run it
+against another disk or substitute a `diskN`. A reusable transfer tool would
+need a separately reviewed target profile and image/EFI evidence, plus the
+same read-only preflight, readback and installed-EFI checks. That general
+transfer tool has not been implemented or qualified. The current dogansan
+test remains on the exact pinned path below.
+
 ## The one build line
 
 | Step | State | Required output before continuing |

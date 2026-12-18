@@ -1,8 +1,9 @@
 # Z790 / RX 6800 XT HAO port: source and EFI build path
 
-**New builds are paused at the offline Navi 21 step.** The [single current
-build guide](BUILD.md) gives the next command and the remaining gates. The
-prior base-first image and later GPU-patch plan are historical.
+The [single current build guide](BUILD.md) records dogansan's completed
+offline Navi 21 image audit and the next guarded ADATA transfer. A physical
+Navi 21 boot has not yet been reported. The prior base-first image and later
+GPU-patch plan are historical.
 
 **Start with [BUILD.md](BUILD.md).** The [detailed historical build
 record](BUILD-PATH.md) supplies earlier commands and evidence. This page
@@ -39,7 +40,10 @@ CPU and GPU family can reproduce the offline checks and try a separate,
 recoverable build, but must supply their own identity, EFI binaries and Apple
 inputs. BIOS version, GPU PCI path, ACPI namespace, USB map and connector
 routing must be checked on each machine; matching parts alone do not prove
-that the resulting image will boot or accelerate the GPU.
+that the resulting image will boot or accelerate the GPU. The final image
+builder remains bound to the reviewed Z790 recipe and Tahoe host; the ADATA
+writer is pinned to dogansan's exact disk and image. See the
+[reuse boundary](BUILD.md#reuse-boundary) before adapting either command.
 
 The [historical offline steps](STEP-BY-STEP.md) cover the pinned
 HAO source, public handoff verification, local EFI generation, checksum
