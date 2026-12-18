@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the verified final-3 Z790 image on dogansan's dedicated ADATA SU630.
+"""Historical final-3 ADATA writer; disabled after the failed GPU boot.
 
 This command destroys every existing ADATA partition. Run only after the
 read-only inspect_adata_write.py reports PASS on the same Tahoe boot.
@@ -202,6 +202,12 @@ def main():
     parser.add_argument("--target-serial-sha256", required=True)
     parser.add_argument("--erase", choices=["ADATA-SU630"], required=True)
     args = parser.parse_args()
+    raise SystemExit(
+        "Historical final-3 write is disabled: this image lacks the Navi 21 "
+        "userspace overlay and its original EFI lacked CryptexFixup. Follow "
+        "ports/z790-navi21/BUILD-CORRECTION-20261218.md and build a new "
+        "offline GPU image before writing a physical disk."
+    )
     require(os.geteuid() == 0, "Use sudo only for this physical write")
     require(re.fullmatch(r"[0-9a-f]{64}", args.target_serial_sha256),
             "Expected the exact serial fingerprint printed by the read-only preflight")
