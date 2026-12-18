@@ -1,10 +1,12 @@
-# Z790 / RX 6800 XT: after the first Golden Gate boot
+# Z790 / RX 6800 XT: historical post-boot analysis
 
-**Historical analysis, not a live installation guide.** The [corrected offline build path](BUILD-CORRECTION-20261218.md) integrates Navi 21 before the next physical boot. Any live snapshot, ADATA patch, or base-first instruction below is superseded. Use the overlay command here only to build files in a scratch directory on Tahoe; it does not install a driver.
+**Historical analysis, not an installation guide.** Use the [single current
+build sequence](BUILD.md). Any live snapshot, ADATA patch or base-first
+instruction below is superseded. The current offline overlay command has
+moved to Step 2 of `BUILD.md`.
 
-The [canonical installation line](INSTALL.md) defines the one active
-sequence. This page supplies the physical boot result, offline userspace
-builder and technical criteria for the still-pending GPU installer.
+This page preserves the physical boot result and technical criteria for the
+still-pending GPU installer.
 
 This page starts **after** the dedicated ADATA SU630 has received the
 `26B131` image and its EFI. Dogansan reports that the 100 GiB physical
@@ -82,49 +84,15 @@ the whole-disk writer to troubleshoot a boot failure.
 
 ## 2. Build the Navi 21 userspace candidate from the pinned donor files
 
-The running OS does **not** have to be Tahoe for this file-only build. The
-`25G342` pin identifies the **donor files**, not the host OS. Dogansan can
-run this file-only build on his working Tahoe now. After a later successful
-boot, he can stay on Golden Gate if the pinned donor
-extraction, source checkout, Python 3.14, `codesign` and `otool` are
-accessible there. The command below assumes his existing Tahoe work paths;
-set `Z790_WORK`, `Z790_INPUTS` and the Python path to their mounted locations
-if they differ on Golden Gate. The script writes only a new output directory,
-not the running system or ADATA. Stop if any checked input is missing:
-
-```zsh
-Z790_WORK="${Z790_WORK:-$HOME/z790-hao-work}"
-Z790_INPUTS="${Z790_INPUTS:-/Volumes/HAOBUILD/z790-hao-inputs}"
-Z790_PYTHON="${Z790_PYTHON:-$HOME/.local/bin/python3.14}"
-Z790_EXT="$Z790_INPUTS/tahoe-extensions-25G342-26B131/payload/extensions/System/Library/Extensions"
-Z790_CACHE="$Z790_INPUTS/donor-inputs-25G342-26B131/out/os-cache"
-Z790_OUT="$Z790_INPUTS/navi21-userspace-25G342-z790-candidate-1"
-Z790_AMD_TEMPLATE="${Z790_AMD_TEMPLATE:-$Z790_INPUTS/tahoe-25G342-unpack/tree/System/Library/Extensions/AMDShared.bundle}"
-Z790_EXTRA=()
-if test ! -f "$Z790_EXT/AMDShared.bundle/Contents/Info.plist"; then
-  Z790_EXTRA=(--amdshared-template "$Z790_AMD_TEMPLATE")
-fi
-if test -d "$Z790_EXT" && test -f "$Z790_CACHE/dyld_shared_cache_x86_64h" && \
-   test -f "$Z790_CACHE/SystemVersion.plist" && test -x "$Z790_PYTHON" && \
-   { test -f "$Z790_EXT/AMDShared.bundle/Contents/Info.plist" ||
-     test -f "$Z790_AMD_TEMPLATE/Contents/Info.plist"; } && \
-   test ! -e "$Z790_OUT"; then
-  "$Z790_PYTHON" -I "$Z790_WORK/HAO-Graphics-Stacks/tools/navi21_overlay.py" \
-    --donor-extensions "$Z790_EXT" \
-    "${Z790_EXTRA[@]}" \
-    --cache "$Z790_CACHE" \
-    --extractor "$Z790_WORK/hao-patcher/tools/cache-dylib/cache_dylib.py" \
-    --python "$Z790_PYTHON" \
-    --out "$Z790_OUT"
-else
-  echo 'Navi 21 input or fresh output check failed; no overlay was built.'
-fi
-```
+Run the [current, complete offline command in Step 2 of
+`BUILD.md`](BUILD.md#step-2-build-the-five-bundle-navi-21-candidate-on-tahoe).
+The earlier PM link to this heading therefore still leads to the current
+command. It builds files in scratch space only; it does not install a driver.
 
 The Z790 extensions role may contain the `AMDShared.bundle` metadata and
 resources without its executable or three AMD compiler plug-ins. The builder
 extracts those four missing files from the same pinned `25G342` OS cache. If
-the entire bundle shell is absent from that role, the command above uses the
+the entire bundle shell is absent from that role, the current command uses the
 bundle from the already unpacked, complete `25G342` installer and checks its
 `Info.plist` against the pinned donor hash. The existing bundle is preferred
 when present. It normalizes the remaining `x86_64h` GL and
@@ -133,40 +101,21 @@ bundle executable, and checks every AMD dynamic-library dependency after
 signing, reporting all missing paths together.
 
 This produces five signed bundle trees and `manifest.json` **only** in
-`Z790_OUT`. It does not install them. Send the manifest and any error text
+the Step 2 output directory. It does not install them. Send the manifest and any error text
 privately; do not upload Apple-derived bundle files to the public repository.
 The source checks require the same `25G342` donor and pinned HAO extractor
 used for the offline candidate. A different donor build is a new variant.
 
-Before choosing an installation method, compare that candidate with the
-**actual ADATA System volume**, identified and mounted read-only from Tahoe,
-using the read-only
-[`navi21_installed_audit.py`](../../tools/navi21_installed_audit.py):
-
-```sh
-Z790_ADATA_SYSTEM="/Volumes/REPLACE-WITH-VERIFIED-ADATA-SYSTEM-MOUNT"
-test -f "$Z790_ADATA_SYSTEM/System/Library/CoreServices/SystemVersion.plist" || exit 1
-"$Z790_PYTHON" -I "$Z790_WORK/HAO-Graphics-Stacks/tools/navi21_installed_audit.py" \
-  --system-root "$Z790_ADATA_SYSTEM" --overlay "$Z790_OUT" \
-  > "$HOME/z790-navi21-installed-audit.json"
-```
-
-First verify the ADATA by model, capacity and its recorded serial fingerprint;
-its `diskN` can change. Mount **its System volume** read-only, not the Samsung
-fallback or the ADATA Data volume. The script never mounts or edits a volume.
-Send the candidate `manifest.json` and the audit JSON, not Apple-derived files.
-It records the five bundle directories, compares ten candidate executable
-hashes, and checks whether `libGPUCompilerImplLazy.dylib` equals the known
-26B131 compiler file. A directory existing under `Extensions` does **not**
-mean its cache-only executable is present. For example, a run against our
-working X299 Golden Gate System found all five directories but five of the
-ten candidate executables absent. That is an X299 comparison, not a result
-from dogansan's Z790 image. The report proves file presence only; BootKC
-attachment, visible output and shader execution still require physical tests.
+The earlier plan called for a read-only audit of the incomplete ADATA System
+volume. That audit remains available as a diagnostic tool, but it is no longer
+a gate in the new-image build line. A directory under `Extensions` does not
+prove that its cache-only executable is installed or loaded. The current
+guide requires checking the complete overlay and compiler pairing in the new
+**file image** before any physical write.
 
 ## 3. Integrate the GPU stack into a new offline image
 
-Follow the [corrected installation line](BUILD-CORRECTION-20261218.md).
+Follow the [single current build guide](BUILD.md).
 The five signed bundles need a checksum-locked Tahoe extensions donor
 artifact selected by the Z790 HAO recipe before the System image is sealed.
 Rebuild and verify collection-dependent repair inputs if the BootKC changes,
@@ -201,6 +150,6 @@ Check Dock, Settings, window dragging, video and long uptime separately.
 The Radeon VII RenderBox modifications cannot be assumed correct for Navi 21.
 
 Publish the source diff, hashes, redacted results and rollback method when
-those physical gates pass. Until then this repository provides a reproducible
-**base Z790 image and transfer path** and an **offline graphics candidate**, not a working
-RX 6800 XT graphics stack.
+those physical gates pass. Until then this repository records the historical
+base Z790 image and transfer, plus an offline graphics candidate. It does not
+provide a working RX 6800 XT graphics stack.

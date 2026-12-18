@@ -1,10 +1,11 @@
-# Z790 / RX 6800 XT: exact offline steps
+# Z790 / RX 6800 XT: historical source and reference steps
 
-**Source/reference history only.** The [December 18 correction](BUILD-CORRECTION-20261218.md) supersedes the earlier base-first installation sequence. Do not write or boot another image until Navi 21 and CryptexFixup are integrated and verified together offline.
+**Source/reference history only.** Use the [single current build
+guide](BUILD.md). Do not use the older base-first installation sequence below
+to write or boot another image.
 
-For the current end-to-end sequence, start with the [canonical installation
-line](INSTALL.md), then use the [Z790 build path](BUILD-PATH.md) for the
-exact commands and evidence.
+For the current sequence, start with [BUILD.md](BUILD.md). The older
+[Z790 build record](BUILD-PATH.md) supplies earlier commands and evidence.
 The historical file image and physical ADATA transfer are reported complete;
 the [physical boot record](firstboot/PHYSICAL-BOOT-REPORT.md) now reaches
 WindowServer but not Finder. This page supplies the
@@ -18,9 +19,8 @@ enable Navi 21 acceleration. The source target is experimental; its first
 successful physical boot has not yet been reported. Use macOS with Git, Python 3 and
 `unzip`.
 
-**Updated first-boot path:** After Steps 1–4 have generated the full local
-Tahoe hardware reference, continue with the [December 16 first-boot source
-and exact commands](firstboot/README.md). Steps 5–6 below document the older
+**Historical source path:** Steps 1–4 generated the full local Tahoe
+hardware reference. Steps 5–6 below document the older
 Tahoe-reference base EFI and its 67/17 audit findings; they are retained as a
 baseline, not the current seven-kext Golden Gate candidate.
 
@@ -72,7 +72,7 @@ report, and SHA-256 values. It is an **incomplete EFI tree** because it does
 not redistribute OpenCore, kexts, drivers, resources or Apple donor files.
 This source-plan command describes the inputs for a new build; dogansan's
 later `final-3` image and physical ADATA transfer are recorded in the
-[current build path](BUILD-PATH.md).
+[historical build record](BUILD-PATH.md).
 
 ## 3. Prepare the locally required inputs
 

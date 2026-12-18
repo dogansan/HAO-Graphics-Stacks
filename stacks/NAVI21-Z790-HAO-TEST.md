@@ -1,14 +1,17 @@
 # RX 6800 XT / Z790: HAO 26B131 physical test handoff
 
+**Historical hardware and first-test record.** The [single current Z790 build
+guide](../ports/z790-navi21/BUILD.md) supersedes the base-first test sequence
+formerly listed here. Do not boot or patch the old `final-3` image again.
+
 **Current result:** dogansan reports that the 100 GiB HAO `26B131`
 image, its BootKC-bound EFI and the full physical transfer to his dedicated
 ADATA SU630 passed local checks. His [first boot attempts](../ports/z790-navi21/firstboot/PHYSICAL-BOOT-REPORT.md)
 reached the Apple logo, then a black screen and automatic reboot. A
 successful boot has **not** yet been reported. The installed image is a **base OS candidate**, not a qualified
 RX 6800 XT graphics build. Its EFI includes `-radvesa`, and its HAO patch set
-has no Navi 21 userspace installation recipe. See the [ordered build and boot
-path](../ports/z790-navi21/BUILD-PATH.md) and [steps after the first
-boot](../ports/z790-navi21/AFTER-FIRST-BOOT.md).
+has no Navi 21 userspace installation recipe. Follow the [current offline
+build and boot gates](../ports/z790-navi21/BUILD.md).
 
 This is a meaningful difference from the [X299 build
 guide](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md):
@@ -41,31 +44,13 @@ record the hashes dogansan supplied. They do not prove a successful boot or
 graphics acceleration. A different board, card, donor or build requires
 its own image-specific EFI and kernel repairs.
 
-## Physical gates, in order
+## Physical gates
 
-1. Boot the ADATA once through the firmware's one-time boot picker. The
-   byte-verified EFI contains `-radvesa`; dogansan may try a separately
-   validated copy without it to probe the normal graphics path first.
-   Keep the original EFI and Tahoe as the fallback and record which was used.
-   Confirm the booted `26B131` volume, visible DisplayPort image, login and
-   Finder. Collect the [read-only first-boot report](../ports/z790-navi21/AFTER-FIRST-BOOT.md#1-confirm-the-base-hao-boot-on-the-adata).
-2. On Tahoe, build and hash the [offline Navi 21 userspace
-   candidate](../ports/z790-navi21/AFTER-FIRST-BOOT.md#2-build-the-navi-21-userspace-candidate-on-tahoe)
-   from the exact `25G342` donor inputs. This does not touch the ADATA.
-3. Integrate the GPU candidate through a guarded offline patch of the ADATA
-   from Tahoe/Recovery if that route can be qualified; a fresh 100 GiB image
-   is the fallback, not an automatic requirement. Compare the booted X6000
-   kernel members and userspace paths and verify dependencies and signatures.
-   Rebuild affected collections/cache and rebind OpenCore repairs if the
-   BootKC changes. Preserve the working base snapshot and EFI as rollback.
-   There is no published, verified one-command GPU installation yet.
-4. Boot the GPU candidate without `-radvesa`. Confirm physical DisplayPort
-   and HDMI output, framebuffer and `AppleDisplay` attachment, a Metal
-   shader compile, render and compute readback. A loaded accelerator or
-   `Metal: Supported` label alone is insufficient.
-5. Run the [Navi 21 RenderBox probe](../tools/navi21_renderbox_probe.m) on
-   the physical card, then test OpenGL, OpenCL, VideoToolbox, sleep/wake,
-   restart, Dock, Settings and long uptime as separate results.
+The ordered gates now live in [BUILD.md](../ports/z790-navi21/BUILD.md). The
+first boot of the incomplete `final-3` image did not reach Finder; the
+CryptexFixup EFI trial cleared error 80 and exposed a subsequent WindowServer
+CoreDisplay abort. A new checked image with Navi 21 integrated from the start
+is required before another ADATA transfer and physical graphics test.
 
 Publish source changes, input pins and redacted passing and failing
 results. Keep Apple binaries and private EFI credentials out of the

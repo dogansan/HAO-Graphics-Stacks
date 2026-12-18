@@ -1,9 +1,10 @@
 # Z790 26B131 input production and installation gate
 
-This is the chronological producer record. The [canonical installation
-line](../INSTALL.md) and [physical boot report](PHYSICAL-BOOT-REPORT.md)
-give the current status. Statements below about what was still missing
-describe the point in time of each attempt.
+This is the chronological producer record, **not an active run order**. The
+[single current build guide](../BUILD.md) and
+[physical boot report](PHYSICAL-BOOT-REPORT.md) give the current status.
+Statements below about what was still missing describe the point in time
+of each attempt.
 
 This is the source-build checklist for dogansan's **first, software-framebuffer
 boot** on the ASUS Z790 Dark Hero. It is not a Navi 21 acceleration stack.
@@ -829,12 +830,13 @@ Its old Windows and Ubuntu partitions were present before transfer. Dogansan
 reports that the
 [read-only ADATA preflight](../BUILD-PATH.md#read-only-adata-write-preflight-on-dogansans-tahoe-host)
 passed, including the image and backup hashes and separate physical source
-disks. The [guarded whole-disk transfer](../BUILD-PATH.md#write-the-final-image-to-the-dedicated-adata)
+disks. The [guarded whole-disk transfer](../BUILD-PATH.md#historical-final-3-write-to-the-dedicated-adata)
 then completed: 100 GiB written and read back with the expected SHA-256,
 GPT relocated to the 240,057,409,536-byte drive, APFS expanded to
 239,847,653,376 bytes, and all 428 substantive EFI files compared equal.
 The [sanitized report](physical-transfer-reported-20261218.json) records
-these Tahoe-host results. No Finder boot or RX 6800 XT display result exists yet.
+these Tahoe-host results. The later physical boot reached WindowServer and
+failed in CoreDisplay; no Finder boot or RX 6800 XT display result exists yet.
 
 Relevant upstream source: [HAO input preparation](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/docs/inputs.md),
 [Intel donor extraction](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/pipeline/unpack/README.md),

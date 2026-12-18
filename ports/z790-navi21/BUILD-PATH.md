@@ -1,20 +1,26 @@
-# Z790 / RX 6800 XT: current HAO build path
+# Z790 / RX 6800 XT: historical `final-3` build record
 
-**Historical build record; new installation paused.** Read the [December 18 build correction](BUILD-CORRECTION-20261218.md) first. The `final-3` command sequence below produced the incomplete image that reached WindowServer and crashed. Its base-first, GPU-later instructions are superseded. No live-system patch is part of the corrected path.
+**Do not run the commands below for a new build or disk write.** The
+[`final-3` sequence](firstboot/PHYSICAL-BOOT-REPORT.md) produced the incomplete
+image that reached WindowServer and crashed. Use the [single current
+guide](BUILD.md). This page preserves exact earlier commands and hashes for
+audit only; its base-first, GPU-later path is superseded.
 
-**Follow the [canonical installation line](INSTALL.md) first.** This page
-contains its detailed build commands, evidence and earlier results. It is
-not a separate sequence of tasks for an owner who has already written the
-verified `final-3` image.
+This is not a second installation route for an owner who has already written
+the `final-3` image.
 
 This is the detailed build reference for the experimental ASUS ROG Maximus
-Z790 Dark Hero, i5-14600K and Gigabyte RX 6800 XT port. It separates the
-**commands that are part of the current path** from chronological producer results in
+Z790 Dark Hero, i5-14600K and Gigabyte RX 6800 XT port. It records the
+earlier commands and chronological producer results in
 [`firstboot/INPUT-PRODUCTION.md`](firstboot/INPUT-PRODUCTION.md). The target is
 Golden Gate `27.2.1 (26B131)`, using Tahoe `25G342` donor inputs and pinned
 HAO Patcher `b3367205d7244fb4289a186cb487fea3f3a40235`.
 
-**New builds start with the seven-kext EFI in [the first-boot procedure](firstboot/README.md#reproduce-the-offline-first-boot-check).** It installs pinned CryptexFixup 1.0.5 and sets `-crypt_force_avx` and diagnostic `-v` before the private reference is locked. The bootstrap and final builders reject a reference without these components. The `final-3` six-kext image and its hashes below describe the already written ADATA only; they are not a template for rebuilding.
+The later [seven-kext EFI source](firstboot/README.md#reproduce-the-offline-first-boot-check)
+adds pinned CryptexFixup 1.0.5, `-crypt_force_avx` and diagnostic `-v`.
+That correction alone does not add Navi 21. The `final-3` six-kext image and
+its hashes below describe the already written ADATA only; they are not a
+template for rebuilding.
 
 ## Verified state and boundary
 
@@ -143,15 +149,14 @@ extra `safety_checks` field not emitted by this source; the writer therefore
 checks the critical files again before erasing. The raw drive serial and its
 fingerprint are not published here.
 
-## Write the final image to the dedicated ADATA
+## Historical `final-3` write to the dedicated ADATA
 
-After the read-only preflight passes on the same Tahoe boot, the next action
-is the physical transfer. The approved target is dogansan's internal 240.1 GB
-ADATA SU630. **All six existing ADATA partitions (including Windows and
-Ubuntu) will be erased.** The 256 GB USB flash drive and all other internal
-disks are excluded. The command discovers the ADATA again and requires the
-serial fingerprint printed by the passing check; it never relies on the
-previous `disk2` number. Run only on dogansan's Tahoe `25G429` host:
+The following command documents the completed `final-3` transfer; **do not
+run it for the corrected build**. Its target was dogansan's internal 240.1 GB
+ADATA SU630. All six earlier ADATA partitions, including Windows and Ubuntu,
+were erased. The 256 GB USB flash drive and all other internal disks were
+excluded. The command rediscovered the ADATA and required its serial
+fingerprint instead of relying on the earlier `disk2` number:
 
 ```sh
 git -C "$HOME/z790-hao-work/HAO-Graphics-Stacks" pull --ff-only
@@ -161,8 +166,9 @@ sudo python3 -I "$HOME/z790-hao-work/HAO-Graphics-Stacks/ports/z790-navi21/first
   --erase ADATA-SU630
 ```
 
-Enter the administrator password only in the local Terminal. The
-[writer source](firstboot/write_adata.py) checks the source, backup location,
+For that historical transfer, the administrator password was entered only
+in the local Terminal. The
+[writer source](firstboot/write_adata.py) checked the source, backup location,
 current target identity and image partition table before unmounting the
 ADATA. It rehashes the final image and backup before erasing the ADATA,
 checks the source SHA-256 during the 100 GiB transfer, reads the
@@ -170,12 +176,12 @@ physical 100 GiB back, verifies and relocates both GPT copies to the ADATA's
 full capacity, grows the APFS container and compares the installed EFI byte
 for byte with the final image's EFI. The same hashes were already checked by
 the read-only preflight; this command checks them again immediately before
-the destructive operation and leaves the backup untouched. Do not
-try to boot if any step fails; send the complete output for diagnosis.
+the destructive operation and leaves the backup untouched. A failed transfer
+would have stopped the physical boot test.
 
-The transferred EFI retains the validated `-radvesa` baseline. The physical
-transfer alone does not establish GPU acceleration. Preserve this exact EFI
-and image as the base comparison and rollback point.
+The transferred EFI retained the `-radvesa` baseline. The physical transfer
+alone did not establish GPU acceleration. The EFI and image remain a
+historical comparison and rollback point.
 
 ## Historical first physical Z790 boot
 
@@ -183,40 +189,12 @@ Dogansan's first four attempts reached the Apple logo, then a black screen
 and reboot without verbose text. The [completed `-v` diagnostic](firstboot/PHYSICAL-BOOT-REPORT.md#verbose-attempt-os-cryptex-authentication-fails)
 showed the OS cryptex authentication failure. The later checked EFI-only
 CryptexFixup trial resolved that error, and WindowServer then failed in
-CoreDisplay. The steps below record the old baseline procedure only; the
-[corrected offline image path](BUILD-CORRECTION-20261218.md) supersedes them.
-
-Dogansan reports that the 100 GiB physical readback, GPT relocation, APFS
-growth and 428-file installed EFI comparison all passed. Keep the existing
-Tahoe boot drive and its EFI as the known-good fallback. Do not change the
-default firmware boot order or erase another disk. The first boot checks the
-base HAO `26B131` system; the separate Navi 21 userspace overlay and RenderBox
-work are later graphics steps, so visible output is not proof of acceleration.
-
-1. Connect the Samsung display to the RX 6800 XT by DisplayPort and use wired
-   I226-V Ethernet. Keep the BE200 disabled in BIOS for this first candidate.
-2. Keep the transferred, byte-verified ADATA EFI as a backed-up baseline.
-   For the current ADATA, first apply the [checked CryptexFixup EFI change](firstboot/CRYPTEX-EFI-TRIAL.md)
-   while retaining `-radvesa`. Use the firmware's **one-time boot menu** to select
-   the ADATA's UEFI/OpenCore entry, then select Golden Gate on the ADATA in
-   OpenCore. If several macOS entries look indistinguishable, stop rather than
-   selecting another production installation by guesswork.
-3. Record whether OpenCore appears, whether verbose boot reaches login, and
-   whether Finder and the DisplayPort image are visible. If the screen goes
-   black or the machine stops, photograph the last visible lines, wait a few
-   minutes, then use the unchanged Tahoe boot path to recover. Do not edit the
-   Tahoe EFI or run the whole-disk writer again as a boot fix.
-4. On a visible Golden Gate desktop, run `sw_vers`,
-   `system_profiler SPDisplaysDataType`, and
-   `ioreg -w0 -l -rc IOAccelerator` and report the output privately. This
-   first `-radvesa` boot establishes the base system and DisplayPort path;
-   Metal/compute readback and RenderBox remain separate qualification gates.
-
-After the base boot, follow the [Navi 21 integration and qualification
-sequence](AFTER-FIRST-BOOT.md). A separately validated EFI copy without
-`-radvesa` can probe the current normal graphics path, but it does not add
-the missing userspace recipe or qualify the RX 6800 XT. Record any such
-experiment separately from the byte-verified base EFI.
+CoreDisplay. The [single current guide](BUILD.md) supersedes that baseline
+procedure. Dogansan reports that the 100 GiB physical readback, GPT
+relocation, APFS growth and 428-file EFI comparison passed. The checked
+CryptexFixup EFI trial cleared the OS cryptex error, but Finder was not
+reached. No more `-radvesa` base boot or EFI-only GPU patch is part of the
+current build line.
 
 The chronological reports, hash investigations and superseded attempts are
 retained in [the evidence log](firstboot/INPUT-PRODUCTION.md). They explain

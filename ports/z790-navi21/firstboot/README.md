@@ -1,8 +1,12 @@
 # Z790 first-boot EFI and image-only handoff
 
-**Historical first-boot handoff; new build paused.** Follow the [corrected offline image plan](../BUILD-CORRECTION-20261218.md). The seven-kext EFI fixes CryptexFixup, but it still contains `-radvesa` and this handoff does not yet package the Navi 21 userspace driver into the first image. Do not use the historical `final-3` image as a new physical boot candidate.
+**Historical first-boot handoff; new build paused.** Follow the [single
+current build guide](../BUILD.md). The seven-kext EFI fixes CryptexFixup,
+but it still contains `-radvesa` and this handoff does not package the Navi
+21 userspace driver into the first image. Do not use the historical `final-3`
+image as a new physical boot candidate.
 
-The [current Z790 build path](../BUILD-PATH.md) is the ordered entry point.
+The [historical Z790 build record](../BUILD-PATH.md) is retained for audit.
 This page inventories the historical first-boot source and its checks. The already written `final-3` image and its six-kext EFI are evidence; the EFI-only CryptexFixup trial cleared its cryptex error, but WindowServer then failed. The seven-kext candidate below still contains `-radvesa` and lacks Navi 21 image integration. A new complete offline image is required before another physical boot.
 
 ## Installation status and next owner
@@ -17,7 +21,7 @@ showed OS cryptex authentication error 80. The checked
 [EFI-only trial](CRYPTEX-EFI-TRIAL.md) cleared that error, and WindowServer
 then aborted in CoreDisplay. Unlike the X299 Radeon VII image, this base
 image has **no integrated Navi 21 userspace recipe**. Follow the
-[corrected offline image plan](../BUILD-CORRECTION-20261218.md). The offline
+[single current build guide](../BUILD.md). The offline
 overlay is not an installed RX 6800 XT driver.
 
 | Stage | Status | Next action |
@@ -25,7 +29,7 @@ overlay is not an installed RX 6800 XT driver.
 | Apple inputs, sanitized/private EFI checks, ADATA target | Dogansan reported matching hashes for the 26B131 IPSW, 25G342 installer and KDK; the EFI and source audits passed. The ADATA backup archive has a reported SHA-256. | No repeat inventory or new download requested. Keep the existing Tahoe boot path and ADATA unchanged. |
 | HAO input production | Dogansan reports **25 of 25 core rows present**, zero hash mismatches, zero X299-bound repair inputs, and a passing Z790 binding self-test. KDK, `fl` and PatcherSupportPkg also passed staging. | [Reported repair hashes](kernel-repair-report-20261218.json) are checked against his local files by the final builder. |
 | Z790 image and final EFI | Dogansan's `final-3` report records a 100 GiB image, final BootKC, binder and generated EFI; the [exact JSON he sent](final-evidence-reported-20261218.json) has SHA-256 `9ff0dbb35f12c6a6e008167a9b1632298e9de3dbf9fbc9b93c82fc96847469ba`. The staged local kit made with 13 X299-substitute rows remains **not installable**. | Rehash the actual image and bound EFI on his Tahoe host before any ADATA write; the JSON alone does not prove a disk or GPU result. |
-| Physical test | ADATA transfer, 100 GiB readback, APFS growth and 428-file EFI comparison reported passed. Four attempts reached an Apple logo, then black screen and reboot; a fifth `-v` attempt showed OS cryptex `Authentication error (80)`. The CryptexFixup trial cleared error 80, but WindowServer then aborted in CoreDisplay. | [Build a new complete offline image](../BUILD-CORRECTION-20261218.md). Keep Tahoe and the old ADATA evidence intact. No GPU cause has been isolated. |
+| Physical test | ADATA transfer, 100 GiB readback, APFS growth and 428-file EFI comparison reported passed. Four attempts reached an Apple logo, then black screen and reboot; a fifth `-v` attempt showed OS cryptex `Authentication error (80)`. The CryptexFixup trial cleared error 80, but WindowServer then aborted in CoreDisplay. | [Follow the single current build guide](../BUILD.md). Keep Tahoe and the old ADATA evidence intact. No GPU cause has been isolated. |
 
 The target image is **100 GiB**. Any larger free-space figure in a build
 launcher refers to temporary space on the Tahoe build host. There is no
@@ -64,11 +68,11 @@ attempts [failed after the Apple logo](PHYSICAL-BOOT-REPORT.md). **No VM
 Finder, successful physical boot, RX 6800 XT display output or acceleration
 is verified.**
 
-The corrected new-build EFI retains `-radvesa` as a software-framebuffer
-baseline and includes the cryptex fix at creation. Dogansan's already written
-ADATA needs the [EFI-only correction](CRYPTEX-EFI-TRIAL.md) first. Removing
-`-radvesa` does not establish working RX 6800 XT acceleration. The separate
-[Navi 21 overlay](../../../stacks/NAVI21.md) is a later graphics test.
+The historical seven-kext EFI candidate retained `-radvesa` as a
+software-framebuffer baseline and included the cryptex fix at creation.
+Dogansan already applied the [EFI-only correction](CRYPTEX-EFI-TRIAL.md) to
+the ADATA. The [current build](../BUILD.md) requires Navi 21 in a new image
+and removes `-radvesa` before its next physical boot.
 
 ## Published files
 
@@ -76,7 +80,7 @@ ADATA needs the [EFI-only correction](CRYPTEX-EFI-TRIAL.md) first. Removing
 | --- | --- |
 | [`manifest.json`](manifest.json) | SHA-256 lock for every file in this public first-boot handoff; `tools/verify_repo.py` checks it. |
 | [`final-evidence-reported-20261218.json`](final-evidence-reported-20261218.json) | Exact file-image report received from dogansan for the completed `final-3` run. It records local hashes; it is not a physical boot report. |
-| [`physical-transfer-reported-20261218.json`](physical-transfer-reported-20261218.json) | Sanitized report of the completed ADATA transfer, full readback, APFS growth and exact installed EFI comparison. No first boot has occurred. |
+| [`physical-transfer-reported-20261218.json`](physical-transfer-reported-20261218.json) | Sanitized report of the completed ADATA transfer, full readback, APFS growth and exact installed EFI comparison. The subsequent physical boot result is recorded separately. |
 | [`inspect_adata_write.py`](inspect_adata_write.py) | Read-only check of the actual final image, companion BootKC and EFI files, backup and current ADATA target identity before preparing a whole-disk transfer. |
 | [`write_adata.py`](write_adata.py) | Historical `final-3` writer, now disabled before any write. Its old image lacks the integrated Navi 21 stack. The new offline image requires a separately checked writer bound to its exact hashes. |
 | [`INPUT-PRODUCTION.md`](INPUT-PRODUCTION.md) | Dependency-ordered source and input checklist. It records each producer result, the three BootKC-dependent rows, the now-resolved hash mismatches and the installation stop point. |

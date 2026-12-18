@@ -1,11 +1,12 @@
 # Z790 / RX 6800 XT HAO port: source and EFI build path
 
-**New builds are paused.** The [December 18 correction](BUILD-CORRECTION-20261218.md) requires CryptexFixup and a complete offline Navi 21 stack in the initial image, with `-radvesa` removed. The prior base-first image and later GPU-patch plan are historical and must not be used as current installation instructions.
+**New builds are paused at the offline Navi 21 step.** The [single current
+build guide](BUILD.md) gives the next command and the remaining gates. The
+prior base-first image and later GPU-patch plan are historical.
 
-**Start with the [canonical installation line](INSTALL.md).** It gives one
-sequence and the current stop point. The [detailed build path](BUILD-PATH.md)
-supplies the underlying commands and evidence. This page describes the
-port's source and hardware context.
+**Start with [BUILD.md](BUILD.md).** The [detailed historical build
+record](BUILD-PATH.md) supplies earlier commands and evidence. This page
+describes the port's source and hardware context.
 
 **Experimental HAO Golden Gate base system on Z790.** Dogansan reports that
 the final `26B131` image was built and transferred to his dedicated ADATA
@@ -40,7 +41,7 @@ inputs. BIOS version, GPU PCI path, ACPI namespace, USB map and connector
 routing must be checked on each machine; matching parts alone do not prove
 that the resulting image will boot or accelerate the GPU.
 
-The [exact offline steps](STEP-BY-STEP.md) cover the pinned
+The [historical offline steps](STEP-BY-STEP.md) cover the pinned
 HAO source, public handoff verification, local EFI generation, checksum
 locking, base-EFI validation and the remaining gates before a physical test.
 The [configuration audit ledger](CONFIG-AUDIT-20261216.md) itemizes the
@@ -142,14 +143,12 @@ The older Tahoe reference had 67 unexplained elements and 17 kext
 provenance gaps. The [seven-kext first-boot candidate](firstboot/README.md)
 records 32 **provisional** board reasons; its final BootKC repairs and EFI
 were bound and checked with dogansan's `final-3` image. The physical transfer
-passed, but boot and display output remain untested. The Navi 21 overlay has
-not been installed in that image. A VM cannot qualify physical DisplayPort
-output or Metal readback on the RX 6800 XT.
+passed; the first physical boot reached WindowServer, which aborted in
+CoreDisplay. The Navi 21 overlay has not been installed in that image. A VM
+cannot qualify physical DisplayPort output or Metal readback on the RX 6800 XT.
 
-Follow the [post-boot sequence](AFTER-FIRST-BOOT.md): confirm the base HAO
-desktop, build the local 25G342 Navi userspace candidate, integrate it via
-a checked offline ADATA patch if feasible (or a new image if needed), then
-measure display attachment, Metal shader
-compilation and readback before testing RenderBox, OpenCL and video. Until
-those pass, this is a reproducible **base Z790 build path**, not a working
-RX 6800 XT graphics package.
+Follow the [current offline-image sequence](BUILD.md): complete the local
+25G342 Navi userspace candidate, integrate it into a new checked file image,
+then measure physical display attachment, Metal shader compilation and
+readback before testing RenderBox, OpenCL and video. No working RX 6800 XT
+graphics package is reported yet.

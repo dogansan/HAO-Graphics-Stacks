@@ -1,6 +1,9 @@
 # Navi 21 on HAO Golden Gate 26B131
 
-**Z790 installation paused:** The [December 18 build correction](../ports/z790-navi21/BUILD-CORRECTION-20261218.md) requires a newly assembled offline image with Navi 21 integrated before another physical boot. The earlier live/snapshot and GPU-after-Finder options below are superseded.
+**Z790 installation paused:** The [single current build
+guide](../ports/z790-navi21/BUILD.md) requires a newly assembled offline
+image with Navi 21 integrated before another physical boot. The earlier
+live/snapshot and GPU-after-Finder options below are superseded.
 
 For the proposed RX 6800 XT / Z790 physical collaboration, see the
 [HAO test handoff](NAVI21-Z790-HAO-TEST.md).
@@ -200,10 +203,10 @@ when cards share a Navi 21 driver family.
    device name alone is insufficient. Report the exact PCI revision and
    board. Only then can this become a qualified stack.
 
-The [Z790 after-first-boot guide](../ports/z790-navi21/AFTER-FIRST-BOOT.md)
-assigns the first read-only measurements and provides the local offline
-overlay build command. It identifies the remaining HAO integration work
-without presenting an untested live-system patch as ready to install.
+The [single current Z790 build guide](../ports/z790-navi21/BUILD.md) gives
+the offline overlay command, the pending HAO integration gate and the later
+physical measurements. It does not present a live-system patch as ready to
+install.
 
 ## HurricanX's physical RX 6900 XT comparison
 
