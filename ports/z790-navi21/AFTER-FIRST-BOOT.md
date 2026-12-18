@@ -1,5 +1,9 @@
 # Z790 / RX 6800 XT: after the first Golden Gate boot
 
+The [canonical installation line](INSTALL.md) defines the one active
+sequence. This page supplies the first-boot report, offline userspace
+builder and technical criteria for the still-pending GPU installer.
+
 This page starts **after** the dedicated ADATA SU630 has received the
 `26B131` image and its EFI. Dogansan reports that the 100 GiB physical
 readback, APFS growth and 428-file EFI comparison passed. A first physical

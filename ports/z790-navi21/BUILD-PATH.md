@@ -1,8 +1,13 @@
 # Z790 / RX 6800 XT: current HAO build path
 
-This is the entry point for the experimental ASUS ROG Maximus Z790 Dark Hero,
-i5-14600K and Gigabyte RX 6800 XT port. It separates the **commands to use
-now** from the chronological producer results in
+**Follow the [canonical installation line](INSTALL.md) first.** This page
+contains its detailed build commands, evidence and earlier results. It is
+not a separate sequence of tasks for an owner who has already written the
+verified `final-3` image.
+
+This is the detailed build reference for the experimental ASUS ROG Maximus
+Z790 Dark Hero, i5-14600K and Gigabyte RX 6800 XT port. It separates the
+**commands that are part of the current path** from chronological producer results in
 [`firstboot/INPUT-PRODUCTION.md`](firstboot/INPUT-PRODUCTION.md). The target is
 Golden Gate `27.2.1 (26B131)`, using Tahoe `25G342` donor inputs and pinned
 HAO Patcher `b3367205d7244fb4289a186cb487fea3f3a40235`.

@@ -1,8 +1,9 @@
 # Z790 / RX 6800 XT HAO port: source and EFI build path
 
-**Start with the [current build path](BUILD-PATH.md).** It gives the valid
-sequence and current stop point. This page describes the port's source and
-hardware context.
+**Start with the [canonical installation line](INSTALL.md).** It gives one
+sequence and the current stop point. The [detailed build path](BUILD-PATH.md)
+supplies the underlying commands and evidence. This page describes the
+port's source and hardware context.
 
 **Experimental HAO Golden Gate base system on Z790.** Dogansan reports that
 the final `26B131` image was built and transferred to his dedicated ADATA

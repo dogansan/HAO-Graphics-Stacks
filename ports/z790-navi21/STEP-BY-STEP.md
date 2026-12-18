@@ -1,6 +1,8 @@
 # Z790 / RX 6800 XT: exact offline steps
 
-For the current end-to-end sequence, start with the [Z790 build path](BUILD-PATH.md).
+For the current end-to-end sequence, start with the [canonical installation
+line](INSTALL.md), then use the [Z790 build path](BUILD-PATH.md) for the
+exact commands and evidence.
 The file image and physical ADATA transfer are now reported complete; the
 first boot is the next gate, followed by the separate
 [Navi 21 integration path](AFTER-FIRST-BOOT.md). This page supplies the
