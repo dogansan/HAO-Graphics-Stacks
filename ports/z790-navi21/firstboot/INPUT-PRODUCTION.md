@@ -700,7 +700,8 @@ Dogansan reports that this command completed on his Tahoe host: the
 [`kernel-repair-report-20261218.json`](kernel-repair-report-20261218.json).
 The subsequent `check_z790_input_rows.py --hash` reported **0 missing,
 0 mismatch and 0 X299-bound repair inputs**. These are his physical host
-results; the final image has not yet been assembled or booted.
+results. At this checkpoint, the final image had not yet been assembled;
+the later `final-3` report is recorded below. No physical boot is verified.
 
 ## Eleventh run: assemble and check the final file image
 
@@ -755,10 +756,11 @@ other target field. It refuses to overwrite different local target data.
 `check_z790_kit.py` checks the staged `target-data.json` before assembly. HAO
 cannot resume this failed attempt at its `posts` step because that post
 already started; its resume guard explicitly refuses such a partial post.
-Preserve `final-1` as evidence. If `HAOIMG` has at least 240 GiB free, rerun
-the final builder above with `--attempt final-2`. The already produced donor,
-runtime and kernel-repair input rows remain in place; only staging and image
-assembly repeat. **Neither command writes the ADATA SU630.** If `HAOIMG`
+Preserve `final-1` as evidence. At that point the next suggested attempt was
+`final-2`; the subsequently completed run was `final-3` (see the [current
+evidence](final-evidence-reported-20261218.json)). The already produced donor,
+runtime and kernel-repair input rows remained in place; only staging and image
+assembly repeated. **Neither command wrote the ADATA SU630.** If `HAOIMG`
 has less than 240 GiB free, stop and inspect the failed attempt's mounts and
 logs before retiring its file image; do not delete any folder by an assumed
 `diskN` number.
@@ -811,14 +813,17 @@ logs before retiring its file image; do not delete any folder by an assumed
 The published HAO patch and EFI path pass offline checks. The local X299
 workspace is not the Z790 build host. Dogansan's Tahoe host completed the
 bootstrap and all three kernel-repair producers, with all **25 core rows
-present** and zero mismatches. The remaining step is the final file image,
-its own BootKC binding and matching EFI. There is no verified Z790 final image,
-final EFI,
-Finder boot or physical Z790 result to release. The X299 host lacks a complete
-local 26B131 IPSW and is currently booted into Golden Gate, while dogansan's
-complete pinned archives and private EFI are on his Tahoe host. Therefore the
-next **execution** of this chain must occur with those local inputs, and its
-output must be reviewed before an ADATA installation command is issued.
+present** and zero mismatches. His `final-3` run then reported a completed
+100 GiB file image, `binder` mode and matching final EFI. The [exact JSON
+received](final-evidence-reported-20261218.json) matches his pasted fields
+and has SHA-256 `9ff0dbb35f12c6a6e008167a9b1632298e9de3dbf9fbc9b93c82fc96847469ba`.
+The image itself remains on his Tahoe host and has not been read here. His
+fresh `diskutil` output identifies the intended ADATA SU630 as an internal,
+physical 240,057,409,536-byte SATA SSD with 512-byte sectors, currently
+`disk2`; that number must be resolved again at transfer time. Its old Windows
+and Ubuntu partitions are still present. The reported backup and current
+target identity, including the drive serial, must pass a read-only preflight
+before any whole-disk write. No Finder boot or physical Z790 result exists yet.
 
 Relevant upstream source: [HAO input preparation](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/docs/inputs.md),
 [Intel donor extraction](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/pipeline/unpack/README.md),

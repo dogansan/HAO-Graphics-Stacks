@@ -5,17 +5,17 @@ This page inventories the first-boot source and its checks.
 
 ## Installation status and next owner
 
-**Do not erase the ADATA yet.** The Z790 source plan and first-boot EFI pass
-offline checks, but there is no built, verified Z790 Golden Gate image or
-matching final EFI. The next action is the published file-image build on
-dogansan's Tahoe host.
+**Do not erase the ADATA yet.** Dogansan reports that the final file image
+and matching EFI passed the local builder checks. The next action is a
+read-only check of the actual image, backup and freshly identified ADATA
+before a guarded whole-disk transfer. No physical Z790 boot is verified.
 
 | Stage | Status | Next action |
 | --- | --- | --- |
 | Apple inputs, sanitized/private EFI checks, ADATA target | Dogansan reported matching hashes for the 26B131 IPSW, 25G342 installer and KDK; the EFI and source audits passed. The ADATA backup archive has a reported SHA-256. | No repeat inventory or new download requested. Keep the existing Tahoe boot path and ADATA unchanged. |
 | HAO input production | Dogansan reports **25 of 25 core rows present**, zero hash mismatches, zero X299-bound repair inputs, and a passing Z790 binding self-test. KDK, `fl` and PatcherSupportPkg also passed staging. | [Reported repair hashes](kernel-repair-report-20261218.json) are checked against his local files by the final builder. |
-| Z790 image and final EFI | A nonbootable Z790 bootstrap BootKC exists; no complete final image or final EFI has been verified. The staged kit made with 13 X299-substitute rows is **not installable**. | [Run the guarded final file-image builder](../BUILD-PATH.md#continue-dogansans-verified-store), then review its EFI and binding evidence before any ADATA write. |
-| Physical test | Not started. | Only after the image and EFI checks pass, verify the backup and freshly identify the whole 240.1 GB ADATA SU630. The generated EFI contains `-radvesa` by default; the tester may remove it from a copy for a normal-graphics first attempt. Neither path proves Navi 21 acceleration. |
+| Z790 image and final EFI | Dogansan's `final-3` report records a 100 GiB image, final BootKC, binder and generated EFI; the [exact JSON he sent](final-evidence-reported-20261218.json) has SHA-256 `9ff0dbb35f12c6a6e008167a9b1632298e9de3dbf9fbc9b93c82fc96847469ba`. The staged local kit made with 13 X299-substitute rows remains **not installable**. | Rehash the actual image and bound EFI on his Tahoe host before any ADATA write; the JSON alone does not prove a disk or GPU result. |
+| Physical test | Not started. | Run the [read-only ADATA preflight](../BUILD-PATH.md#read-only-adata-write-preflight-on-dogansans-tahoe-host), then review its result before any whole-disk write. The generated EFI contains `-radvesa` by default; the tester may remove it from a copy for a normal-graphics first attempt. Neither path proves Navi 21 acceleration. |
 
 The target image is **100 GiB**. Any larger free-space figure in a build
 launcher refers to temporary space on the Tahoe build host. There is no
@@ -44,8 +44,10 @@ the kit from his verified inputs and, after a bounded cryptex detach retry,
 completed the [100 GiB bootstrap image and BootKC](bootstrap-report-20261217.json).
 He then produced the [three Z790 kernel repairs](kernel-repair-report-20261218.json)
 and reported a passing binding self-test. The bootstrap image itself cannot
-boot. **No complete Z790 Golden Gate image, VM Finder,
-physical boot, RX 6800 XT display output or acceleration is verified.**
+boot. His separate [`final-3` report](final-evidence-reported-20261218.json)
+records the completed 100 GiB file image, final BootKC and EFI checks.
+**The image has not been independently read here; no VM Finder, physical boot,
+RX 6800 XT display output or acceleration is verified.**
 
 The generated EFI includes `-radvesa` as a software-framebuffer baseline.
 Dogansan may choose to try the normal graphics path first by copying that
@@ -62,6 +64,8 @@ establish working RX 6800 XT acceleration. The separate
 | File | Purpose |
 | --- | --- |
 | [`manifest.json`](manifest.json) | SHA-256 lock for every file in this public first-boot handoff; `tools/verify_repo.py` checks it. |
+| [`final-evidence-reported-20261218.json`](final-evidence-reported-20261218.json) | Exact file-image report received from dogansan for the completed `final-3` run. It records local hashes; it is not a physical boot report. |
+| [`inspect_adata_write.py`](inspect_adata_write.py) | Read-only check of the actual final image, companion BootKC and EFI files, backup and current ADATA target identity before preparing a whole-disk transfer. |
 | [`INPUT-PRODUCTION.md`](INPUT-PRODUCTION.md) | Dependency-ordered source and input checklist. It records each producer result, the three BootKC-dependent rows, the now-resolved hash mismatches and the installation stop point. |
 | [`start_input_production.sh`](start_input_production.sh) | First executable Tahoe-host producer: verifies the pinned 26B131 IPSW, obtains HAO's SHA-256-pinned `ipsw` 3.1.737 without changing the host's version, and creates only Golden Gate userspace input files on an APFS scratch volume. It has no physical-disk target. |
 | [`register_userspace_and_kernel.py`](register_userspace_and_kernel.py) | Second Tahoe-host run: verifies and registers the userspace payload, packages the 26B131 Intel kernel from its read-only System image, and registers the kernel row. It does not write an image or physical disk. |
