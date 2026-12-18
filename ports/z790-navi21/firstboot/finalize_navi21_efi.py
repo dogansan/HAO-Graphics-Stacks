@@ -47,16 +47,23 @@ def plist(*args):
 
 
 def attached_whole(entities):
-    """Find the virtual whole disk even when hdiutil lists only its slices."""
+    """Find the image's GPT disk, excluding its second APFS virtual disk."""
     entries = [row.get("dev-entry") or "" for row in entities]
-    wholes = [entry for entry in entries if re.fullmatch(r"/dev/disk\d+", entry)]
+    gpt = [entry for row, entry in zip(entities, entries)
+           if re.fullmatch(r"/dev/disk\d+", entry)
+           and row.get("content-hint") == "GUID_partition_scheme"]
+    if len(gpt) == 1 and gpt[0] + "s1" in entries:
+        return gpt[0]
+    if gpt:
+        fail(f"Expected one GPT whole disk with its EFI slice; hdiutil returned {entries}")
+    # Some Tahoe hdiutil responses omit whole-disk entries entirely. In that
+    # form, all listed slices must have the same parent disk.
     candidates = {match.group(1) for entry in entries
                   if (match := re.match(r"(/dev/disk\d+)s\d+$", entry))}
-    if len(wholes) == 1 and (not candidates or candidates == set(wholes)):
-        return wholes[0]
-    if not wholes and len(candidates) == 1:
+    wholes = [entry for entry in entries if re.fullmatch(r"/dev/disk\d+", entry)]
+    if not wholes and len(candidates) == 1 and next(iter(candidates)) + "s1" in entries:
         return candidates.pop()
-    fail(f"Expected exactly one virtual whole disk; hdiutil returned {entries}")
+    fail(f"Cannot identify one GPT image disk from hdiutil: {entries}")
 
 
 def substantive_files(root):
