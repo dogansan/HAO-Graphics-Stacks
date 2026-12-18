@@ -23,6 +23,18 @@ the boot arguments as `keepsyms=1 -lilubetaall -vsmcbeta -wegbeta
 amfi_get_out_of_my_way=1 amfi_force_policy=8 auxKCAtBoot=false -v`,
 `csr-active-config=03080000`, and `SecureBootModel=Disabled`.
 
+Dogansan later supplied local read-only diagnostics: the `final-3`
+`assemble.log` reports a newly built, sealed OS cryptex, `UpdatePreboot`
+finishing with error 0, and the final image status `assembled`.
+`diskutil apfs list` on his Tahoe host shows the expanded ADATA APFS container
+with System, Data, Preboot, Recovery and VM volumes. Its physical disk number
+had changed again, confirming why the EFI trial must re-identify the ADATA
+instead of assuming the previous `diskN`. The outer System volume is reported
+`Sealed: No`; that line does not attest or invalidate the separate OS cryptex
+seal. Neither text record contains the installed cryptex's ticket/root-hash
+comparison from the failed boot. These records do not contradict the
+EFI-only CryptexFixup hypothesis.
+
 We reviewed his 24-second phone video locally. Around video time 16.7 seconds,
 PID 1 (`launchd` / `libignition`) begins its boot sequence. Around 17.5–17.7
 seconds it opens the OS cryptex in Preboot and attempts the APFS graft/root-hash
