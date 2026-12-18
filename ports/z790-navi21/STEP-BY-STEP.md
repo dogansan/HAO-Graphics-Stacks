@@ -1,14 +1,18 @@
 # Z790 / RX 6800 XT: exact offline steps
 
-For the current end-to-end sequence and stop point, start with the
-[Z790 build path](BUILD-PATH.md). This page supplies the offline source and
-hardware-reference steps, including older base-EFI audit evidence.
+For the current end-to-end sequence, start with the [Z790 build path](BUILD-PATH.md).
+The file image and physical ADATA transfer are now reported complete; the
+first boot is the next gate, followed by the separate
+[Navi 21 integration path](AFTER-FIRST-BOOT.md). This page supplies the
+offline source and hardware-reference steps, including older base-EFI audit
+evidence.
 
 These steps reproduce the **source check and base-EFI check** completed for
 dogansan's ASUS ROG Maximus Z790 Dark Hero, Core i5-14600K and Gigabyte RX
 6800 XT (`1002:73bf`, revision `c1`). They do not install Golden Gate or
-enable Navi 21 acceleration. The source target is experimental and has not
-booted on this board. Use macOS with Git, Python 3 and `unzip`.
+enable Navi 21 acceleration. The source target is experimental; its first
+physical boot has not yet been reported. Use macOS with Git, Python 3 and
+`unzip`.
 
 **Updated first-boot path:** After Steps 1–4 have generated the full local
 Tahoe hardware reference, continue with the [December 16 first-boot source
@@ -62,7 +66,9 @@ The public [reference](reference/) contains a fully sanitized config, two ACPI
 AML tables and their disassemblies, the tester's `25G429` KDK inspection
 report, and SHA-256 values. It is an **incomplete EFI tree** because it does
 not redistribute OpenCore, kexts, drivers, resources or Apple donor files.
-The source plan is a recipe, not a built image.
+This source-plan command describes the inputs for a new build; dogansan's
+later `final-3` image and physical ADATA transfer are recorded in the
+[current build path](BUILD-PATH.md).
 
 ## 3. Prepare the locally required inputs
 

@@ -3,10 +3,12 @@
 For the proposed RX 6800 XT / Z790 physical collaboration, see the
 [HAO test handoff](NAVI21-Z790-HAO-TEST.md).
 
-**Status: offline userspace overlay candidate.** This is a source-backed
-porting record, not an installed or physically tested graphics stack. The
-current HAO-X299 reference targets Radeon VII and must not be used as an RX
-6800 EFI or graphics overlay. No Apple binary is redistributed here.
+**Status: base Z790 image transferred; offline userspace overlay candidate.**
+Dogansan reports a completed physical transfer of the HAO `26B131` base
+image, but no first boot or accelerated Navi 21 result. This page is a
+source-backed porting record, not an installed or physically tested graphics
+stack. The HAO-X299 reference targets Radeon VII and must not be used as an
+RX 6800 EFI or graphics overlay. No Apple binary is redistributed here.
 
 ## What is verified offline
 
@@ -152,23 +154,32 @@ includes other Navi families; this candidate does not cover them. Board
 firmware, connector routing and EFI remain physical-system-specific even
 when cards share a Navi 21 driver family.
 
-## Work still needed for a bootable HAO candidate
+## Work still needed after the base image transfer
 
-1. Make a separate HAO `amd-navi` build and board-specific EFI for `26B131`.
-   The current X299 target declares `amd-vega` and its EFI contains Radeon
-   VII-specific ACPI and codeless patches. Record every change and keep the
-   existing Radeon VII build intact. The tested RX 6800 board's PCI path and
-   display connections are needed to prepare that EFI.
-2. Audit this userspace candidate's remaining framework dependencies and
-   install it only into a recoverable **test image**. Relink and verify the
-   kernel collections and dyld cache as required by that exact image; record
-   the resulting hashes. A collection member and signed bundle cannot alone
-   establish that WindowServer presents a display or Metal works.
-3. On an RX 6800/6800 XT machine, collect a **physical** cold boot, attached
-   display and port map, IORegistry framebuffer/display children, Metal
-   render-and-compute readback, OpenCL, sleep/wake and restart result. Test
-   one change at a time against a rollback snapshot. Report the exact PCI
-   revision and board. Only then can this become a qualified stack.
+1. Boot the separate HAO `amd-navi`/Z790 base image and its board-specific
+   EFI on dogansan's ADATA. The X299 `amd-vega` EFI and Radeon VII fixes are
+   not part of that image. Record the actual 26B131 kernel/driver inventory,
+   DisplayPort output and booted volume. The base EFI contains `-radvesa`;
+   a separately validated copy without it can probe the normal graphics
+   path, but the Navi 21 userspace recipe remains absent.
+2. Rebuild the five userspace bundles from **dogansan's own pinned 25G342
+   donor inputs** and compare their hashes and dependencies with the offline
+   candidate above. Integrate them through a new, recoverable HAO graphics
+   image or checked snapshot, not by manually copying them into the live
+   sealed System volume. Rebuild and verify affected collections/cache and
+   bind EFI repairs to that image's final BootKC as required. The exact
+   integration recipe is still to be implemented and physically tested.
+3. Boot that GPU candidate without `-radvesa`. Confirm a visible display,
+   framebuffer/AppleDisplay attachment, EDID, Metal shader compilation and
+   render/compute readback. Test OpenGL, OpenCL, VideoToolbox, RenderBox,
+   hotplug, sleep/wake and restart separately. A loaded accelerator or Metal
+   device name alone is insufficient. Report the exact PCI revision and
+   board. Only then can this become a qualified stack.
+
+The [Z790 after-first-boot guide](../ports/z790-navi21/AFTER-FIRST-BOOT.md)
+assigns the first read-only measurements and provides the local offline
+overlay build command. It identifies the remaining HAO integration work
+without presenting an untested live-system patch as ready to install.
 
 HurricaneX has reported a working [HAO RX 6900 XT result](https://www.insanelymac.com/forum/topic/363480-x299-installed-macos-2721-built-by-hao-patcher-under-macos-2674/),
 which is a useful comparison for Navi 21. The published discussion does not

@@ -47,6 +47,12 @@ writer then rechecked both, wrote and read back 100 GiB, relocated GPT,
 grew APFS and compared 428 installed EFI files. No physical boot, desktop
 or RX 6800 XT acceleration is verified yet.** See the
 [sanitized transfer report](firstboot/physical-transfer-reported-20261218.json).
+The first image deliberately differs from the X299 Radeon VII build:
+X299 included its Vega driver overlay before physical boot; this Z790
+image has no Navi 21 userspace installation recipe and retains `-radvesa`.
+It establishes the board/OS boot baseline only. The [after-first-boot
+guide](AFTER-FIRST-BOOT.md) assigns the next GPU integration and physical
+checks; the offline overlay alone is not an installed graphics stack.
 The 100 GiB bootstrap image is intentionally nonbootable. The dedicated
 `/Volumes/HAOIMG` NVMe APFS volume is a **file-build workspace**. The
 240.1 GB ADATA SU630 is the separate, backed-up whole-disk target. Its physical
@@ -62,7 +68,7 @@ write is reported complete; a first boot has not been reported.
 | 4. Link a Z790 bootstrap BootKC | Nonbootable 100 GiB file image, kit and build records, BootKC SHA-256. Completed on dogansan's Tahoe host; [reported evidence](firstboot/bootstrap-report-20261217.json). | [Single guarded bootstrap command](firstboot/INPUT-PRODUCTION.md#ninth-run-build-and-record-the-nonbootable-z790-bootkc). |
 | 5. Derive and register the three kernel repairs | `complete-profile`, `commpage-kext`, `build-repairs` and `repair-binding profile` used the measured Z790 collection and staged 25G342 KDK. Dogansan reports all three exact hashes and a passing binding self-test. | [Guarded producer](firstboot/produce_z790_kernel_repairs.py), [reported hashes](firstboot/kernel-repair-report-20261218.json), and [HAO recipe source](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/tools/kernel-fixes/README.md). |
 | 6. Assemble and qualify the final image | Dogansan reports that `final-3` passed the 25 input rows, final BootKC binding, OpenCore configuration, EFI manifest and image hash. | [Guarded final builder](firstboot/build_z790_final.py), [reported final evidence](firstboot/final-evidence-reported-20261218.json) and [correction after `final-1`](firstboot/INPUT-PRODUCTION.md#final-1-z790-target-data-correction). The four optional cache patches were skipped. |
-| 7. Physical boot and graphics | The whole ADATA transfer and exact EFI comparison are reported complete. The generated EFI includes `-radvesa`; the tester may try a validated copy without that flag first and retain the original as fallback. Qualify visible DisplayPort output first, then Navi 21 acceleration and RenderBox. | [First physical boot](#first-physical-z790-boot), [physical and GPU gates](../../stacks/NAVI21-Z790-HAO-TEST.md) and [Navi 21 inventory](../../stacks/NAVI21.md). Removing `-radvesa` is a test of the normal graphics path, not evidence of acceleration. |
+| 7. Physical boot and graphics | The whole ADATA transfer and exact EFI comparison are reported complete. The generated EFI includes `-radvesa`; a separately validated copy without it may probe the current normal graphics path first. Then build and integrate a separate Navi 21 GPU candidate. | [First physical boot](#first-physical-z790-boot), [after-first-boot sequence](AFTER-FIRST-BOOT.md) and [Navi 21 inventory](../../stacks/NAVI21.md). Removing `-radvesa` does not install the missing GPU userspace recipe or establish acceleration. |
 
 ## Rebuild from a verified store
 
@@ -152,10 +158,9 @@ the read-only preflight; this command checks them again immediately before
 the destructive operation and leaves the backup untouched. Do not
 try to boot if any step fails; send the complete output for diagnosis.
 
-The transferred EFI retains the validated `-radvesa` baseline. Before the
-first boot, dogansan may make a separately validated copy without that flag
-to try the normal Navi 21 path, keeping the generated EFI available as a
-fallback. The physical transfer alone does not establish GPU acceleration.
+The transferred EFI retains the validated `-radvesa` baseline. The physical
+transfer alone does not establish GPU acceleration. Preserve this exact EFI
+and image as the base comparison and rollback point.
 
 ## First physical Z790 boot
 
@@ -184,12 +189,11 @@ work are later graphics steps, so visible output is not proof of acceleration.
    first `-radvesa` boot establishes the base system and DisplayPort path;
    Metal/compute readback and RenderBox remain separate qualification gates.
 
-Dogansan may instead try a normal-graphics first boot after copying the
-byte-verified EFI, removing only `-radvesa` from the copy, validating its
-`config.plist` with his pinned OpenCore 1.0.5 `ocvalidate`, and retaining the
-original config for restoration from Tahoe. The copy's hash will differ from
-the original EFI manifest; record it. This option tests the normal path but
-does not install the unfinished Navi 21 overlay or establish acceleration.
+After the base boot, follow the [Navi 21 integration and qualification
+sequence](AFTER-FIRST-BOOT.md). A separately validated EFI copy without
+`-radvesa` can probe the current normal graphics path, but it does not add
+the missing userspace recipe or qualify the RX 6800 XT. Record any such
+experiment separately from the byte-verified base EFI.
 
 The chronological reports, hash investigations and superseded attempts are
 retained in [the evidence log](firstboot/INPUT-PRODUCTION.md). They explain

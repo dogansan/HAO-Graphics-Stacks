@@ -4,14 +4,15 @@
 sequence and current stop point. This page describes the port's source and
 hardware context.
 
-**Experimental source candidate for bringing up Golden Gate on Z790.** The
-board-reference EFI build step and OpenCore schema validation pass offline.
-No complete HAO `26B131` Z790 image, physical boot, visible RX 6800 XT output
-or accelerated graphics result has been verified. This is not a finished
-Navi 21 graphics stack. Do not install the staged base EFI as a standalone
-boot EFI.
+**Experimental HAO Golden Gate base system on Z790.** Dogansan reports that
+the final `26B131` image was built and transferred to his dedicated ADATA
+SU630 with full physical readback, APFS growth and an exact EFI comparison.
+The first physical boot, visible RX 6800 XT output and accelerated graphics
+have not yet been reported. The [after-first-boot path](AFTER-FIRST-BOOT.md)
+explains why the separate Navi 21 userspace candidate is not in this image
+and what must be tested before it becomes a working graphics stack.
 
-**December 16 first-boot update:** The [complete sanitized first-boot
+**First-boot handoff:** The [complete sanitized first-boot
 source and handoff](firstboot/README.md) now include the six-kext candidate,
 private-identity generator, 32 provisional Z790 reasons, exact retained-kext
 file hashes, input-row inventory, guarded image-only launcher and final EFI
@@ -129,18 +130,19 @@ step must subsequently bind its repairs, IntelCommpage and HaoExec to the
 **final image's own BootKC**. The resulting image and EFI must be tested
 together, with an independent boot fallback.
 
-## Remaining build gates
+## Current physical and graphics gates
 
-The older Tahoe reference still has 67 unexplained elements and 17 kext
-provenance gaps. The new [first-boot candidate](firstboot/README.md) reduces
-the EFI to six retained kexts, records 32 **provisional** board reasons and
-passes the static audit. Neither that result nor the supplied Apple archives
-provide the complete derived HAO input store. The final BootKC and its
-image-specific kernel repairs must be built and checked together. The Navi
-21 overlay has not been installed in an HAO Z790 image. A VM cannot establish
-physical DisplayPort output or Metal readback on the RX 6800 XT.
+The older Tahoe reference had 67 unexplained elements and 17 kext
+provenance gaps. The [six-kext first-boot candidate](firstboot/README.md)
+records 32 **provisional** board reasons; its final BootKC repairs and EFI
+were bound and checked with dogansan's `final-3` image. The physical transfer
+passed, but boot and display output remain untested. The Navi 21 overlay has
+not been installed in that image. A VM cannot qualify physical DisplayPort
+output or Metal readback on the RX 6800 XT.
 
-The first physical milestones are a recoverable HAO boot, visible DisplayPort
-output with an attached display/EDID, then Metal render and compute readback.
-Until those pass, this is a source and EFI **build path**, not a working GPU
-package.
+Follow the [post-boot sequence](AFTER-FIRST-BOOT.md): confirm the base HAO
+desktop, build the local 25G342 Navi userspace candidate, integrate it in a
+separate recoverable image, then measure display attachment, Metal shader
+compilation and readback before testing RenderBox, OpenCL and video. Until
+those pass, this is a reproducible **base Z790 build path**, not a working
+RX 6800 XT graphics package.

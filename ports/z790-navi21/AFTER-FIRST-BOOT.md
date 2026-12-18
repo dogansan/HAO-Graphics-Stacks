@@ -1,0 +1,136 @@
+# Z790 / RX 6800 XT: after the first Golden Gate boot
+
+This page starts **after** the dedicated ADATA SU630 has received the
+`26B131` image and its EFI. Dogansan reports that the 100 GiB physical
+readback, APFS growth and 428-file EFI comparison passed. A first physical
+boot or accelerated RX 6800 XT result has not yet been reported. The
+[build and transfer record](BUILD-PATH.md) is the prerequisite.
+
+## Why the first image is a base system, not a finished Navi 21 stack
+
+The final `z790_navi21` HAO patch set selects the 26B131 kernel and general
+userspace, HAO runtime, board-reference OpenCore and its BootKC-bound
+repairs. It has **no Navi 21 userspace installation recipe**. The first-boot
+EFI deliberately includes `-radvesa`, which disables Radeon acceleration.
+The `amd-navi` target fact selects a board profile; it does not install a GPU
+driver. The unmodified Tahoe extension donor role may contain AMD bundle
+directories, and the 26B131 kernel collection may contain X6000 members;
+neither fact establishes that the complete driver attaches or renders on
+this Z790 machine.
+
+The [five-bundle Navi 21 overlay](../../tools/navi21_overlay.py) was built
+and signed **offline** from local 25G342 inputs. It has not been installed
+into this image, loaded by WindowServer, or tested on dogansan's RX 6800 XT.
+The [Radeon VII RenderBox workaround](../../stacks/NAVI21.md#renderbox-and-card-coverage)
+is also not a Navi 21 patch. Removing `-radvesa` from the present EFI can
+test the normal graphics path, but it does not add the missing userspace
+bundles or prove acceleration.
+
+This differs from the original **X299 / Radeon VII** build: its Vega driver
+overlay was included in the initial physical image, and the first-boot guide
+tested Metal on that card. Later RenderBox, OpenGL/OpenCL and MPSGraph fixes
+were separate additions. The Z790 image instead isolates board/OS boot from
+an **unfinished** Navi 21 port. It must not be presented as the same graphics
+milestone as the X299 initial image.
+
+## 1. Confirm the base HAO boot on the ADATA
+
+Keep the verified `-radvesa` EFI and Tahoe boot path available. Dogansan may
+try a separately validated EFI copy without `-radvesa` first if he prefers
+to probe the current normal graphics path; this still lacks the Navi 21
+userspace recipe. Record which EFI was used and keep the original as the
+fallback. Boot the ADATA via the firmware's one-time boot menu. If Finder
+appears, run the
+following **read-only** commands on Golden Gate and send the output privately.
+Inspect and redact serials, addresses and display EDID before public posting.
+
+```sh
+Z790_REPORT="$HOME/z790-first-boot-26B131.txt"
+{
+  sw_vers
+  nvram boot-args
+  diskutil info /
+  diskutil apfs list
+  system_profiler SPDisplaysDataType
+  kextstat | grep -E 'AMDRadeonX6000|AMDSupport|AppleGraphics|WhateverGreen' || true
+  ioreg -w0 -l -rc IOAccelerator | grep -E 'IOClass|MetalPluginName|IOGLBundleName' || true
+  ioreg -w0 -l -rc IOFramebuffer | grep -E 'ATY,|AppleDisplay|EDID|FramebufferStarted|IOPowerManagement' || true
+} > "$Z790_REPORT" 2>&1
+printf 'Saved read-only report: %s\n' "$Z790_REPORT"
+```
+
+We need the booted build (`26B131`), confirmation that the booted APFS
+container is on the ADATA, visible DisplayPort output, and a report of
+whether the driver/accelerator attached. A `Metal: Supported` label or a
+running WindowServer alone does not establish a working display or shader
+compiler. If the boot fails, photograph the last visible lines, boot Tahoe
+again through its unchanged EFI, and report where it stopped. Do not rerun
+the whole-disk writer to troubleshoot a boot failure.
+
+## 2. Build the Navi 21 userspace candidate on Tahoe
+
+Once the base result is recorded, return to dogansan's **Tahoe 25G429**
+installation. The existing pinned 25G342 donor extraction and extension
+role allow an isolated build of the candidate without touching the ADATA.
+Use a fresh output directory and stop if any checked input is missing:
+
+```sh
+Z790_WORK="$HOME/z790-hao-work"
+Z790_INPUTS="/Volumes/HAOBUILD/z790-hao-inputs"
+Z790_EXT="$Z790_INPUTS/tahoe-extensions-25G342-26B131/payload/extensions/System/Library/Extensions"
+Z790_CACHE="$Z790_INPUTS/donor-inputs-25G342-26B131/out/os-cache"
+Z790_OUT="$Z790_INPUTS/navi21-userspace-25G342-z790-candidate-1"
+if test -d "$Z790_EXT" && test -f "$Z790_CACHE/dyld_shared_cache_x86_64h" && \
+   test -f "$Z790_CACHE/SystemVersion.plist" && test -x "$HOME/.local/bin/python3.14" && \
+   test ! -e "$Z790_OUT"; then
+  "$HOME/.local/bin/python3.14" -I "$Z790_WORK/HAO-Graphics-Stacks/tools/navi21_overlay.py" \
+    --donor-extensions "$Z790_EXT" \
+    --cache "$Z790_CACHE" \
+    --extractor "$Z790_WORK/hao-patcher/tools/cache-dylib/cache_dylib.py" \
+    --python "$HOME/.local/bin/python3.14" \
+    --out "$Z790_OUT"
+else
+  echo 'Navi 21 input or fresh output check failed; no overlay was built.'
+fi
+```
+
+This produces five signed bundle trees and `manifest.json` **only** in
+`Z790_OUT`. It does not install them. Send the manifest and any error text
+privately; do not upload Apple-derived bundle files to the public repository.
+The source checks require the same `25G342` donor and pinned HAO extractor
+used for the offline candidate. A different donor build is a new variant.
+
+## 3. Integrate and test a separate GPU image
+
+The maintainers must compare the **booted Z790 image's** loaded X6000
+kernel members, framebuffer/display state and userspace paths with the
+25G342 candidate. Then they must implement a separate, checksum-locked HAO
+Navi 21 installation recipe, verify code signatures and dependencies, and
+rebuild any affected kernel collection or dyld cache as the measured image
+requires. The image-generated EFI and its repairs must again be bound to the
+**new final BootKC**. Keep the current booted base image and its exact EFI as
+the rollback point; do not copy the candidate bundles into its live sealed
+System volume by hand. There is no published, verified one-command GPU
+installation yet.
+
+Only after that new image passes file and EFI checks should dogansan put it
+on the dedicated ADATA or a separate tested snapshot, then boot **without**
+`-radvesa`. Record DisplayPort connector, EDID/AppleDisplay attachment,
+framebuffer power state, Metal device creation, a real shader compile and
+render/compute readback. A black screen with a loaded accelerator is a
+failure, not proof of graphics. Qualify HDMI/hotplug, OpenGL, OpenCL and
+VideoToolbox separately.
+
+## 4. Decide RenderBox changes from a physical probe
+
+After the native Metal readback works, run the
+[read-only Navi 21 RenderBox probe](../../tools/navi21_renderbox_probe.m) on
+the physical card. Apply a Navi-specific destination-copy workaround only
+if its native framebuffer read fails and the explicit-copy path passes.
+Check Dock, Settings, window dragging, video and long uptime separately.
+The Radeon VII RenderBox modifications cannot be assumed correct for Navi 21.
+
+Publish the source diff, hashes, redacted results and rollback method when
+those physical gates pass. Until then this repository provides a reproducible
+**base Z790 image and transfer path** and an **offline graphics candidate**, not a working
+RX 6800 XT graphics stack.
