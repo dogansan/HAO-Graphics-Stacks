@@ -15,9 +15,13 @@ No booted Golden Gate desktop or Navi 21 acceleration has been reported.
 ## Verbose attempt: OS cryptex authentication fails
 
 Dogansan backed up that config, appended only `-v`, kept `-radvesa`, and
-reported that `plutil -lint` and OpenCore 1.0.5 `ocvalidate` passed. His
-message still contains placeholders for the edited config SHA-256 and exact
-boot arguments; those values have not been independently recorded here.
+reported that `plutil -lint` and OpenCore 1.0.5 `ocvalidate` passed. He later
+reported the edited config SHA-256 as
+`56ac8521a4954400c07f2cdf13b87819c4b46875c4b9d4ba51bb39acdee6e97a`,
+the boot arguments as `keepsyms=1 -lilubetaall -vsmcbeta -wegbeta
+-no_compat_check ipc_control_port_options=0 -radvesa
+amfi_get_out_of_my_way=1 amfi_force_policy=8 auxKCAtBoot=false -v`,
+`csr-active-config=03080000`, and `SecureBootModel=Disabled`.
 
 We reviewed his 24-second phone video locally. Around video time 16.7 seconds,
 PID 1 (`launchd` / `libignition`) begins its boot sequence. Around 17.5–17.7
@@ -52,6 +56,8 @@ validate the result with OpenCore 1.0.5 `ocvalidate` before a single boot.
 Also record the actual edited ADATA config (`boot-args`, `csr-active-config`,
 `SecureBootModel`) and the OS cryptex seal/root-hash records. If the EFI-only
 test still fails, these records remain necessary for diagnosis.
+The [exact EFI-only procedure](CRYPTEX-EFI-TRIAL.md) uses the now reported
+verbose config hash and stages the change without modifying the image.
 
 ## Completed verbose diagnostic procedure
 

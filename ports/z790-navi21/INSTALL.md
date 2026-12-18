@@ -42,10 +42,13 @@ the fifth added only `-v` and kept `-radvesa`. The Z790 EFI omitted
 path include them for the modified OS cryptex. This is a plausible explanation
 for the observed authentication error 80. Prepare and validate a reversible
 **EFI-only** test using the pinned OCLP CryptexFixup 1.0.5 payload before
-considering another 100 GiB image write. Obtain the edited config's actual
-SHA-256 and boot arguments, inspect its SIP/Secure Boot settings, and retain
-the original ADATA config and Tahoe EFI as rollback. The corrected EFI has
-not yet been tested on this Z790.
+considering another 100 GiB image write. Use the edited config's SHA-256,
+boot arguments and SIP/Secure Boot settings recorded in the
+[boot report](firstboot/PHYSICAL-BOOT-REPORT.md). Retain the original ADATA
+config and Tahoe EFI as rollback. The corrected EFI has not yet been tested
+on this Z790. Follow the [checked EFI-only trial](firstboot/CRYPTEX-EFI-TRIAL.md);
+the corrected public config template is included there, while the tester's
+private SMBIOS and image-bound kexts remain on his own EFI.
 
 `-radvesa` disables Radeon acceleration. The observed failure happens while
 PID 1 is authenticating the OS cryptex, before WindowServer or the Navi 21

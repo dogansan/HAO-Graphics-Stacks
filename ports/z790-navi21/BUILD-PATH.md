@@ -79,7 +79,7 @@ write is reported complete; the first boot attempts failed as recorded
 | 4. Link a Z790 bootstrap BootKC | Nonbootable 100 GiB file image, kit and build records, BootKC SHA-256. Completed on dogansan's Tahoe host; [reported evidence](firstboot/bootstrap-report-20261217.json). | [Single guarded bootstrap command](firstboot/INPUT-PRODUCTION.md#ninth-run-build-and-record-the-nonbootable-z790-bootkc). |
 | 5. Derive and register the three kernel repairs | `complete-profile`, `commpage-kext`, `build-repairs` and `repair-binding profile` used the measured Z790 collection and staged 25G342 KDK. Dogansan reports all three exact hashes and a passing binding self-test. | [Guarded producer](firstboot/produce_z790_kernel_repairs.py), [reported hashes](firstboot/kernel-repair-report-20261218.json), and [HAO recipe source](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/tools/kernel-fixes/README.md). |
 | 6. Assemble and qualify the final image | Dogansan reports that `final-3` passed the 25 input rows, final BootKC binding, OpenCore configuration, EFI manifest and image hash. | [Guarded final builder](firstboot/build_z790_final.py), [reported final evidence](firstboot/final-evidence-reported-20261218.json) and [correction after `final-1`](firstboot/INPUT-PRODUCTION.md#final-1-z790-target-data-correction). The four optional cache patches were skipped. |
-| 7. Physical boot and graphics | The whole ADATA transfer and exact EFI comparison are reported complete. The generated EFI includes `-radvesa`; a separately validated copy without it may probe the current normal graphics path first. Then build and integrate a separate Navi 21 GPU candidate. | [First physical boot](#first-physical-z790-boot), [after-first-boot sequence](AFTER-FIRST-BOOT.md) and [Navi 21 inventory](../../stacks/NAVI21.md). Removing `-radvesa` does not install the missing GPU userspace recipe or establish acceleration. |
+| 7. Physical boot and graphics | The whole ADATA transfer and exact EFI comparison are reported complete. The historical `final-3` EFI lacks CryptexFixup and `-crypt_force_avx`; the fifth boot stopped at OS cryptex authentication error 80. Stage and test the checked EFI-only correction before changing graphics. | [Cryptex EFI trial](firstboot/CRYPTEX-EFI-TRIAL.md), [after-first-boot sequence](AFTER-FIRST-BOOT.md) and [Navi 21 inventory](../../stacks/NAVI21.md). Keep `-radvesa` until the base system boots; removing it does not install the missing GPU userspace recipe. |
 
 ## Rebuild from a verified store
 
@@ -177,9 +177,11 @@ and image as the base comparison and rollback point.
 
 Dogansan's first four attempts reached the Apple logo, then a black screen
 and reboot without verbose text. The [completed `-v` diagnostic](firstboot/PHYSICAL-BOOT-REPORT.md#verbose-attempt-os-cryptex-authentication-fails)
-showed the OS cryptex authentication failure. **The next action is a read-only
-config and cryptex comparison; do not repeat the boot or disk write.** The
-steps below describe the original baseline procedure for a new build.
+showed the OS cryptex authentication failure. **The next action is the
+[checked EFI-only CryptexFixup trial](firstboot/CRYPTEX-EFI-TRIAL.md); do not
+repeat the whole-disk write.** The steps below describe the original baseline
+procedure for a new build; on the already written ADATA, apply the checked
+EFI change first.
 
 Dogansan reports that the 100 GiB physical readback, GPT relocation, APFS
 growth and 428-file installed EFI comparison all passed. Keep the existing
@@ -190,8 +192,9 @@ work are later graphics steps, so visible output is not proof of acceleration.
 
 1. Connect the Samsung display to the RX 6800 XT by DisplayPort and use wired
    I226-V Ethernet. Keep the BE200 disabled in BIOS for this first candidate.
-2. Leave the transferred, byte-verified ADATA EFI unchanged for the safest
-   baseline (`-radvesa`). Use the firmware's **one-time boot menu** to select
+2. Keep the transferred, byte-verified ADATA EFI as a backed-up baseline.
+   For the current ADATA, first apply the [checked CryptexFixup EFI change](firstboot/CRYPTEX-EFI-TRIAL.md)
+   while retaining `-radvesa`. Use the firmware's **one-time boot menu** to select
    the ADATA's UEFI/OpenCore entry, then select Golden Gate on the ADATA in
    OpenCore. If several macOS entries look indistinguishable, stop rather than
    selecting another production installation by guesswork.
