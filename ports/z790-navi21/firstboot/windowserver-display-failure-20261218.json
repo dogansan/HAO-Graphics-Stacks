@@ -1,0 +1,45 @@
+{
+  "status": "physical Z790 boot reached userspace; WindowServer display initialization failed; no Finder",
+  "source": "dogansan's six locally supplied WindowServer .ips reports and reported ADATA EFI checks; full reports remain private",
+  "reported_system": {
+    "macos_build": "26B131",
+    "gpu": "Gigabyte RX 6800 XT 1002:73bf",
+    "display_connection": "DisplayPort",
+    "installed_config_sha256": "facc3dff47051aadd5e5b04b9bf2e80c6ad3b45faaa04228e802d7154a53da15",
+    "cryptexfixup_info_sha256": "e386c05d7b41fefe2c9f9c6da2042ad1c95561adc1439b7f1c8a6ea0f987dc37",
+    "cryptexfixup_binary_sha256": "7d746c6a07f3afdd53235d7a7d5bb3a1f2ed94e8dd99eeeabb0e54c04e8444f7",
+    "boot_arguments_relevant_here": ["-radvesa", "-crypt_force_avx", "-v"],
+    "cryptex_result": "graft passed on physical boot after the EFI-only CryptexFixup correction"
+  },
+  "windowserver_reports": [
+    "WindowServer-2026-12-18-071042.ips",
+    "WindowServer-2026-12-18-071043.ips",
+    "WindowServer-2026-12-18-071054.ips",
+    "WindowServer-2026-12-18-071307.ips",
+    "WindowServer-2026-12-18-071315.ips",
+    "WindowServer-2026-12-18-071326.ips"
+  ],
+  "common_crash_signature": {
+    "signal": "SIGABRT",
+    "thread": "ws_main_thread",
+    "call_path": [
+      "CoreDisplay_CreateDisplayForCGXDisplayDevice",
+      "UpdateCGXDisplayDevice",
+      "AddCGXDisplayDeviceToDeviceList",
+      "CGXDisplayDriverInitialize",
+      "WS::Displays::CoreDisplayManager::initialize()"
+    ],
+    "coredisplay_uuid": "8B08B249-430F-3565-A375-86272774C777",
+    "coredisplay_function_offset": 2945,
+    "assertion": "Failed to create MetalDevice (%s)",
+    "assertion_location": "CoreDisplay/Display/Display.cpp:3228",
+    "assertion_source": "Disassembly and strings of the exact UUID-matched 26B131 CoreDisplay binary retained from the X299 build; the .ips report itself does not contain the formatted assertion argument",
+    "loaded_in_windowserver": ["dss_shim.dylib", "windowserver_filter.dylib"]
+  },
+  "limits": [
+    "The reports do not identify which driver, bundle, shim or display property prevented Metal device creation.",
+    "An AMD driver executable is absent from the WindowServer crash image list, but that list alone does not establish the System file or kernel collection inventory.",
+    "No physical Navi 21 acceleration, Finder session or connector qualification has been observed."
+  ],
+  "next_check": "On the working Tahoe host, build and verify the pinned Navi 21 overlay, then integrate it into a new offline Z790 image with CryptexFixup and a matching EFI. Do not patch the running Golden Gate system or boot the historical final-3 image again."
+}

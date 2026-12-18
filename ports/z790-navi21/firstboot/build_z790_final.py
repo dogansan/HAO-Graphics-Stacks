@@ -108,8 +108,8 @@ def verify_final(assembly, kit, record):
     if parsed["PlatformInfo"]["Generic"]["SystemProductName"] != "MacPro7,1":
         fail("Image-generated EFI uses another SMBIOS")
     args = parsed["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]["boot-args"]
-    if "-radvesa" not in args.split():
-        fail("First-boot software framebuffer flag is absent")
+    if "-radvesa" in args.split():
+        fail("The final GPU boot EFI still disables AMD acceleration with -radvesa")
     validator = kit / "oclp/payloads/OpenCore/ocvalidate"
     if not validator.is_file():
         fail("Staged OpenCore validator is absent")
@@ -159,6 +159,8 @@ def main():
             recipe.get("patch_set"), recipe.get("size_bytes")) != (
             "z790_navi21", "26B131", "25G342", "z790_navi21", 100 * GIB):
         fail("Final recipe differs from the reviewed Z790 plan")
+    if recipe.get("inputs", {}).get("extensions") == "tahoe_extensions_donors":
+        fail("Z790 final image is blocked: the stock Tahoe extensions row has no checked Navi 21 userspace overlay. Build and verify an offline integrated GPU image before another disk write or boot.")
     target = json.loads((hao / "pipeline/targets/z790_navi21.json").read_text())
     if target.get("model") != "MacPro7,1" or "6800 XT" not in target.get("gpu", ""):
         fail("Z790 target identity differs from the reviewed plan")
@@ -178,6 +180,10 @@ def main():
         gate["check"](reference)
     except (ValueError, KeyError, FileNotFoundError) as error:
         fail(f"Private Z790 reference EFI is missing CryptexFixup, -crypt_force_avx or -v: {error}")
+    reference_config = plistlib.loads((reference / "EFI/OC/config.plist").read_bytes())
+    reference_args = reference_config["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]["boot-args"].split()
+    if "-radvesa" in reference_args:
+        fail("Private Z790 reference EFI still disables AMD acceleration with -radvesa")
     patch_set = [line for line in (hao / "pipeline/sets/z790_navi21.txt").read_text().splitlines()
                  if line and not line.startswith("#")]
     if tuple(patch_set) != EXPECTED_SET:

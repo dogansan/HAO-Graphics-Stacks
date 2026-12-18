@@ -2,8 +2,8 @@
   "files": {
     "CRYPTEX-EFI-TRIAL.md": "eae3241b9b3fbb3d9cda18abbdfd579a0d59ed94d891b672759f30a25e17dd66",
     "INPUT-PRODUCTION.md": "d31c8fc2f7a3f38d2b08264ebc187741914394cf9834fe14c2e1bef094654aff",
-    "PHYSICAL-BOOT-REPORT.md": "299d3376e1052bc9f884c88ff985e7277e826e034f5b53ef6d074e70b491d227",
-    "README.md": "1dabb4b5fe43d2892d10f3afa140425803ae6ab0b71b310c20a53712df1ee164",
+    "PHYSICAL-BOOT-REPORT.md": "570fe0293e8cba0c1d4fb0bf5864c94079e2cacb6035b9c85a287f6d11630367",
+    "README.md": "5cbe9dab811b78c6811238518b5db83bc67a8bdb08b78a7bc341614ba9a91eb0",
     "activate_fl_variant.py": "d72779757436dca6f377e728c86028bb9e87ac36a05ad9fa21cf15bf5e64c5f8",
     "activate_verified_variants.py": "8fedccb06ebd08b86ed86524f8707dbc73c14122ed807fb0498ad9c2c00886e5",
     "activate_x299_runtime_variant.py": "3423e11fec6e903a8bd8e4b07f8825df8fec431c00cdd5880370a42d3aca272e",
@@ -11,7 +11,7 @@
     "assets/hao-runtime-26B131-5a7d3fc49758-public.tar.gz": "1f3b080664321981ed176d18ccdd152e3687c46943e0e127a2686c8d5d801935",
     "bootstrap-report-20261217.json": "33a64a8256cfd29c86a97a298dbd350e9945279d71d3fd6eacb1a9eed4474400",
     "build_z790_bootstrap.py": "a3747d396146fddb6b3f0a9632e670a7bb448213f3e2396124828c223fab3354",
-    "build_z790_final.py": "f81bf591daa1cc1e4eac6486ea85bb85e9db74218fdbac3fdbd0102df525cd7d",
+    "build_z790_final.py": "15b98b70526ca3d1ab6c4e920cba29a2bb7648ae76a50d800d52b0758392b999",
     "build_z790_image_only.sh": "0d2e8602459bf688f863f9e2fda4c4968beb71cfd4bf462363c60c4793e126bf",
     "canonical-input-hashes.json": "0edacf9b9e63c64c33a644ef788933b12dcf4a7da9b4787cb62631827d9aa9ef",
     "check_cryptex_efi.py": "e419af6de65a7d7736c80b9b0091acf3e79c3898c002bfe8c124605fa6ab74d9",
@@ -42,6 +42,7 @@
     "sync_z790_target_data.py": "2bcbfce4a2313100f7800941ed7245bc93026c9cbd714a7f95a65d5f6fba21af",
     "verified-local-variants.json": "a3ae7ffe784f575e69970c351236d19050438d615a6e95647bf55bc0d9e41faa",
     "verify_exact_efi.py": "41a9fccdc0e25a6357dd5403f8ab3b3dd3d4e8a80f0ade1562089d36e37a87d9",
+    "windowserver-display-failure-20261218.json": "8758e86b55d3d6cf9b87ae78831f9ae6c63d80922254168805b90c5381bb78f5",
     "write_adata.py": "c3c5e55fde8f7f007978b25f760fe990f60301a1a578a4b4214348ba8d1ba318",
     "write_z790_audit.py": "04a8f847580ed4e3b9d543a3ec580347271f108af3e6ff2ab38d9dbf7a1a9e85",
     "z790-target-audit.json": "ad9158f028328bd6b2a5b1fd8eaf944fbb1d68ddfcbc2481ce35ca2f6140bf0c"

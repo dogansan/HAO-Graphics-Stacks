@@ -1,5 +1,14 @@
 # First physical ADATA boot: tester-reported failure
 
+**December 18 update:** Dogansan reports that the checked CryptexFixup EFI
+change cleared OS cryptex authentication error 80. The next boot reached
+multi-user `launchd`, then WindowServer aborted repeatedly while creating a
+display. The [sanitized six-report signature](windowserver-display-failure-20261218.json)
+and the matching 26B131 CoreDisplay binary identify its assertion as
+`Failed to create MetalDevice (%s)` in `Display.cpp:3228`. This identifies
+the immediate display initialization failure, not which missing driver or
+shim caused it. No Finder or Navi 21 acceleration has been observed.
+
 Dogansan reports four attempts to start the dedicated ADATA SU630 UEFI
 entry through the firmware's F8 one-time boot picker. Each showed an Apple
 logo, then a black screen after about five seconds, followed by a reboot
@@ -46,30 +55,32 @@ start, or a Navi 21 graphics test. The repeated ACPI `_PRW` messages occur
 earlier; `igc: disable()` appears during shutdown. Neither establishes the
 reboot cause.
 
-## CryptexFixup gap in the generated Z790 EFI
+## Historical CryptexFixup gap in the generated `final-3` EFI
 
-The published Z790 first-boot config contains no `CryptexFixup.kext` entry,
-and `make_gg_candidate.py` retains only six kexts. Its boot arguments also
-omit `-crypt_force_avx`. The Z790 board-reference target does not run HAO's
+The historical `final-3` config contained no `CryptexFixup.kext` entry,
+and the original `make_gg_candidate.py` retained only six kexts. Its boot
+arguments also omitted `-crypt_force_avx`. The Z790 board-reference target does not run HAO's
 `opencore-generic` pack, which adds both to the generic image. In the HAO
 generic/X299 build, CryptexFixup 1.0.5 from the pinned OCLP source is loaded
 immediately after Lilu; HAO's generic documentation records an OS cryptex
 graft failure with error 80 without it. The i5-14600K supports AVX2, for
-which `-crypt_force_avx` is needed to activate this fixup. This is a strong,
-specific candidate explanation for the Z790 failure, but the corrected EFI
-has not yet been boot-tested on the Z790.
+which `-crypt_force_avx` is needed to activate this fixup. The EFI-only
+test has now confirmed that this correction clears the observed cryptex
+error. The [canonical new-build EFI](README.md#reproduce-the-offline-first-boot-check)
+includes CryptexFixup, `-crypt_force_avx` and diagnostic `-v` from the start.
 
-**Current stop:** Do not write another image, alter the GPU stack or remove
-`-radvesa`. First prepare an EFI-only, reversible CryptexFixup test from the
-pinned OCLP payload, retaining the original ADATA config and Tahoe fallback.
-Verify both kext file hashes against HAO's `kext-provenance.json`, add the
-OpenCore kext entry immediately after Lilu, append `-crypt_force_avx`, and
-validate the result with OpenCore 1.0.5 `ocvalidate` before a single boot.
-Also record the actual edited ADATA config (`boot-args`, `csr-active-config`,
-`SecureBootModel`) and the OS cryptex seal/root-hash records. If the EFI-only
-test still fails, these records remain necessary for diagnosis.
-The [exact EFI-only procedure](CRYPTEX-EFI-TRIAL.md) uses the now reported
-verbose config hash and stages the change without modifying the image.
+**Current stop:** The six `WindowServer-*.ips` files have an identical
+`SIGABRT` stack in `CoreDisplay_CreateDisplayForCGXDisplayDevice`. The exact
+CoreDisplay binary UUID matches the retained X299 copy; its disassembly
+shows an assertion after Metal device creation fails. `dss_shim.dylib` and
+`windowserver_filter.dylib` were loaded, but the reports do not isolate their
+effect or prove AMD driver attachment. The EFI still uses `-radvesa`, which
+disables AMD acceleration, and the original image has no installed Navi 21
+userspace recipe. Before another write or boot, follow the
+[corrected offline image path](../BUILD-CORRECTION-20261218.md).
+The scratch overlay and read-only installed-file audit remain useful inputs,
+but no live Golden Gate patch or additional boot of this image is requested.
+Keep the current EFI and Tahoe fallback.
 
 ## Completed verbose diagnostic procedure
 
@@ -95,6 +106,6 @@ verbose config hash and stages the change without modifying the image.
    final visible verbose lines. Report the chosen EFI/config hash, last
    visible lines and time to reboot. Then use the existing Tahoe fallback.
 
-The video identifies the OS cryptex authentication failure before the graphics
-stack could be evaluated. The missing Navi 21 userspace stack remains a
-separate, unfinished installation stage.
+This earlier video identified the OS cryptex authentication failure before
+the graphics stack could be evaluated. The subsequent corrected boot reached
+WindowServer and exposed the separate display/Metal-device failure above.

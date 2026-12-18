@@ -1,5 +1,7 @@
 # Z790 / RX 6800 XT HAO port: source and EFI build path
 
+**New builds are paused.** The [December 18 correction](BUILD-CORRECTION-20261218.md) requires CryptexFixup and a complete offline Navi 21 stack in the initial image, with `-radvesa` removed. The prior base-first image and later GPU-patch plan are historical and must not be used as current installation instructions.
+
 **Start with the [canonical installation line](INSTALL.md).** It gives one
 sequence and the current stop point. The [detailed build path](BUILD-PATH.md)
 supplies the underlying commands and evidence. This page describes the
@@ -8,14 +10,13 @@ port's source and hardware context.
 **Experimental HAO Golden Gate base system on Z790.** Dogansan reports that
 the final `26B131` image was built and transferred to his dedicated ADATA
 SU630 with full physical readback, APFS growth and an exact EFI comparison.
-The [first physical boot attempt](firstboot/PHYSICAL-BOOT-REPORT.md) reached
-an Apple logo, then a black screen and automatic reboot. The subsequent
-verbose attempt showed an OS cryptex `Authentication error (80)` followed by
-an orderly reboot. A desktop, visible
-RX 6800 XT output and accelerated graphics have not been reported. The
-[after-first-boot path](AFTER-FIRST-BOOT.md)
-explains why the separate Navi 21 userspace candidate is not in this image
-and what must be tested before it becomes a working graphics stack.
+The [first physical attempts](firstboot/PHYSICAL-BOOT-REPORT.md) reached
+an Apple logo, then rebooted. A verbose attempt showed OS cryptex
+`Authentication error (80)`; dogansan's checked CryptexFixup EFI trial
+cleared that error. The next boot reached userspace but WindowServer
+aborted in CoreDisplay. A desktop and accelerated RX 6800 XT graphics have
+not been reported. The [December 18 correction](BUILD-CORRECTION-20261218.md)
+requires a new offline image with Navi 21 integrated before another boot.
 
 **First-boot handoff:** The [complete sanitized first-boot
 source and handoff](firstboot/README.md) now include the seven-kext candidate,

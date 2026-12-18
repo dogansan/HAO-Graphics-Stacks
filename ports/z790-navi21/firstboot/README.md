@@ -1,7 +1,9 @@
 # Z790 first-boot EFI and image-only handoff
 
+**Historical first-boot handoff; new build paused.** Follow the [corrected offline image plan](../BUILD-CORRECTION-20261218.md). The seven-kext EFI fixes CryptexFixup, but it still contains `-radvesa` and this handoff does not yet package the Navi 21 userspace driver into the first image. Do not use the historical `final-3` image as a new physical boot candidate.
+
 The [current Z790 build path](../BUILD-PATH.md) is the ordered entry point.
-This page inventories the first-boot source and its checks. **A new build must use the corrected seven-kext candidate below.** The already written `final-3` image and its six-kext EFI are historical evidence; dogansan follows the separate EFI-only correction for that disk. The 100 GiB image does not need to be rewritten solely to add CryptexFixup.
+This page inventories the historical first-boot source and its checks. The already written `final-3` image and its six-kext EFI are evidence; the EFI-only CryptexFixup trial cleared its cryptex error, but WindowServer then failed. The seven-kext candidate below still contains `-radvesa` and lacks Navi 21 image integration. A new complete offline image is required before another physical boot.
 
 ## Installation status and next owner
 
@@ -11,20 +13,19 @@ whole-disk transfer completed with matching physical readback and 428
 byte-identical EFI files. The [sanitized transfer report](physical-transfer-reported-20261218.json)
 records the result. The [first physical attempts](PHYSICAL-BOOT-REPORT.md)
 reached the Apple logo, then a black screen and reboot. The verbose attempt
-showed OS cryptex authentication error 80. The missing CryptexFixup kext and
-AVX2 activation argument are now isolated as a specific EFI gap; the next
-action is the [checked EFI-only trial](CRYPTEX-EFI-TRIAL.md). Unlike the
-X299 Radeon VII image, this base image has **no integrated Navi 21
-userspace recipe**. The [after-first-boot guide](../AFTER-FIRST-BOOT.md)
-gives the graphics integration and qualification path. The offline overlay
-is not an installed RX 6800 XT driver.
+showed OS cryptex authentication error 80. The checked
+[EFI-only trial](CRYPTEX-EFI-TRIAL.md) cleared that error, and WindowServer
+then aborted in CoreDisplay. Unlike the X299 Radeon VII image, this base
+image has **no integrated Navi 21 userspace recipe**. Follow the
+[corrected offline image plan](../BUILD-CORRECTION-20261218.md). The offline
+overlay is not an installed RX 6800 XT driver.
 
 | Stage | Status | Next action |
 | --- | --- | --- |
 | Apple inputs, sanitized/private EFI checks, ADATA target | Dogansan reported matching hashes for the 26B131 IPSW, 25G342 installer and KDK; the EFI and source audits passed. The ADATA backup archive has a reported SHA-256. | No repeat inventory or new download requested. Keep the existing Tahoe boot path and ADATA unchanged. |
 | HAO input production | Dogansan reports **25 of 25 core rows present**, zero hash mismatches, zero X299-bound repair inputs, and a passing Z790 binding self-test. KDK, `fl` and PatcherSupportPkg also passed staging. | [Reported repair hashes](kernel-repair-report-20261218.json) are checked against his local files by the final builder. |
 | Z790 image and final EFI | Dogansan's `final-3` report records a 100 GiB image, final BootKC, binder and generated EFI; the [exact JSON he sent](final-evidence-reported-20261218.json) has SHA-256 `9ff0dbb35f12c6a6e008167a9b1632298e9de3dbf9fbc9b93c82fc96847469ba`. The staged local kit made with 13 X299-substitute rows remains **not installable**. | Rehash the actual image and bound EFI on his Tahoe host before any ADATA write; the JSON alone does not prove a disk or GPU result. |
-| Physical test | ADATA transfer, 100 GiB readback, APFS growth and 428-file EFI comparison reported passed. Four attempts reached an Apple logo, then black screen and reboot; a fifth `-v` attempt showed OS cryptex `Authentication error (80)` and orderly reboot. | [Stage and test only the CryptexFixup EFI change](CRYPTEX-EFI-TRIAL.md). Keep `-radvesa`, the original config and Tahoe fallback. No GPU cause has been shown. |
+| Physical test | ADATA transfer, 100 GiB readback, APFS growth and 428-file EFI comparison reported passed. Four attempts reached an Apple logo, then black screen and reboot; a fifth `-v` attempt showed OS cryptex `Authentication error (80)`. The CryptexFixup trial cleared error 80, but WindowServer then aborted in CoreDisplay. | [Build a new complete offline image](../BUILD-CORRECTION-20261218.md). Keep Tahoe and the old ADATA evidence intact. No GPU cause has been isolated. |
 
 The target image is **100 GiB**. Any larger free-space figure in a build
 launcher refers to temporary space on the Tahoe build host. There is no

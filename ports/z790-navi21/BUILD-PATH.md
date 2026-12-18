@@ -1,5 +1,7 @@
 # Z790 / RX 6800 XT: current HAO build path
 
+**Historical build record; new installation paused.** Read the [December 18 build correction](BUILD-CORRECTION-20261218.md) first. The `final-3` command sequence below produced the incomplete image that reached WindowServer and crashed. Its base-first, GPU-later instructions are superseded. No live-system patch is part of the corrected path.
+
 **Follow the [canonical installation line](INSTALL.md) first.** This page
 contains its detailed build commands, evidence and earlier results. It is
 not a separate sequence of tasks for an owner who has already written the
@@ -54,17 +56,17 @@ writer then rechecked both, wrote and read back 100 GiB, relocated GPT,
 grew APFS and compared 428 installed EFI files. His first four physical
 attempts reached an Apple logo, then a black screen and reboot. The subsequent
 [verbose attempt](firstboot/PHYSICAL-BOOT-REPORT.md#verbose-attempt-os-cryptex-authentication-fails)
-showed `Authentication error (80)` during the OS cryptex graft, followed by
-an orderly reboot. No desktop or RX 6800 XT acceleration is verified yet.
-The precise authentication failure remains unproved.** See the
+showed `Authentication error (80)` during the OS cryptex graft. The checked
+CryptexFixup EFI change then cleared that error. A later boot reached
+WindowServer, which aborted six times in CoreDisplay while creating a Metal
+display device. No desktop or RX 6800 XT acceleration is verified yet.** See the
 [sanitized transfer report](firstboot/physical-transfer-reported-20261218.json).
-The first image deliberately differs from the X299 Radeon VII build:
+The first image incorrectly differs from the X299 Radeon VII build:
 X299 included its Vega driver overlay before physical boot; this Z790
 image has no Navi 21 userspace installation recipe and retains `-radvesa`.
-It establishes the board/OS boot baseline only. The [after-first-boot
-guide](AFTER-FIRST-BOOT.md) assigns the next GPU integration and physical
-checks, including a possible offline ADATA patch that avoids rebuilding the
-100 GiB image. The offline overlay alone is not an installed graphics stack.
+It established only a partial board/OS boot. The [corrected path](BUILD-CORRECTION-20261218.md)
+requires a new offline image with Navi 21 and CryptexFixup integrated before
+the next physical boot. The offline overlay alone is not an installed graphics stack.
 The 100 GiB bootstrap image is intentionally nonbootable. The dedicated
 `/Volumes/HAOIMG` NVMe APFS volume is a **file-build workspace**. The
 240.1 GB ADATA SU630 is the separate, backed-up whole-disk target. Its physical
@@ -81,7 +83,7 @@ write is reported complete; the first boot attempts failed as recorded
 | 4. Link a Z790 bootstrap BootKC | Nonbootable 100 GiB file image, kit and build records, BootKC SHA-256. Completed on dogansan's Tahoe host; [reported evidence](firstboot/bootstrap-report-20261217.json). | [Single guarded bootstrap command](firstboot/INPUT-PRODUCTION.md#ninth-run-build-and-record-the-nonbootable-z790-bootkc). |
 | 5. Derive and register the three kernel repairs | `complete-profile`, `commpage-kext`, `build-repairs` and `repair-binding profile` used the measured Z790 collection and staged 25G342 KDK. Dogansan reports all three exact hashes and a passing binding self-test. | [Guarded producer](firstboot/produce_z790_kernel_repairs.py), [reported hashes](firstboot/kernel-repair-report-20261218.json), and [HAO recipe source](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/tools/kernel-fixes/README.md). |
 | 6. Assemble and qualify the final image | Dogansan reports that `final-3` passed the 25 input rows, final BootKC binding, OpenCore configuration, EFI manifest and image hash. | [Guarded final builder](firstboot/build_z790_final.py), [reported final evidence](firstboot/final-evidence-reported-20261218.json) and [correction after `final-1`](firstboot/INPUT-PRODUCTION.md#final-1-z790-target-data-correction). The four optional cache patches were skipped. |
-| 7. Physical boot and graphics | The whole ADATA transfer and exact EFI comparison are reported complete. The historical `final-3` EFI lacks CryptexFixup and `-crypt_force_avx`; the fifth boot stopped at OS cryptex authentication error 80. Stage and test the checked EFI-only correction before changing graphics. | [Cryptex EFI trial](firstboot/CRYPTEX-EFI-TRIAL.md), [after-first-boot sequence](AFTER-FIRST-BOOT.md) and [Navi 21 inventory](../../stacks/NAVI21.md). Keep `-radvesa` until the base system boots; removing it does not install the missing GPU userspace recipe. |
+| 7. Physical boot and graphics | The whole ADATA transfer and exact EFI comparison are reported complete. The checked CryptexFixup EFI change cleared the initial authentication error 80. The next boot reached WindowServer, which aborted in CoreDisplay while creating a Metal device. | [Read-only installed-file audit from Tahoe](AFTER-FIRST-BOOT.md#2-build-the-navi-21-userspace-candidate-from-the-pinned-donor-files), then the [Navi 21 integration plan](../../stacks/NAVI21.md). Keep the existing EFIs as rollback; removing `-radvesa` alone does not install the missing GPU userspace recipe. |
 
 ## Rebuild from a verified store
 
@@ -175,15 +177,14 @@ The transferred EFI retains the validated `-radvesa` baseline. The physical
 transfer alone does not establish GPU acceleration. Preserve this exact EFI
 and image as the base comparison and rollback point.
 
-## First physical Z790 boot
+## Historical first physical Z790 boot
 
 Dogansan's first four attempts reached the Apple logo, then a black screen
 and reboot without verbose text. The [completed `-v` diagnostic](firstboot/PHYSICAL-BOOT-REPORT.md#verbose-attempt-os-cryptex-authentication-fails)
-showed the OS cryptex authentication failure. **The next action is the
-[checked EFI-only CryptexFixup trial](firstboot/CRYPTEX-EFI-TRIAL.md); do not
-repeat the whole-disk write.** The steps below describe the original baseline
-procedure for a new build; on the already written ADATA, apply the checked
-EFI change first.
+showed the OS cryptex authentication failure. The later checked EFI-only
+CryptexFixup trial resolved that error, and WindowServer then failed in
+CoreDisplay. The steps below record the old baseline procedure only; the
+[corrected offline image path](BUILD-CORRECTION-20261218.md) supersedes them.
 
 Dogansan reports that the 100 GiB physical readback, GPT relocation, APFS
 growth and 428-file installed EFI comparison all passed. Keep the existing

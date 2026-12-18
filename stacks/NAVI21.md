@@ -1,5 +1,7 @@
 # Navi 21 on HAO Golden Gate 26B131
 
+**Z790 installation paused:** The [December 18 build correction](../ports/z790-navi21/BUILD-CORRECTION-20261218.md) requires a newly assembled offline image with Navi 21 integrated before another physical boot. The earlier live/snapshot and GPU-after-Finder options below are superseded.
+
 For the proposed RX 6800 XT / Z790 physical collaboration, see the
 [HAO test handoff](NAVI21-Z790-HAO-TEST.md).
 
@@ -158,22 +160,19 @@ when cards share a Navi 21 driver family.
 
 ## Work still needed after the base image transfer
 
-1. Boot the separate HAO `amd-navi`/Z790 base image and its board-specific
-   EFI on dogansan's ADATA. The X299 `amd-vega` EFI and Radeon VII fixes are
-   not part of that image. Record the actual 26B131 kernel/driver inventory,
-   DisplayPort output and booted volume. The base EFI contains `-radvesa`;
-   a separately validated copy without it can probe the normal graphics
-   path, but the Navi 21 userspace recipe remains absent.
+1. The ADATA base image reached WindowServer after CryptexFixup cleared the
+   OS cryptex error, but [six physical crash reports](../ports/z790-navi21/firstboot/windowserver-display-failure-20261218.json)
+   show an identical CoreDisplay assertion while creating a Metal display
+   device. The X299 `amd-vega` EFI and Radeon VII fixes are not part of that
+   image. From Tahoe, audit the mounted ADATA System volume for the actual
+   Navi 21 files before another boot or write. The current EFI contains
+   `-radvesa`, and the five-bundle Navi 21 userspace recipe is absent.
 2. Rebuild the five userspace bundles from **dogansan's own pinned 25G342
-   donor inputs** and compare their hashes and dependencies with the offline
-   candidate above. This file-only builder may run on Golden Gate if its
-   inputs and build tools are accessible; Tahoe is not a host requirement.
-   HAO's normal `--live` path refuses files under
-   `System/Library/Extensions`. A guarded snapshot installer on GG or an
-   offline ADATA patch from Tahoe/Recovery may avoid rebuilding the 100 GiB
-   image, but neither Z790 procedure is ready yet. Preserve rollback;
-   rebuild and verify affected collections/cache, and rebind EFI repairs
-   only if the BootKC changes. The full image is the fallback.
+   donor inputs** on his working Tahoe system. Package them as a checked
+   extensions donor input, then build a new, detached 100 GiB image. Verify
+   the installed files and any collection/cache changes offline; rebind EFI
+   repairs if the BootKC changes. Keep the old image as historical evidence.
+   No patch to the running Golden Gate system is planned.
 3. Boot that GPU candidate without `-radvesa`. Confirm a visible display,
    framebuffer/AppleDisplay attachment, EDID, Metal shader compilation and
    render/compute readback. Test OpenGL, OpenCL, VideoToolbox, RenderBox,

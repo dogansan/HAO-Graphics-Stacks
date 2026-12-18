@@ -1,12 +1,13 @@
 # Z790 / RX 6800 XT: exact offline steps
 
+**Source/reference history only.** The [December 18 correction](BUILD-CORRECTION-20261218.md) supersedes the earlier base-first installation sequence. Do not write or boot another image until Navi 21 and CryptexFixup are integrated and verified together offline.
+
 For the current end-to-end sequence, start with the [canonical installation
 line](INSTALL.md), then use the [Z790 build path](BUILD-PATH.md) for the
 exact commands and evidence.
-The file image and physical ADATA transfer are reported complete; the
-[first physical attempt](firstboot/PHYSICAL-BOOT-REPORT.md) failed after the
-Apple logo. The verbose diagnostic is the next gate, followed by the separate
-[Navi 21 integration path](AFTER-FIRST-BOOT.md). This page supplies the
+The historical file image and physical ADATA transfer are reported complete;
+the [physical boot record](firstboot/PHYSICAL-BOOT-REPORT.md) now reaches
+WindowServer but not Finder. This page supplies the
 offline source and hardware-reference steps, including older base-EFI audit
 evidence.
 

@@ -1,15 +1,19 @@
 # Z790 / RX 6800 XT: after the first Golden Gate boot
 
+**Historical analysis, not a live installation guide.** The [corrected offline build path](BUILD-CORRECTION-20261218.md) integrates Navi 21 before the next physical boot. Any live snapshot, ADATA patch, or base-first instruction below is superseded. Use the overlay command here only to build files in a scratch directory on Tahoe; it does not install a driver.
+
 The [canonical installation line](INSTALL.md) defines the one active
-sequence. This page supplies the first-boot report, offline userspace
+sequence. This page supplies the physical boot result, offline userspace
 builder and technical criteria for the still-pending GPU installer.
 
 This page starts **after** the dedicated ADATA SU630 has received the
 `26B131` image and its EFI. Dogansan reports that the 100 GiB physical
 readback, APFS growth and 428-file EFI comparison passed. His
 [first physical attempt](firstboot/PHYSICAL-BOOT-REPORT.md) reached an Apple
-logo, then went black and rebooted. No successful boot or accelerated RX
-6800 XT result has been reported. The
+logo, then went black and rebooted. CryptexFixup cleared the earlier
+authentication error, but six WindowServer reports now show a CoreDisplay
+assertion while creating a Metal display device. No Finder or accelerated
+RX 6800 XT result has been reported. The
 [build and transfer record](BUILD-PATH.md) is the prerequisite.
 
 ## Why the first image is a base system, not a finished Navi 21 stack
@@ -39,14 +43,15 @@ were separate additions. The Z790 image instead isolates board/OS boot from
 an **unfinished** Navi 21 port. It must not be presented as the same graphics
 milestone as the X299 initial image.
 
-## 1. Confirm the base HAO boot on the ADATA
+## 1. Record the observed display failure
 
-Keep the verified `-radvesa` EFI and Tahoe boot path available. Dogansan may
-try a separately validated EFI copy without `-radvesa` first if he prefers
-to probe the current normal graphics path; this still lacks the Navi 21
-userspace recipe. Record which EFI was used and keep the original as the
-fallback. Boot the ADATA via the firmware's one-time boot menu. If Finder
-appears, run the
+Keep the tested ADATA EFI and Tahoe boot path available. The [six crash
+reports](firstboot/windowserver-display-failure-20261218.json) identify the
+same CoreDisplay assertion. `-radvesa` disables AMD acceleration, and the
+five-bundle Navi 21 userspace overlay has not been installed. The reports
+alone cannot distinguish missing driver files from a display shim or connector
+problem. Do the file audit in Section 2 from Tahoe before another boot or
+write. If a later GPU candidate reaches Finder, run the
 following **read-only** commands on Golden Gate and send the output privately.
 Inspect and redact serials, addresses and display EDID before public posting.
 
@@ -77,8 +82,9 @@ the whole-disk writer to troubleshoot a boot failure.
 ## 2. Build the Navi 21 userspace candidate from the pinned donor files
 
 The running OS does **not** have to be Tahoe for this file-only build. The
-`25G342` pin identifies the **donor files**, not the host OS. After the base
-result is recorded, dogansan can stay on Golden Gate if the pinned donor
+`25G342` pin identifies the **donor files**, not the host OS. Dogansan can
+run this file-only build on his working Tahoe now. After a later successful
+boot, he can stay on Golden Gate if the pinned donor
 extraction, source checkout, Python 3.14, `codesign` and `otool` are
 accessible there. The command below assumes his existing Tahoe work paths;
 set `Z790_WORK`, `Z790_INPUTS` and the Python path to their mounted locations
@@ -113,19 +119,22 @@ The source checks require the same `25G342` donor and pinned HAO extractor
 used for the offline candidate. A different donor build is a new variant.
 
 Before choosing an installation method, compare that candidate with the
-**actual booted System root** using the read-only
+**actual ADATA System volume**, identified and mounted read-only from Tahoe,
+using the read-only
 [`navi21_installed_audit.py`](../../tools/navi21_installed_audit.py):
 
 ```sh
+Z790_ADATA_SYSTEM="/Volumes/REPLACE-WITH-VERIFIED-ADATA-SYSTEM-MOUNT"
+test -f "$Z790_ADATA_SYSTEM/System/Library/CoreServices/SystemVersion.plist" || exit 1
 "$Z790_PYTHON" -I "$Z790_WORK/HAO-Graphics-Stacks/tools/navi21_installed_audit.py" \
-  --system-root / --overlay "$Z790_OUT" \
+  --system-root "$Z790_ADATA_SYSTEM" --overlay "$Z790_OUT" \
   > "$HOME/z790-navi21-installed-audit.json"
 ```
 
-Run this only if Golden Gate reaches a shell. If it does not boot, first
-identify and mount the **ADATA System volume** read-only from the Tahoe
-fallback; supply that mounted System root instead of `/`. The script never
-mounts or edits a volume. Send only its JSON result, not Apple-derived files.
+First verify the ADATA by model, capacity and its recorded serial fingerprint;
+its `diskN` can change. Mount **its System volume** read-only, not the Samsung
+fallback or the ADATA Data volume. The script never mounts or edits a volume.
+Send the candidate `manifest.json` and the audit JSON, not Apple-derived files.
 It records the five bundle directories, compares ten candidate executable
 hashes, and checks whether `libGPUCompilerImplLazy.dylib` equals the known
 26B131 compiler file. A directory existing under `Extensions` does **not**
@@ -135,34 +144,21 @@ ten candidate executables absent. That is an X299 comparison, not a result
 from dogansan's Z790 image. The report proves file presence only; BootKC
 attachment, visible output and shader execution still require physical tests.
 
-## 3. Integrate the GPU stack on a recoverable test target
+## 3. Integrate the GPU stack into a new offline image
 
-The maintainers must compare the **booted Z790 image's** loaded X6000
-kernel members, framebuffer/display state and userspace paths with the
-25G342 candidate. A full 100 GiB image rebuild is **not automatically
-required**. HAO's ordinary `patch --live` refuses every path under
-`System/Library/Extensions`, including these userspace bundles, because it
-classifies them as installer paths. A guarded snapshot installer launched
-from the running Golden Gate system could avoid a Tahoe reboot, but that
-procedure has **not** been implemented or qualified on this Z790 image.
-Another route is an offline patch of the ADATA from Tahoe/Recovery. Both
-need a preserved bootable snapshot and exact EFI rollback. The known
-file-image assembly remains the fallback if neither shorter route can be
-qualified. Do not send dogansan back to Tahoe solely to build the overlay;
-choose the installation route only after inspecting the first GG boot.
+Follow the [corrected installation line](BUILD-CORRECTION-20261218.md).
+The five signed bundles need a checksum-locked Tahoe extensions donor
+artifact selected by the Z790 HAO recipe before the System image is sealed.
+Rebuild and verify collection-dependent repair inputs if the BootKC changes,
+then bind the EFI to the new final BootKC. Include CryptexFixup and
+`-crypt_force_avx` from the start; remove `-radvesa`. Verify bundle files,
+signatures, dependencies, collection members and the generated EFI in the
+detached image before any new ADATA write. No running system is modified.
+The donor-artifact producer and image binding are not yet published, so the
+final builder blocks the old stock-donor recipe.
 
-Either route needs a checksum-locked Navi 21 installation recipe and checks
-of signatures, dependencies and the actual kernel/dyld loading paths.
-Relink only the collections or cache that the measured changes require.
-If the **BootKC changes**, regenerate and verify the EFI's kernel repairs,
-IntelCommpage binding and HaoExec stamp against that exact new BootKC; a
-userspace-only change does not by itself require a new BootKC. Keep the
-currently booted base snapshot and its byte-verified EFI as the rollback
-point. Do not copy the bundles into the live System volume by hand. There
-is no published, verified one-command GPU installation yet.
-
-After the chosen installation passes file, collection and EFI checks,
-boot **without** `-radvesa`. Record DisplayPort connector, EDID/AppleDisplay attachment,
+Once the new file image passes these offline checks and its guarded transfer,
+record DisplayPort connector, EDID/AppleDisplay attachment,
 framebuffer power state, Metal device creation, a real shader compile and
 render/compute readback. A black screen with a loaded accelerator is a
 failure, not proof of graphics. Qualify HDMI/hotplug, OpenGL, OpenCL and
