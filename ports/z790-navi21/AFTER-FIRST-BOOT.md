@@ -112,6 +112,29 @@ privately; do not upload Apple-derived bundle files to the public repository.
 The source checks require the same `25G342` donor and pinned HAO extractor
 used for the offline candidate. A different donor build is a new variant.
 
+Before choosing an installation method, compare that candidate with the
+**actual booted System root** using the read-only
+[`navi21_installed_audit.py`](../../tools/navi21_installed_audit.py):
+
+```sh
+"$Z790_PYTHON" -I "$Z790_WORK/HAO-Graphics-Stacks/tools/navi21_installed_audit.py" \
+  --system-root / --overlay "$Z790_OUT" \
+  > "$HOME/z790-navi21-installed-audit.json"
+```
+
+Run this only if Golden Gate reaches a shell. If it does not boot, first
+identify and mount the **ADATA System volume** read-only from the Tahoe
+fallback; supply that mounted System root instead of `/`. The script never
+mounts or edits a volume. Send only its JSON result, not Apple-derived files.
+It records the five bundle directories, compares ten candidate executable
+hashes, and checks whether `libGPUCompilerImplLazy.dylib` equals the known
+26B131 compiler file. A directory existing under `Extensions` does **not**
+mean its cache-only executable is present. For example, a run against our
+working X299 Golden Gate System found all five directories but five of the
+ten candidate executables absent. That is an X299 comparison, not a result
+from dogansan's Z790 image. The report proves file presence only; BootKC
+attachment, visible output and shader execution still require physical tests.
+
 ## 3. Integrate the GPU stack on a recoverable test target
 
 The maintainers must compare the **booted Z790 image's** loaded X6000

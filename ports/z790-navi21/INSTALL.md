@@ -50,7 +50,10 @@ not proof that the missing GPU userspace recipe has been installed.
 The [five-bundle Navi 21 userspace builder](AFTER-FIRST-BOOT.md#2-build-the-navi-21-userspace-candidate-from-the-pinned-donor-files)
 already produces a checked **offline candidate** from the pinned `25G342`
 donor. It can run on Golden Gate if the inputs and tools are accessible.
-It does not modify the installed system. HurricanX's RX 6900 XT result also
+It does not modify the installed system. The accompanying
+[read-only installed-file audit](AFTER-FIRST-BOOT.md#2-build-the-navi-21-userspace-candidate-from-the-pinned-donor-files)
+compares that candidate against the actual System root before any GPU write.
+HurricanX's RX 6900 XT result also
 gives us a concrete Golden Gate compiler-file comparison; the first-boot
 report records the installed `libGPUCompilerImplLazy.dylib` hash.
 
