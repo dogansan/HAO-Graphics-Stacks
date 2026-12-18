@@ -22,9 +22,9 @@ starting point to patch or boot again.
 
 | Step | State | Required output before continuing |
 | --- | --- | --- |
-| 1. Pin source, Apple inputs and private Z790 EFI | **Reported complete** on dogansan's Tahoe host. Preserve these inputs. | HAO input rows checked, private seven-kext reference with CryptexFixup 1.0.5, `-crypt_force_avx` and `-v`; dedicated ADATA backup verified. |
+| 1. Pin source, Apple inputs and private Z790 EFI | **Reported complete** on dogansan's Tahoe host. Preserve these inputs. | HAO input rows checked, historical private six-kext reference locked, pinned CryptexFixup trial files available separately, dedicated ADATA backup verified. Step 3 creates the corrected seven-kext reference. |
 | 2. Build Navi 21 userspace offline | **Reported complete** by dogansan on Tahoe; the published manifest is byte-identical to his reported SHA-256. | Five signed bundles, `manifest.json`, eight reconstructed cache files and ten signed Mach-O files. No installed system changes. |
-| 3. Bind the overlay into HAO's Tahoe extensions input | **Ready for Tahoe-host verification.** The producer was checked with a local 25G342 donor; its output on dogansan's host remains to be measured. | New source-identified, checksum-locked donor artifact selected only by the Z790 final recipe; five bundle signatures and exact executable hashes checked. |
+| 3. Bind the overlay into HAO's Tahoe extensions input | **Ready for Tahoe-host verification.** Dogansan reports that the artifact exists but its lock row was not written. The resumed producer audits the preserved artifact before registration. | New source-identified, checksum-locked donor artifact selected only by the Z790 final recipe; five bundle signatures and exact executable hashes checked. |
 | 4. Assemble a new 100 GiB file image and matching EFI | **Ready after Step 3 passes.** The Tahoe-host result remains to be measured. | Rebuilt BootKC and image-specific EFI binding, CryptexFixup and no `-radvesa`; installed bundle files, signatures, compiler pairing, EFI and image hashes checked offline. |
 | 5. Transfer and boot on the dedicated ADATA SU630 | **Blocked by Step 4 and a new image-specific writer.** | New image-specific read-only target preflight, guarded whole-disk write and readback, GPT/APFS/EFI verification, then one physical boot through the firmware picker. |
 | 6. Qualify Navi 21 on the physical card | **Not yet tested.** | Visible Finder and DisplayPort output; attached display/framebuffer, Metal shader compile plus render/compute readback; OpenGL, OpenCL, VideoToolbox, RenderBox, hotplug and stability reported separately. |
@@ -144,8 +144,14 @@ bundle files. Neither result proves the RX 6800 XT works on Golden Gate.
 Run this block as the regular user in dogansan's **Tahoe 25G429 Terminal**.
 It copies the complete, locked Tahoe extensions role to a new HAO artifact,
 changes only the eight added and seven modified Navi 21 files, and selects
-that role in the Z790 final recipe. It also makes a new private EFI reference
-without `-radvesa`, retaining CryptexFixup, `-crypt_force_avx` and `-v`.
+that role in the Z790 final recipe. If the artifact already exists from a
+stopped registration, the producer **reads and audits its complete file tree**
+before adding the missing lock row; it does not overwrite the artifact.
+The private-reference producer accepts dogansan's locked six-kext source,
+uses only the two pinned CryptexFixup files from his previously staged
+`cryptex-efi-trial-1`, adds `-crypt_force_avx` and `-v`, and removes
+`-radvesa` in a new private copy. It also accepts a corrected seven-kext
+source. It never uses the image-bound ADATA config as the reference EFI.
 The pinned Tahoe role already contains the X6000, framebuffer, HWServices and
 X6800HWLibs kernel extensions; the new role retains them and supplies the
 five matching userspace bundles before the collection and image are rebuilt.

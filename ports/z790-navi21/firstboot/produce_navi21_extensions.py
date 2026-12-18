@@ -15,6 +15,7 @@ from pathlib import Path
 import platform
 import runpy
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -184,6 +185,71 @@ def compose_role(stock, overlay, output, source_hash, overlay_hash):
     return manifest
 
 
+def verify_role(stock, overlay, artifact, source_hash, overlay_hash):
+    """Audit a preserved artifact before adding or reusing its HAO lock row."""
+    if artifact.is_symlink() or not artifact.is_dir():
+        fail("Preserved Navi 21 role is absent or a symlink")
+    source = json.loads((stock / "manifest.json").read_text())
+    manifest_path = artifact / "manifest.json"
+    record_path = artifact / "build.json"
+    if not manifest_path.is_file() or not record_path.is_file():
+        fail("Preserved Navi 21 role lacks its manifest or build record")
+    manifest = json.loads(manifest_path.read_text())
+    record = json.loads(record_path.read_text())
+    signed = json.loads((overlay / "manifest.json").read_text())["signed_files_sha256"]
+    expected_add = {str(EXT / name) for name in
+                    json.loads((overlay / "manifest.json").read_text())["extracted"]}
+    expected_changed = {str(EXT / name) for name in SUBTYPE_REWRITES | SIGNATURES}
+    details = manifest.get("navi21_overlay", {})
+    if (manifest.get("schema") != 1 or manifest.get("operation") != "extensions" or
+            manifest.get("origin") != source.get("origin") or
+            manifest.get("replacement_policy") != source.get("replacement_policy") or
+            details.get("source_row_sha256") != source_hash or
+            details.get("overlay_manifest_sha256") != overlay_hash or
+            details.get("signed_files_sha256") != signed or
+            set(details.get("added_paths", [])) != expected_add or
+            set(details.get("modified_paths", [])) != expected_changed or
+            record.get("operation") != "navi21-extensions" or
+            record.get("source_row_sha256") != source_hash or
+            record.get("overlay_manifest_sha256") != overlay_hash or
+            record.get("manifest_sha256") != sha(manifest_path)):
+        fail("Preserved Navi 21 role provenance differs from the checked overlay")
+    old = {row["path"]: row for row in source["entries"]}
+    new = {row["path"]: row for row in manifest["entries"]}
+    if (len(new) != len(manifest["entries"]) or set(new) != set(old) | expected_add or
+            any(new[key] != value for key, value in old.items() if key not in expected_changed)):
+        fail("Preserved Navi 21 role changes files outside the reviewed delta")
+    payload = artifact / "payload/extensions"
+    extensions = payload / EXT
+    actual_paths = {EXT.as_posix()} | {
+        p.relative_to(payload).as_posix() for p in extensions.rglob("*")}
+    if actual_paths != set(new):
+        fail("Preserved Navi 21 role has missing or extra payload paths")
+    for key, row in new.items():
+        path = payload / key
+        if row["kind"] == "symlink":
+            if not path.is_symlink() or str(path.readlink()) != row["link_target"]:
+                fail(f"Preserved Navi 21 role link differs: {key}")
+            continue
+        expected_mode = (stat.S_IMODE((stock / "payload/extensions" / key).stat().st_mode)
+                         if key in old else 0o755)
+        if path.is_symlink() or stat.S_IMODE(path.stat().st_mode) != expected_mode:
+            fail(f"Preserved Navi 21 role has an unexpected mode or link: {key}")
+        if row["kind"] == "file":
+            if not path.is_file() or path.stat().st_size != row["size"] or sha(path) != row["sha256"]:
+                fail(f"Preserved Navi 21 role file differs: {key}")
+        elif row["kind"] != "directory" or not path.is_dir():
+            fail(f"Preserved Navi 21 role has an unexpected entry kind: {key}")
+    for key in expected_add | expected_changed:
+        source_file = overlay / key
+        if not source_file.is_file() or sha(source_file) != new[key]["sha256"]:
+            fail(f"Preserved Navi 21 role differs from the signed candidate: {key}")
+    for name in BUNDLES:
+        subprocess.run(["/usr/bin/codesign", "--verify", "--strict",
+                        str(extensions / name)], check=True, capture_output=True)
+    return manifest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, default=Path.home() / "z790-hao-work")
@@ -225,28 +291,44 @@ def main():
     artifact_name = f"navi21-extensions-25G342-26B131-{digest[:12]}"
     artifact = hao / "store/artifacts" / artifact_name
     rowfile = lock_dir / ROW
-    if artifact.exists() or rowfile.exists():
-        fail("Navi 21 role already staged; preserve it for review instead of overwriting")
     artifact.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".navi21-extensions-", dir=artifact.parent) as temp:
-        staged = Path(temp) / artifact_name
-        subprocess.run(["/usr/bin/ditto", str(stock_path), str(staged)], check=True)
-        compose_role(stock_path, overlay, staged, stock_hash, digest)
-        row_text = ("# Z790-only 25G342 extensions with the checked Navi 21 userspace overlay.\n"
-                    "# hash: without build.json\n"
-                    f"- store/artifacts/{artifact_name}\n")
-        # A temporary row uses HAO's actual content hash rules before publication.
+    if not artifact.exists() and not artifact.is_symlink():
+        if rowfile.exists():
+            fail("Navi 21 lock row exists without its artifact; preserve both for review")
+        with tempfile.TemporaryDirectory(prefix=".navi21-extensions-", dir=artifact.parent) as temp:
+            staged = Path(temp) / artifact_name
+            subprocess.run(["/usr/bin/ditto", str(stock_path), str(staged)], check=True)
+            compose_role(stock_path, overlay, staged, stock_hash, digest)
+            staged.rename(artifact)
+    verify_role(stock_path, overlay, artifact, stock_hash, digest)
+    row_text = ("# Z790-only 25G342 extensions with the checked Navi 21 userspace overlay.\n"
+                "# hash: without build.json\n"
+                f"- store/artifacts/{artifact_name}\n")
+    with tempfile.TemporaryDirectory(prefix=".navi21-lock-", dir=lock_dir) as temp:
         temporary_lock = Path(temp) / "lock"
         temporary_lock.mkdir()
         (temporary_lock / ROW).write_text(row_text)
-        role_hash = lock["row_hash"](str(temporary_lock), ROW, str(staged))
+        role_hash = lock["row_hash"](str(temporary_lock), ROW, str(artifact))
         (temporary_lock / ROW).write_text(row_text.replace("- store/", role_hash + " store/"))
-        if lock["check_row"](str(temporary_lock), ROW, str(staged)):
+        if lock["check_row"](str(temporary_lock), ROW, str(artifact)):
             fail("New Navi 21 HAO role failed its structural check")
-        staged.rename(artifact)
-    rowfile.write_text(row_text.replace("- store/", role_hash + " store/"))
-    recipe["inputs"]["extensions"] = ROW
-    recipe_path.write_text(json.dumps(recipe, indent=2) + "\n")
+    if rowfile.exists():
+        current_pin, current_path = lock["rows"](str(lock_dir))[ROW]
+        if (current_pin, Path(current_path)) != (role_hash, artifact):
+            fail("Existing Navi 21 lock row differs from the verified artifact")
+    else:
+        with tempfile.NamedTemporaryFile(mode="w", prefix=".navi21-row-", dir=lock_dir,
+                                         delete=False) as handle:
+            handle.write(row_text.replace("- store/", role_hash + " store/"))
+            pending = Path(handle.name)
+        pending.replace(rowfile)
+    if recipe["inputs"]["extensions"] == STOCK_ROW:
+        recipe["inputs"]["extensions"] = ROW
+        with tempfile.NamedTemporaryFile(mode="w", prefix=".navi21-recipe-",
+                                         dir=recipe_path.parent, delete=False) as handle:
+            handle.write(json.dumps(recipe, indent=2) + "\n")
+            pending = Path(handle.name)
+        pending.replace(recipe_path)
     actual = lock["row_hash"](str(lock_dir), ROW, str(artifact))
     if actual != role_hash:
         fail(f"Published Z790 extensions row differs: {actual} != {role_hash}")
