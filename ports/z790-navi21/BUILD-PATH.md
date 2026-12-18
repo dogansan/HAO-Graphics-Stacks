@@ -50,9 +50,11 @@ distinct checks: neither is a boot test.
 Dogansan's read-only preflight rehashed the image and backup; the physical
 writer then rechecked both, wrote and read back 100 GiB, relocated GPT,
 grew APFS and compared 428 installed EFI files. His first four physical
-attempts reached an Apple logo, then a black screen and reboot. No desktop
-or RX 6800 XT acceleration is verified yet. The [next diagnostic](firstboot/PHYSICAL-BOOT-REPORT.md)
-adds only `-v` to the ADATA EFI; the cause remains unproved.** See the
+attempts reached an Apple logo, then a black screen and reboot. The subsequent
+[verbose attempt](firstboot/PHYSICAL-BOOT-REPORT.md#verbose-attempt-os-cryptex-authentication-fails)
+showed `Authentication error (80)` during the OS cryptex graft, followed by
+an orderly reboot. No desktop or RX 6800 XT acceleration is verified yet.
+The precise authentication failure remains unproved.** See the
 [sanitized transfer report](firstboot/physical-transfer-reported-20261218.json).
 The first image deliberately differs from the X299 Radeon VII build:
 X299 included its Vega driver overlay before physical boot; this Z790
@@ -174,10 +176,10 @@ and image as the base comparison and rollback point.
 ## First physical Z790 boot
 
 Dogansan's first four attempts reached the Apple logo, then a black screen
-and reboot without verbose text. **The next action is the [single `-v`
-diagnostic](firstboot/PHYSICAL-BOOT-REPORT.md#one-next-diagnostic-boot); do
-not repeat the uninstrumented attempt.** The steps below describe the
-original baseline procedure for a new build.
+and reboot without verbose text. The [completed `-v` diagnostic](firstboot/PHYSICAL-BOOT-REPORT.md#verbose-attempt-os-cryptex-authentication-fails)
+showed the OS cryptex authentication failure. **The next action is a read-only
+config and cryptex comparison; do not repeat the boot or disk write.** The
+steps below describe the original baseline procedure for a new build.
 
 Dogansan reports that the 100 GiB physical readback, GPT relocation, APFS
 growth and 428-file installed EFI comparison all passed. Keep the existing

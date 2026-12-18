@@ -7,13 +7,39 @@ roughly 10–20 seconds later. The attempted EFI did **not** show verbose
 output. A reset of NVRAM before the fourth attempt did not change the result
 and removed the Samsung OpenCore entry from the firmware's F8 list.
 
-These are physical tester observations, not a panic log or a proved graphics
-failure. The published first-boot config contains `-radvesa` but not `-v`;
-we do not yet know whether the exact byte-verified ADATA EFI or an edited
-copy was used for these attempts. No booted Golden Gate desktop or Navi 21
-acceleration has been reported.
+Dogansan subsequently confirmed that all four attempts used the byte-verified
+`final-3` ADATA config (SHA-256
+`353e837a3ca0ba032cdb875c0deec570688a3369186634abc69aa77f8675ac62`).
+No booted Golden Gate desktop or Navi 21 acceleration has been reported.
 
-## One next diagnostic boot
+## Verbose attempt: OS cryptex authentication fails
+
+Dogansan backed up that config, appended only `-v`, kept `-radvesa`, and
+reported that `plutil -lint` and OpenCore 1.0.5 `ocvalidate` passed. His
+message still contains placeholders for the edited config SHA-256 and exact
+boot arguments; those values have not been independently recorded here.
+
+We reviewed his 24-second phone video locally. Around video time 16.7 seconds,
+PID 1 (`launchd` / `libignition`) begins its boot sequence. Around 17.5–17.7
+seconds it opens the OS cryptex in Preboot and attempts the APFS graft/root-hash
+authentication. The visible output ends this operation with
+`Authentication error (80)`. PID 1 then enters orderly shutdown: it kills
+processes, unmounts Preboot and System, and reaches `MACH Reboot` around 20
+seconds. The video does not show a kernel-panic backtrace, a WindowServer
+start, or a Navi 21 graphics test. The repeated ACPI `_PRW` messages occur
+earlier; `igc: disable()` appears during shutdown. Neither establishes the
+reboot cause. The precise reason the OS cryptex authentication failed is
+**not yet known**.
+
+**Current stop:** Do not write another image, alter the GPU stack, remove
+`-radvesa`, or repeat this boot. First inspect the actual edited ADATA config
+(`boot-args`, `csr-active-config`, `SecureBootModel`) and the OS cryptex
+seal/root-hash records in the final build and installed Preboot. HAO's source
+expects authenticated root to be disabled and explicitly relies on sealing
+the rebuilt OS cryptex; those expectations must be checked against this boot.
+Keep the existing Tahoe fallback and original ADATA config.
+
+## Completed verbose diagnostic procedure
 
 1. Recover access to the existing Tahoe/OpenCore fallback through a known
    firmware boot path. The missing firmware entry after NVRAM reset does not
@@ -37,9 +63,6 @@ acceleration has been reported.
    final visible verbose lines. Report the chosen EFI/config hash, last
    visible lines and time to reboot. Then use the existing Tahoe fallback.
 
-If the display goes black before readable verbose text appears, report that
-exact point. The missing Navi 21 userspace stack could be related to a
-graphics transition, but the black screen followed by a reboot also admits
-other early boot failures; the current evidence does not distinguish them.
-Do not rebuild or rewrite the 100 GiB image until this boot evidence is
-reviewed.
+The video identifies the OS cryptex authentication failure before the graphics
+stack could be evaluated. The missing Navi 21 userspace stack remains a
+separate, unfinished installation stage.

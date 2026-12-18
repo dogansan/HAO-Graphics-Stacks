@@ -11,7 +11,8 @@ whole-disk transfer completed with matching physical readback and 428
 byte-identical EFI files. The [sanitized transfer report](physical-transfer-reported-20261218.json)
 records the result. The [first physical attempts](PHYSICAL-BOOT-REPORT.md)
 reached the Apple logo, then a black screen and reboot. The next action is
-one verbose diagnostic boot. Unlike the
+now a read-only investigation of the OS cryptex authentication failure shown
+by the [completed verbose attempt](PHYSICAL-BOOT-REPORT.md#verbose-attempt-os-cryptex-authentication-fails). Unlike the
 X299 Radeon VII image, this base image has **no integrated Navi 21
 userspace recipe**. The [after-first-boot guide](../AFTER-FIRST-BOOT.md)
 gives the graphics integration and qualification path. The offline overlay
@@ -22,7 +23,7 @@ is not an installed RX 6800 XT driver.
 | Apple inputs, sanitized/private EFI checks, ADATA target | Dogansan reported matching hashes for the 26B131 IPSW, 25G342 installer and KDK; the EFI and source audits passed. The ADATA backup archive has a reported SHA-256. | No repeat inventory or new download requested. Keep the existing Tahoe boot path and ADATA unchanged. |
 | HAO input production | Dogansan reports **25 of 25 core rows present**, zero hash mismatches, zero X299-bound repair inputs, and a passing Z790 binding self-test. KDK, `fl` and PatcherSupportPkg also passed staging. | [Reported repair hashes](kernel-repair-report-20261218.json) are checked against his local files by the final builder. |
 | Z790 image and final EFI | Dogansan's `final-3` report records a 100 GiB image, final BootKC, binder and generated EFI; the [exact JSON he sent](final-evidence-reported-20261218.json) has SHA-256 `9ff0dbb35f12c6a6e008167a9b1632298e9de3dbf9fbc9b93c82fc96847469ba`. The staged local kit made with 13 X299-substitute rows remains **not installable**. | Rehash the actual image and bound EFI on his Tahoe host before any ADATA write; the JSON alone does not prove a disk or GPU result. |
-| Physical test | ADATA transfer, 100 GiB readback, APFS growth and 428-file EFI comparison reported passed. Four attempts reached an Apple logo, then black screen and reboot. | Follow the [single verbose diagnostic](PHYSICAL-BOOT-REPORT.md#one-next-diagnostic-boot). The generated EFI contains `-radvesa`; keep it for this test and add only `-v` after preserving and validating the ADATA config. The failure does not yet identify a graphics cause. |
+| Physical test | ADATA transfer, 100 GiB readback, APFS growth and 428-file EFI comparison reported passed. Four attempts reached an Apple logo, then black screen and reboot; a fifth `-v` attempt showed OS cryptex `Authentication error (80)` and orderly reboot. | [Inspect config and cryptex evidence read-only](PHYSICAL-BOOT-REPORT.md#verbose-attempt-os-cryptex-authentication-fails). Keep `-radvesa`, the original config and Tahoe fallback. No GPU cause has been shown. |
 
 The target image is **100 GiB**. Any larger free-space figure in a build
 launcher refers to temporary space on the Tahoe build host. There is no

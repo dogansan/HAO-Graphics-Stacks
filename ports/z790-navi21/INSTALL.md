@@ -10,9 +10,12 @@ the chronological attempts and is not a second procedure to execute.
 image and its EFI were built, checked, and written to the dedicated ADATA
 SU630 with full readback. His [first physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md)
 describes an Apple logo, then a black screen and automatic reboot. The
-**next step is one verbose diagnostic boot**, not another image build or
-disk write. Neither a booted Z790 desktop nor an installed Navi 21 graphics
-stack has been reported. Do not describe this path as end-to-end qualified.
+subsequent [verbose attempt](firstboot/PHYSICAL-BOOT-REPORT.md#verbose-attempt-os-cryptex-authentication-fails)
+reached PID 1 and then failed OS cryptex authentication with
+`Authentication error (80)` before an orderly reboot. The next step is a
+read-only check of the ADATA config and cryptex records. Neither a booted
+Z790 desktop nor an installed Navi 21 graphics stack has been reported.
+Do not describe this path as end-to-end qualified.
 
 ## Fixed inputs and completed stages
 
@@ -30,20 +33,21 @@ linked procedures. Other boards require their own hardware audit and
 BootKC-bound EFI; the ADATA target identity and disk number are never reused
 from another machine or boot.
 
-## Next stage: diagnose the first physical boot
+## Next stage: diagnose the OS cryptex authentication failure
 
-Follow the [single verbose diagnostic](firstboot/PHYSICAL-BOOT-REPORT.md#one-next-diagnostic-boot).
-Keep the original ADATA config and the Tahoe EFI as rollback. Append only
-`-v` to the **ADATA** boot arguments, validate the edited config and make
-one F8 boot with a phone video of the last visible lines. Report whether
-the previous attempts used the byte-verified EFI or an edited copy. Do not
-rerun the disk writer. If Finder appears, collect the [single read-only
-report](AFTER-FIRST-BOOT.md#1-confirm-the-base-hao-boot-on-the-adata).
+Review the [verbose boot report](firstboot/PHYSICAL-BOOT-REPORT.md#verbose-attempt-os-cryptex-authentication-fails).
+Dogansan confirmed that the first four attempts used the byte-verified EFI;
+the fifth added only `-v` and kept `-radvesa`. Obtain the edited config's
+actual SHA-256 and boot arguments, inspect its SIP/Secure Boot settings,
+and compare the rebuilt OS cryptex's seal/root-hash records with the installed
+Preboot. Keep the original ADATA config and Tahoe EFI as rollback. Do not
+rerun the disk writer or make another boot attempt while the authentication
+failure is unexplained.
 
-The first boot answers whether the board and base OS work. `-radvesa`
-disables Radeon acceleration. Trying an EFI copy without that flag is a
-separate diagnostic experiment, not part of this canonical baseline and
-not proof that the missing GPU userspace recipe has been installed.
+`-radvesa` disables Radeon acceleration. The observed failure happens while
+PID 1 is authenticating the OS cryptex, before WindowServer or the Navi 21
+driver can be evaluated. Graphics integration remains the next stage after
+the base system reaches a shell.
 
 ## GPU stage: public installation command pending physical evidence
 
