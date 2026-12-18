@@ -209,7 +209,10 @@ requires the already completed `assembly/work/build.json`, the HAO exported
 EFI and an identical EFI partition inside the named file image. It changes
 only `boot-args` in those two EFI copies, records the new EFI manifest, runs
 OpenCore validation and emits `final-evidence.json`. The ADATA and the
-working Tahoe EFI are not targets.
+working Tahoe EFI are not targets. On Tahoe `25G429`, `hdiutil` may list only
+the image partitions; the finalizer accepts them only when they identify one
+unambiguous virtual whole disk. The earlier attempt with `c9b1264` stopped
+at this check before mounting the EFI or changing the image.
 
 ```zsh
 (

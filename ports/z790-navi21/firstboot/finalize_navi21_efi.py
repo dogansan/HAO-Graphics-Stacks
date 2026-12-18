@@ -46,6 +46,19 @@ def plist(*args):
     return plistlib.loads(command(*args))
 
 
+def attached_whole(entities):
+    """Find the virtual whole disk even when hdiutil lists only its slices."""
+    entries = [row.get("dev-entry") or "" for row in entities]
+    wholes = [entry for entry in entries if re.fullmatch(r"/dev/disk\d+", entry)]
+    candidates = {match.group(1) for entry in entries
+                  if (match := re.match(r"(/dev/disk\d+)s\d+$", entry))}
+    if len(wholes) == 1 and (not candidates or candidates == set(wholes)):
+        return wholes[0]
+    if not wholes and len(candidates) == 1:
+        return candidates.pop()
+    fail(f"Expected exactly one virtual whole disk; hdiutil returned {entries}")
+
+
 def substantive_files(root):
     result = {}
     for path in root.rglob("*"):
@@ -143,15 +156,7 @@ def main():
     try:
         attached = plist("/usr/bin/hdiutil", "attach", "-imagekey",
                          "diskimage-class=CRawDiskImage", "-nomount", "-plist", image)
-        wholes = [row.get("dev-entry") for row in attached.get("system-entities", [])
-                  if re.fullmatch(r"/dev/disk\d+", row.get("dev-entry", ""))]
-        if len(wholes) != 1:
-            candidates = {match.group() for row in attached.get("system-entities", [])
-                          if (match := re.match(r"/dev/disk\d+", row.get("dev-entry", "")))}
-            if len(candidates) == 1:
-                whole = candidates.pop()
-            fail("Expected exactly one attached device for the file image")
-        whole = wholes[0]
+        whole = attached_whole(attached.get("system-entities", []))
         esp = whole + "s1"
         info = plist("/usr/sbin/diskutil", "info", "-plist", esp)
         if (info.get("ParentWholeDisk") != Path(whole).name or info.get("Content") != "EFI"
