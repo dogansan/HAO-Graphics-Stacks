@@ -6,16 +6,17 @@ This page inventories the first-boot source and its checks.
 ## Installation status and next owner
 
 Dogansan reports that the final file image and matching EFI passed the local
-builder checks, and that the read-only ADATA preflight passed. The guarded
-whole-disk transfer is now the next action. No completed physical transfer or
-Z790 boot has been reported.
+builder checks, the read-only ADATA preflight passed, and the guarded
+whole-disk transfer completed with matching physical readback and 428
+byte-identical EFI files. The [sanitized transfer report](physical-transfer-reported-20261218.json)
+records the result. The first Z790 boot is now the next action.
 
 | Stage | Status | Next action |
 | --- | --- | --- |
 | Apple inputs, sanitized/private EFI checks, ADATA target | Dogansan reported matching hashes for the 26B131 IPSW, 25G342 installer and KDK; the EFI and source audits passed. The ADATA backup archive has a reported SHA-256. | No repeat inventory or new download requested. Keep the existing Tahoe boot path and ADATA unchanged. |
 | HAO input production | Dogansan reports **25 of 25 core rows present**, zero hash mismatches, zero X299-bound repair inputs, and a passing Z790 binding self-test. KDK, `fl` and PatcherSupportPkg also passed staging. | [Reported repair hashes](kernel-repair-report-20261218.json) are checked against his local files by the final builder. |
 | Z790 image and final EFI | Dogansan's `final-3` report records a 100 GiB image, final BootKC, binder and generated EFI; the [exact JSON he sent](final-evidence-reported-20261218.json) has SHA-256 `9ff0dbb35f12c6a6e008167a9b1632298e9de3dbf9fbc9b93c82fc96847469ba`. The staged local kit made with 13 X299-substitute rows remains **not installable**. | Rehash the actual image and bound EFI on his Tahoe host before any ADATA write; the JSON alone does not prove a disk or GPU result. |
-| Physical test | Read-only ADATA preflight reported passed; physical write and boot not yet reported. | Follow the [guarded ADATA transfer](../BUILD-PATH.md#write-the-final-image-to-the-dedicated-adata). The generated EFI contains `-radvesa` by default; the tester may remove it from a copy for a normal-graphics first attempt. Neither path proves Navi 21 acceleration. |
+| Physical test | ADATA transfer, 100 GiB readback, APFS growth and 428-file EFI comparison reported passed; boot not yet attempted. | Follow the [first physical boot procedure](../BUILD-PATH.md#first-physical-z790-boot). The generated EFI contains `-radvesa` by default; the tester may remove it from a copy for a normal-graphics first attempt. Neither path proves Navi 21 acceleration. |
 
 The target image is **100 GiB**. Any larger free-space figure in a build
 launcher refers to temporary space on the Tahoe build host. There is no
@@ -46,7 +47,8 @@ He then produced the [three Z790 kernel repairs](kernel-repair-report-20261218.j
 and reported a passing binding self-test. The bootstrap image itself cannot
 boot. His separate [`final-3` report](final-evidence-reported-20261218.json)
 records the completed 100 GiB file image, final BootKC and EFI checks.
-**The image has not been independently read here; no VM Finder, physical boot,
+Dogansan then reported a complete [physical ADATA transfer](physical-transfer-reported-20261218.json)
+with full readback and matching installed EFI. **No VM Finder, physical boot,
 RX 6800 XT display output or acceleration is verified.**
 
 The generated EFI includes `-radvesa` as a software-framebuffer baseline.
@@ -65,6 +67,7 @@ establish working RX 6800 XT acceleration. The separate
 | --- | --- |
 | [`manifest.json`](manifest.json) | SHA-256 lock for every file in this public first-boot handoff; `tools/verify_repo.py` checks it. |
 | [`final-evidence-reported-20261218.json`](final-evidence-reported-20261218.json) | Exact file-image report received from dogansan for the completed `final-3` run. It records local hashes; it is not a physical boot report. |
+| [`physical-transfer-reported-20261218.json`](physical-transfer-reported-20261218.json) | Sanitized report of the completed ADATA transfer, full readback, APFS growth and exact installed EFI comparison. No first boot has occurred. |
 | [`inspect_adata_write.py`](inspect_adata_write.py) | Read-only check of the actual final image, companion BootKC and EFI files, backup and current ADATA target identity before preparing a whole-disk transfer. |
 | [`write_adata.py`](write_adata.py) | Guarded whole-disk transfer of the checked `final-3` image to the dedicated ADATA SU630. It requires the serial fingerprint from the passing read-only check, verifies the image while writing and reads back the physical disk before relocating GPT, growing APFS and comparing the installed EFI. Every old ADATA partition is erased. |
 | [`INPUT-PRODUCTION.md`](INPUT-PRODUCTION.md) | Dependency-ordered source and input checklist. It records each producer result, the three BootKC-dependent rows, the now-resolved hash mismatches and the installation stop point. |

@@ -1,0 +1,15 @@
+{
+  "status": "physical transfer reported complete; first boot not tested",
+  "source": "dogansan's Tahoe-host terminal output",
+  "target_model": "ADATA SU630",
+  "target_bytes": 240057409536,
+  "image_bytes": 107374182400,
+  "image_sha256": "0bfe999144168dcbf3dff14daf260c9aaf0ef4cc32c68d8679eeb6020e9aacc6",
+  "physical_readback_bytes": 107374182400,
+  "physical_readback_sha256": "0bfe999144168dcbf3dff14daf260c9aaf0ef4cc32c68d8679eeb6020e9aacc6",
+  "gpt_relocated_to_bytes": 240057409536,
+  "apfs_capacity_bytes": 239847653376,
+  "disk_verification": "diskutil verifyDisk and APFS storage check exited successfully",
+  "installed_efi": "428 substantive files byte-identical to final image EFI",
+  "physical_boot": "not attempted"
+}

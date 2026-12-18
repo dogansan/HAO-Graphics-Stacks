@@ -818,14 +818,18 @@ present** and zero mismatches. His `final-3` run then reported a completed
 received](final-evidence-reported-20261218.json) matches his pasted fields
 and has SHA-256 `9ff0dbb35f12c6a6e008167a9b1632298e9de3dbf9fbc9b93c82fc96847469ba`.
 The image itself remains on his Tahoe host and has not been read here. His
-fresh `diskutil` output identifies the intended ADATA SU630 as an internal,
-physical 240,057,409,536-byte SATA SSD with 512-byte sectors, currently
-`disk2`; that number must be resolved again at transfer time. Its old Windows
-and Ubuntu partitions are still present. Dogansan reports that the
+fresh `diskutil` output identified the intended ADATA SU630 as an internal,
+physical 240,057,409,536-byte SATA SSD with 512-byte sectors, then `disk2`.
+Its old Windows and Ubuntu partitions were present before transfer. Dogansan
+reports that the
 [read-only ADATA preflight](../BUILD-PATH.md#read-only-adata-write-preflight-on-dogansans-tahoe-host)
 passed, including the image and backup hashes and separate physical source
 disks. The [guarded whole-disk transfer](../BUILD-PATH.md#write-the-final-image-to-the-dedicated-adata)
-is next. No Finder boot or physical Z790 result exists yet.
+then completed: 100 GiB written and read back with the expected SHA-256,
+GPT relocated to the 240,057,409,536-byte drive, APFS expanded to
+239,847,653,376 bytes, and all 428 substantive EFI files compared equal.
+The [sanitized report](physical-transfer-reported-20261218.json) records
+these Tahoe-host results. No Finder boot or RX 6800 XT display result exists yet.
 
 Relevant upstream source: [HAO input preparation](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/docs/inputs.md),
 [Intel donor extraction](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/pipeline/unpack/README.md),

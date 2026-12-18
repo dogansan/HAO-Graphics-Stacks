@@ -41,13 +41,16 @@ updated with the [guarded target-data sync](firstboot/INPUT-PRODUCTION.md#final-
 The public source patch and plan passed offline checks here. These are
 distinct checks: neither is a boot test.
 
-**A final file image and EFI are reported. Dogansan's subsequent read-only
-preflight rehashed the image and backup successfully; no physical desktop or
-RX 6800 XT acceleration is verified yet.**
+**A final file image, EFI and physical ADATA transfer are reported.
+Dogansan's read-only preflight rehashed the image and backup; the physical
+writer then rechecked both, wrote and read back 100 GiB, relocated GPT,
+grew APFS and compared 428 installed EFI files. No physical boot, desktop
+or RX 6800 XT acceleration is verified yet.** See the
+[sanitized transfer report](firstboot/physical-transfer-reported-20261218.json).
 The 100 GiB bootstrap image is intentionally nonbootable. The dedicated
 `/Volumes/HAOIMG` NVMe APFS volume is a **file-build workspace**. The
 240.1 GB ADATA SU630 is the separate, backed-up whole-disk target. Its physical
-write has not yet been reported.
+write is reported complete; a first boot has not been reported.
 
 ## Start from a working Tahoe installation on this board
 
@@ -59,7 +62,7 @@ write has not yet been reported.
 | 4. Link a Z790 bootstrap BootKC | Nonbootable 100 GiB file image, kit and build records, BootKC SHA-256. Completed on dogansan's Tahoe host; [reported evidence](firstboot/bootstrap-report-20261217.json). | [Single guarded bootstrap command](firstboot/INPUT-PRODUCTION.md#ninth-run-build-and-record-the-nonbootable-z790-bootkc). |
 | 5. Derive and register the three kernel repairs | `complete-profile`, `commpage-kext`, `build-repairs` and `repair-binding profile` used the measured Z790 collection and staged 25G342 KDK. Dogansan reports all three exact hashes and a passing binding self-test. | [Guarded producer](firstboot/produce_z790_kernel_repairs.py), [reported hashes](firstboot/kernel-repair-report-20261218.json), and [HAO recipe source](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/tools/kernel-fixes/README.md). |
 | 6. Assemble and qualify the final image | Dogansan reports that `final-3` passed the 25 input rows, final BootKC binding, OpenCore configuration, EFI manifest and image hash. | [Guarded final builder](firstboot/build_z790_final.py), [reported final evidence](firstboot/final-evidence-reported-20261218.json) and [correction after `final-1`](firstboot/INPUT-PRODUCTION.md#final-1-z790-target-data-correction). The four optional cache patches were skipped. |
-| 7. Physical boot and graphics | Only after a bootable image and matching EFI are checked, identify the whole ADATA by model, serial and capacity and verify its backup. The generated EFI includes `-radvesa`; the tester may try a validated copy without that flag first and retain the original as fallback. Qualify visible DisplayPort output first, then Navi 21 acceleration and RenderBox. | [Physical and GPU gates](../../stacks/NAVI21-Z790-HAO-TEST.md) and [Navi 21 inventory](../../stacks/NAVI21.md). Removing `-radvesa` is a test of the normal graphics path, not evidence of acceleration. |
+| 7. Physical boot and graphics | The whole ADATA transfer and exact EFI comparison are reported complete. The generated EFI includes `-radvesa`; the tester may try a validated copy without that flag first and retain the original as fallback. Qualify visible DisplayPort output first, then Navi 21 acceleration and RenderBox. | [First physical boot](#first-physical-z790-boot), [physical and GPU gates](../../stacks/NAVI21-Z790-HAO-TEST.md) and [Navi 21 inventory](../../stacks/NAVI21.md). Removing `-radvesa` is a test of the normal graphics path, not evidence of acceleration. |
 
 ## Rebuild from a verified store
 
@@ -153,6 +156,40 @@ The transferred EFI retains the validated `-radvesa` baseline. Before the
 first boot, dogansan may make a separately validated copy without that flag
 to try the normal Navi 21 path, keeping the generated EFI available as a
 fallback. The physical transfer alone does not establish GPU acceleration.
+
+## First physical Z790 boot
+
+Dogansan reports that the 100 GiB physical readback, GPT relocation, APFS
+growth and 428-file installed EFI comparison all passed. Keep the existing
+Tahoe boot drive and its EFI as the known-good fallback. Do not change the
+default firmware boot order or erase another disk. The first boot checks the
+base HAO `26B131` system; the separate Navi 21 userspace overlay and RenderBox
+work are later graphics steps, so visible output is not proof of acceleration.
+
+1. Connect the Samsung display to the RX 6800 XT by DisplayPort and use wired
+   I226-V Ethernet. Keep the BE200 disabled in BIOS for this first candidate.
+2. Leave the transferred, byte-verified ADATA EFI unchanged for the safest
+   baseline (`-radvesa`). Use the firmware's **one-time boot menu** to select
+   the ADATA's UEFI/OpenCore entry, then select Golden Gate on the ADATA in
+   OpenCore. If several macOS entries look indistinguishable, stop rather than
+   selecting another production installation by guesswork.
+3. Record whether OpenCore appears, whether verbose boot reaches login, and
+   whether Finder and the DisplayPort image are visible. If the screen goes
+   black or the machine stops, photograph the last visible lines, wait a few
+   minutes, then use the unchanged Tahoe boot path to recover. Do not edit the
+   Tahoe EFI or run the whole-disk writer again as a boot fix.
+4. On a visible Golden Gate desktop, run `sw_vers`,
+   `system_profiler SPDisplaysDataType`, and
+   `ioreg -w0 -l -rc IOAccelerator` and report the output privately. This
+   first `-radvesa` boot establishes the base system and DisplayPort path;
+   Metal/compute readback and RenderBox remain separate qualification gates.
+
+Dogansan may instead try a normal-graphics first boot after copying the
+byte-verified EFI, removing only `-radvesa` from the copy, validating its
+`config.plist` with his pinned OpenCore 1.0.5 `ocvalidate`, and retaining the
+original config for restoration from Tahoe. The copy's hash will differ from
+the original EFI manifest; record it. This option tests the normal path but
+does not install the unfinished Navi 21 overlay or establish acceleration.
 
 The chronological reports, hash investigations and superseded attempts are
 retained in [the evidence log](firstboot/INPUT-PRODUCTION.md). They explain

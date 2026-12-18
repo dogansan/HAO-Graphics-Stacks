@@ -1,7 +1,7 @@
 {
   "files": {
-    "INPUT-PRODUCTION.md": "21dad7d628a3e47904e178512c82039b60b50af63dc46a5dfe47e73fc90c2db4",
-    "README.md": "c64052acc08a39dbf495d81b049309b251a27b489bd4ac1d576d647723be7759",
+    "INPUT-PRODUCTION.md": "745583846360119c33357247e2686fc2ca157f26a5b4e0df82dcba52b9e0f83a",
+    "README.md": "62ead49ae007d7b2d03504c3137a6226f3f1111cb8e1e1c65b5d2345f5858199",
     "activate_fl_variant.py": "d72779757436dca6f377e728c86028bb9e87ac36a05ad9fa21cf15bf5e64c5f8",
     "activate_verified_variants.py": "8fedccb06ebd08b86ed86524f8707dbc73c14122ed807fb0498ad9c2c00886e5",
     "activate_x299_runtime_variant.py": "3423e11fec6e903a8bd8e4b07f8825df8fec431c00cdd5880370a42d3aca272e",
@@ -23,6 +23,7 @@
     "make_gg_candidate.py": "891333309f9cfff7488898ccf30b1a8c2c01ae82b7f1a2990ed7dff296ef11ae",
     "normalize_stage_row_paths.py": "bd04bcc62ff3b85bc5f520660bebf74817b58ca7a81cd62d4ec5cd90bbd395e6",
     "personalize_z790_efi.py": "9388827f9dade4dde5a1099ca281798963258e68477fdc62ac356a668e8e560a",
+    "physical-transfer-reported-20261218.json": "6cb34e2c6ccb7e69548f36bd9ca8b8f5d16fbb44221adea5d3eaee489be96093",
     "produce_builder_support.py": "c98b8089960e31ea4ee5204220b036baf937a81e9b2e027edf84bbdb056fcc44",
     "produce_hao_helpers.py": "611e601ba87ce357649b41fdd99e361543c3dd4093be27c55c1007aa35fab904",
     "produce_runtime_support.py": "7d57eea4725fafaf9312eca953b45f359915533908f9861187c21a60b9187f59",
