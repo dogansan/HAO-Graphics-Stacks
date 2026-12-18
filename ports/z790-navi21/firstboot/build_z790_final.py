@@ -104,7 +104,7 @@ def verify_final(assembly, kit, record):
     try:
         gate["check"](efi_root)
     except (ValueError, KeyError, FileNotFoundError) as error:
-        fail(f"Final Z790 EFI is missing CryptexFixup or -crypt_force_avx: {error}")
+        fail(f"Final Z790 EFI is missing CryptexFixup, -crypt_force_avx or -v: {error}")
     if parsed["PlatformInfo"]["Generic"]["SystemProductName"] != "MacPro7,1":
         fail("Image-generated EFI uses another SMBIOS")
     args = parsed["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]["boot-args"]
@@ -177,7 +177,7 @@ def main():
     try:
         gate["check"](reference)
     except (ValueError, KeyError, FileNotFoundError) as error:
-        fail(f"Private Z790 reference EFI is missing CryptexFixup or -crypt_force_avx: {error}")
+        fail(f"Private Z790 reference EFI is missing CryptexFixup, -crypt_force_avx or -v: {error}")
     patch_set = [line for line in (hao / "pipeline/sets/z790_navi21.txt").read_text().splitlines()
                  if line and not line.startswith("#")]
     if tuple(patch_set) != EXPECTED_SET:

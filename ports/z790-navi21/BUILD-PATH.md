@@ -12,7 +12,7 @@ Z790 Dark Hero, i5-14600K and Gigabyte RX 6800 XT port. It separates the
 Golden Gate `27.2.1 (26B131)`, using Tahoe `25G342` donor inputs and pinned
 HAO Patcher `b3367205d7244fb4289a186cb487fea3f3a40235`.
 
-**New builds start with the seven-kext EFI in [the first-boot procedure](firstboot/README.md#reproduce-the-offline-first-boot-check).** It installs pinned CryptexFixup 1.0.5 and `-crypt_force_avx` before the private reference is locked. The bootstrap and final builders reject a reference without both. The `final-3` six-kext image and its hashes below describe the already written ADATA only; they are not a template for rebuilding.
+**New builds start with the seven-kext EFI in [the first-boot procedure](firstboot/README.md#reproduce-the-offline-first-boot-check).** It installs pinned CryptexFixup 1.0.5 and sets `-crypt_force_avx` and diagnostic `-v` before the private reference is locked. The bootstrap and final builders reject a reference without these components. The `final-3` six-kext image and its hashes below describe the already written ADATA only; they are not a template for rebuilding.
 
 ## Verified state and boundary
 

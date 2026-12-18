@@ -40,7 +40,7 @@ must check their own ACPI, USB map, PCI paths and firmware settings.
 **Historical `final-3` result:** The source patch and HAO plan passed offline. A local
 422-file six-kext candidate made from dogansan's full sanitized Tahoe reference passed
 OpenCore 1.0.5 `ocvalidate`. That check did not establish that the cryptex kext was present.
-**Corrected source check:** A fresh 424-file candidate includes the pinned CryptexFixup 1.0.5 files, has `-crypt_force_avx`, passes the dedicated EFI gate and OpenCore 1.0.5 `ocvalidate`. The HAO configuration audit has zero untraced
+**Corrected source check:** A fresh 424-file candidate includes the pinned CryptexFixup 1.0.5 files, has `-crypt_force_avx` and `-v` from its initial build, passes the dedicated EFI gate and OpenCore 1.0.5 `ocvalidate`. The HAO configuration audit has zero untraced
 elements after 32 board-specific, explicitly provisional explanations and
 exact inventories for all seven kexts. A synthetic identity test
 showed that HAO's `board_reference` builder carries four private SMBIOS
@@ -90,7 +90,7 @@ ADATA needs the [EFI-only correction](CRYPTEX-EFI-TRIAL.md) first. Removing
 | [`assets/hao-runtime-26B131-5a7d3fc49758-public.tar.gz`](assets/hao-runtime-26B131-5a7d3fc49758-public.tar.gz), [`assets/HAO-RUNTIME-LICENSE.txt`](assets/HAO-RUNTIME-LICENSE.txt), [`runtime-support-variant.json`](runtime-support-variant.json) and [`activate_x299_runtime_variant.py`](activate_x299_runtime_variant.py) | Public, source-identified initial X299 Runtime variant and guarded Z790 reproduction. The archive has no completed Apple stubs or modified dyld. Its source, missing optional components and differences from HAO's unavailable release asset are recorded. The CodeID input is built from source on the Tahoe host. |
 | [`runtime-row-lines.txt`](runtime-row-lines.txt) and [`reconcile_runtime_and_native.py`](reconcile_runtime_and_native.py) | Exact X299 Runtime row hash inputs (paths, modes and SHA-256 values, without Apple bytes) and guarded metadata repair. The Runtime row passed on dogansan's host; the script now checks Finder files at every depth in the native donor. It refuses to alter file content, image, EFI or disk. |
 | [`make_gg_candidate.py`](make_gg_candidate.py) | Derive the seven-kext Golden Gate first-boot reference from a **local sanitized full Tahoe EFI** made by the [existing Z790 guide](../STEP-BY-STEP.md). Remove inherited BE200 spoof, old GPU injection, Tahoe kernel patches and stale NVRAM overrides. |
-| [`firstboot-config.plist`](firstboot-config.plist) | **Canonical corrected** sanitized config with CryptexFixup after Lilu and `-crypt_force_avx`; SHA-256 `725a37ac46869f28b39927f43ede71663872d4aed530e86b4d4be0955b6d7b07`. Dummy identifiers; no binaries. |
+| [`firstboot-config.plist`](firstboot-config.plist) | **Canonical corrected** sanitized config with CryptexFixup after Lilu, `-crypt_force_avx` and `-v`; SHA-256 `5561f53ec2d108a042191a145b3565eaf9762c1222cc5a346511f6f1fb8dfba4`. Dummy identifiers; no binaries. |
 | [`firstboot-config-final3-historical.plist`](firstboot-config-final3-historical.plist) | Historical six-kext `final-3` input, SHA-256 `0643beed4705fbf7d262ba36d215eabc44668ff88503c086e334e5502c60e669`. Do not use for a new build. |
 | [`prepare_cryptex_efi.py`](prepare_cryptex_efi.py) and [`CRYPTEX-EFI-TRIAL.md`](CRYPTEX-EFI-TRIAL.md) | Reproducible, EFI-only test against dogansan's actual final-3 config. The script stages a private config and the two hash-checked CryptexFixup 1.0.5 files from HAO's pinned OCLP source without modifying a disk. The guide covers the guarded two-file ADATA EFI change and one boot attempt. |
 | [`personalize_z790_efi.py`](personalize_z790_efi.py) | Locally copy only `SystemSerialNumber`, `MLB`, `SystemUUID` and `ROM` from the owner's working private EFI into a new private candidate. It refuses to overwrite an existing output. Never publish that output. |
@@ -150,7 +150,7 @@ shasum -a 256 "$Z790_WORK/gg-firstboot-sanitized/EFI/OC/config.plist"
   "$Z790_WORK/gg-firstboot-sanitized/EFI/OC/config.plist"
 ```
 
-The release archive must hash to `25041d94a0fe9a0261caf0ba89b36dfcb21682bf3c697a34bcaddc839576ab30`. The builder verifies the archive and both kext files before creating any candidate. For dogansan's inspected reference, the config SHA should equal `725a37ac46869f28b39927f43ede71663872d4aed530e86b4d4be0955b6d7b07`. Different hardware inputs require review, not a forced hash match.
+The release archive must hash to `25041d94a0fe9a0261caf0ba89b36dfcb21682bf3c697a34bcaddc839576ab30`. The builder verifies the archive and both kext files before creating any candidate. For dogansan's inspected reference, the config SHA should equal `5561f53ec2d108a042191a145b3565eaf9762c1222cc5a346511f6f1fb8dfba4`. Different hardware inputs require review, not a forced hash match.
 The helper rejects non-placeholder identities in its source.
 
 The owner's real identifiers are inserted **only on that owner's Mac**. Use

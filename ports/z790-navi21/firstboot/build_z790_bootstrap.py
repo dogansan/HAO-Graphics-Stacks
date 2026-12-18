@@ -186,7 +186,7 @@ def main():
     try:
         gate["check"](Path(path))
     except (ValueError, KeyError, FileNotFoundError) as error:
-        fail(f"Private Z790 reference EFI is missing CryptexFixup or -crypt_force_avx: {error}")
+        fail(f"Private Z790 reference EFI is missing CryptexFixup, -crypt_force_avx or -v: {error}")
 
     root = build_volume / ("z790-hao-bootstrap-26B131" + ("-" + args.attempt if args.attempt else ""))
     if root.exists():

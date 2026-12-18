@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Require the pinned CryptexFixup bundle and AVX2 boot argument in a Z790 EFI."""
+"""Require pinned CryptexFixup, AVX2 activation and verbose first boot in a Z790 EFI."""
 
 import argparse
 import hashlib
@@ -31,6 +31,8 @@ def check(root: Path) -> None:
     args = config["NVRAM"]["Add"][APPLE_GUID]["boot-args"].split()
     if args.count("-crypt_force_avx") != 1:
         raise ValueError("Expected exactly one -crypt_force_avx boot argument")
+    if args.count("-v") != 1:
+        raise ValueError("Expected exactly one -v boot argument for first-boot diagnosis")
     bundle = root / "EFI/OC/Kexts/CryptexFixup.kext"
     for relative, expected in FILES.items():
         path = bundle / relative

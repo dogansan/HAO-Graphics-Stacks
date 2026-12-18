@@ -159,7 +159,7 @@ def main() -> None:
     add[APPLE_GUID]["csr-active-config"] = bytes.fromhex("03080000")
     add[APPLE_GUID]["boot-args"] = (
         "keepsyms=1 -lilubetaall -vsmcbeta -wegbeta -no_compat_check "
-        "ipc_control_port_options=0 -radvesa -crypt_force_avx"
+        "ipc_control_port_options=0 -radvesa -crypt_force_avx -v"
     )
     config_path.write_bytes(plistlib.dumps(config, sort_keys=False))
     files = {
