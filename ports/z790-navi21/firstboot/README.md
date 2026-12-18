@@ -5,17 +5,17 @@ This page inventories the first-boot source and its checks.
 
 ## Installation status and next owner
 
-**Do not erase the ADATA yet.** Dogansan reports that the final file image
-and matching EFI passed the local builder checks. The next action is a
-read-only check of the actual image, backup and freshly identified ADATA
-before a guarded whole-disk transfer. No physical Z790 boot is verified.
+Dogansan reports that the final file image and matching EFI passed the local
+builder checks, and that the read-only ADATA preflight passed. The guarded
+whole-disk transfer is now the next action. No completed physical transfer or
+Z790 boot has been reported.
 
 | Stage | Status | Next action |
 | --- | --- | --- |
 | Apple inputs, sanitized/private EFI checks, ADATA target | Dogansan reported matching hashes for the 26B131 IPSW, 25G342 installer and KDK; the EFI and source audits passed. The ADATA backup archive has a reported SHA-256. | No repeat inventory or new download requested. Keep the existing Tahoe boot path and ADATA unchanged. |
 | HAO input production | Dogansan reports **25 of 25 core rows present**, zero hash mismatches, zero X299-bound repair inputs, and a passing Z790 binding self-test. KDK, `fl` and PatcherSupportPkg also passed staging. | [Reported repair hashes](kernel-repair-report-20261218.json) are checked against his local files by the final builder. |
 | Z790 image and final EFI | Dogansan's `final-3` report records a 100 GiB image, final BootKC, binder and generated EFI; the [exact JSON he sent](final-evidence-reported-20261218.json) has SHA-256 `9ff0dbb35f12c6a6e008167a9b1632298e9de3dbf9fbc9b93c82fc96847469ba`. The staged local kit made with 13 X299-substitute rows remains **not installable**. | Rehash the actual image and bound EFI on his Tahoe host before any ADATA write; the JSON alone does not prove a disk or GPU result. |
-| Physical test | Not started. | Run the [read-only ADATA preflight](../BUILD-PATH.md#read-only-adata-write-preflight-on-dogansans-tahoe-host), then review its result before any whole-disk write. The generated EFI contains `-radvesa` by default; the tester may remove it from a copy for a normal-graphics first attempt. Neither path proves Navi 21 acceleration. |
+| Physical test | Read-only ADATA preflight reported passed; physical write and boot not yet reported. | Follow the [guarded ADATA transfer](../BUILD-PATH.md#write-the-final-image-to-the-dedicated-adata). The generated EFI contains `-radvesa` by default; the tester may remove it from a copy for a normal-graphics first attempt. Neither path proves Navi 21 acceleration. |
 
 The target image is **100 GiB**. Any larger free-space figure in a build
 launcher refers to temporary space on the Tahoe build host. There is no

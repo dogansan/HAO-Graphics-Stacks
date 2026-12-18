@@ -41,13 +41,13 @@ updated with the [guarded target-data sync](firstboot/INPUT-PRODUCTION.md#final-
 The public source patch and plan passed offline checks here. These are
 distinct checks: neither is a boot test.
 
-**A final file image and EFI are reported, but the image has not been read
-independently here; no physical desktop or RX 6800 XT acceleration is
-verified yet.**
+**A final file image and EFI are reported. Dogansan's subsequent read-only
+preflight rehashed the image and backup successfully; no physical desktop or
+RX 6800 XT acceleration is verified yet.**
 The 100 GiB bootstrap image is intentionally nonbootable. The dedicated
 `/Volumes/HAOIMG` NVMe APFS volume is a **file-build workspace**. The
-240.1 GB ADATA SU630 is the separate, backed-up *future* whole-disk target;
-no command in the current path writes it.
+240.1 GB ADATA SU630 is the separate, backed-up whole-disk target. Its physical
+write has not yet been reported.
 
 ## Start from a working Tahoe installation on this board
 
@@ -110,8 +110,14 @@ that the running Tahoe system, image and backup live on other physical disks.
 It prints the ADATA serial only as a SHA-256 fingerprint. The two large hashes
 may take time. It does not mount, unmount, erase, copy or alter any disk or EFI.
 Send the complete output privately for review. A passing result is a gate for
-preparing the guarded transfer, **not** a physical boot or GPU result; the
+the guarded transfer, **not** a physical boot or GPU result; the
 `diskN` identifier must be rediscovered again at write time.
+Dogansan reports that this check passed on his Tahoe host: the final image,
+backup and EFI-related hashes matched, and the system, image, EFI and backup
+were on separate physical disks from the ADATA. His copied output included an
+extra `safety_checks` field not emitted by this source; the writer therefore
+checks the critical files again before erasing. The raw drive serial and its
+fingerprint are not published here.
 
 ## Write the final image to the dedicated ADATA
 

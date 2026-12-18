@@ -821,9 +821,11 @@ The image itself remains on his Tahoe host and has not been read here. His
 fresh `diskutil` output identifies the intended ADATA SU630 as an internal,
 physical 240,057,409,536-byte SATA SSD with 512-byte sectors, currently
 `disk2`; that number must be resolved again at transfer time. Its old Windows
-and Ubuntu partitions are still present. The reported backup and current
-target identity, including the drive serial, must pass a read-only preflight
-before any whole-disk write. No Finder boot or physical Z790 result exists yet.
+and Ubuntu partitions are still present. Dogansan reports that the
+[read-only ADATA preflight](../BUILD-PATH.md#read-only-adata-write-preflight-on-dogansans-tahoe-host)
+passed, including the image and backup hashes and separate physical source
+disks. The [guarded whole-disk transfer](../BUILD-PATH.md#write-the-final-image-to-the-dedicated-adata)
+is next. No Finder boot or physical Z790 result exists yet.
 
 Relevant upstream source: [HAO input preparation](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/docs/inputs.md),
 [Intel donor extraction](https://github.com/lythka/hao-patcher/blob/b3367205d7244fb4289a186cb487fea3f3a40235/pipeline/unpack/README.md),
