@@ -7,7 +7,7 @@ his Samsung Odyssey G85SB at 3440 × 1440 over DisplayPort; Ethernet and
 System Settings work. System Profiler reports Metal 3 and the Navi 21
 accelerator appears in IORegistry, while shader compilation and GPU readback
 are still untested. Finder and Dock icons, glass
-rendering and Control Center do not yet work correctly. This is a reported
+rendering and Control Center did not yet work correctly at first desktop. This is a reported
 physical boot, **not** a qualified Metal shader/readback, RenderBox or filesystem result. A
 screenshot is not required for the next diagnostic step.
 
@@ -28,6 +28,39 @@ unverified on this Z790.
 The installed ADATA image and EFI are now a valuable working baseline. Keep
 them unchanged while collecting the first report. Do not copy X299 Radeon VII
 system binaries or its machine-bound snapshot scripts into this Z790 install.
+
+## December 19: physical post-boot trials reported by dogansan
+
+These are reports from his ADATA SU630, not changes to the public first-boot
+image. Keep the original XID `474` as a fallback and record each newer
+snapshot separately.
+
+| Trial | Active snapshot / result | Still open |
+| --- | --- | --- |
+| Desktop profile (`finder`, `dock`, `option`, `foundation`) | XID `7214`; Finder now navigates folders and opens apps | Finder and Dock icons remain white boxes |
+| Control Center interface set | XID `8304`; all 1,895 interface files matched the published SHA-256 manifest; panel opens and shows disabled Wi-Fi/Bluetooth controls | Menu bar Wi-Fi/Bluetooth symbols remain blank |
+| FAT and exFAT data-volume trials | An `msdos` EFI volume auto-mounted after reboot; one exFAT test volume passed read/write, readback and eject | FAT16 versus FAT32 and exFAT auto-mount need separately identified test volumes; NTFS and extFS untested |
+| RX 6800 XT RenderBox capability probe | `framebufferRead=no`, explicit-copy `0/256` mismatches, native-framebuffer `256/256` mismatches | No Navi 21 RenderBox adapter installed or qualified |
+
+For the desktop trial, dogansan used an Apple-signed Tahoe **25G342**
+`iconservicesagent` (SHA-256
+`56f6dcb532ad166f918378b2acbb7c227dc86b666bab4ca0233d69ec7cca80dd`)
+and locally adapted the X299 preparation tools. This differs from the X299
+25G422 donor pin below; the two machine-specific input sets must not be
+silently interchanged. The Control Center trial used the public
+`hao-runtime-26B131-497f12609b76-fold-witness-public.tar.gz` archive
+(SHA-256 `bbf6d6674ec20895a9fa7253973e9fd327b558d39ff16320f3b9a7f0fdd69070`)
+and checked all 1,895 files against
+`evidence/controlcenter-if-merged-26B131-sha256.json`. The FAT trial applied
+`FSKit/msdosUseFSKitModule=false`, `DiskArbitration/FSKitModulesProbe=false`
+and `DAMountMethod=kext` on Data with transaction receipts and a restore
+path. It did not qualify Windows or Linux filesystem drivers.
+
+The probe is a direct physical Navi 21 measurement: an explicit destination
+copy works in this 256-pixel test while the native framebuffer read does not.
+It justifies **testing** the X299 destination-copy mechanism on Navi 21; it
+does not validate the full X299 RenderBox hook, shader specializations,
+ASTC/Weather handling or global process activation.
 
 **Do the remaining fix development and physical tests while booted into the
 working Golden Gate installation on the ADATA.** The Tahoe host was used to
@@ -123,18 +156,19 @@ result.
 
 Do not erase or reformat the temporarily disconnected NVMe drives. Reconnect
 one at a time after a shutdown and a recorded rollback point. APFS/HFS+ are
-the first baseline. **The FAT fixes are required before the RenderBox
-trial:** adapt and qualify FAT16 and FAT32 auto-mount, then exFAT, each with
-a separate result. The [X299 filesystem record](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/DECEMBER-9-FILESYSTEMS.md)
+the first baseline. Qualify FAT16 and FAT32 auto-mount, then exFAT, each with
+a separately identified test volume and result. The [X299 filesystem record](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/DECEMBER-9-FILESYSTEMS.md)
 describes the combined FSKit/DiskArbitration trial and a host-specific exFAT
 `fstab` edit. Those exact scripts include X299 state and volume identities,
 so they require adaptation and fresh checks on Z790. After the FAT family,
 test Windows NTFS and Linux extFS separately. On X299 they used separately
 licensed Paragon drivers and a matching AuxKC; those binaries and licenses
 are not part of this repository. Do not treat their presence on a connected
-drive as proof that Golden Gate can mount them.
+drive as proof that Golden Gate can mount them. The reported `msdos` EFI
+auto-mount and exFAT read/write trial are enough to continue with a separate
+RenderBox snapshot; they do not finish FAT16, FAT32 or exFAT qualification.
 
-## 4. Adapt RenderBox for Navi 21 after the other fixes
+## 4. Adapt RenderBox for Navi 21 in guarded trials
 
 Treat the remaining Liquid Glass, widgets, dynamic application icons and
 other RenderBox defects as one later, separately reversible workstream. KGP
@@ -149,3 +183,33 @@ failing native path is the gate for the destination-copy workaround. Do not
 install Radeon VII binaries unchanged on Navi 21. Record widgets, dynamic
 icons, menu bar graphics and System Settings separately before calling the
 RX 6800 candidate qualified.
+
+Dogansan's RX 6800 XT passed that probe gate. For the first candidate, use
+the matching **26B131** RenderBox framework and shader resources from his
+Golden Gate build, adapt the device guard to his exact Metal device name,
+and inspect the shader-specialization names, texture bindings and fallback
+behavior before installation. The public X299 `prepare.py` is tied to a
+pinned cache UUID and hashes; it will not by itself build a Z790 candidate.
+The X299 `StatusRenderBoxFix-SettingsSkip-20261216.m` also contains
+Radeon VII name checks and host-specific process exclusions. It is source
+for review, not a file to deploy unchanged.
+
+Start with `iconservicesagent` only on a separate ADATA snapshot. Verify that
+the adapter loads in that process, count successful destination-copy draws,
+and compare fresh Finder/Dock icons with the pretrial state. Only after a
+passing narrow trial should Control Center and MenuBarAgent be tested, then
+Dock/widgets. Keep System Settings outside the first global activation test:
+the X299 Settings-specific exclusion was a later responsiveness fix, not an
+established Z790 result. Preserve XID `8304` and its rollback throughout.
+Record the exact local source diff, framework/helper hashes, validation,
+snapshot ID and observed output before publishing a Navi 21 candidate.
+
+If fresh icon renders become correct but older icons stay white, adapt the
+[X299 per-user icon-cache recovery](https://github.com/kgp-macPro/HAO-X299/tree/main/tools/icon-cache)
+to the Z790 helper identity and backup location. That tool first preserves
+the existing IconServices and Dock icon caches, then restarts those services
+and verifies that Dock pins survive. Its unmodified script checks for the
+X299 `rbfix.dylib` and stores backups under an X299-named path, so it is not
+a ready Z790 command. Do not reset the whole Dock or discard its preferences
+merely to remove cached placeholders. If fresh icons are still white, fix
+the RenderBox path before rebuilding either cache.

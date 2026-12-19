@@ -2,8 +2,9 @@
 
 **Z790 first desktop reached:** Dogansan reports booting the Navi 21 image
 on the ADATA SU630 with visible RX 6800 XT output, Ethernet and working
-System Settings. Finder/Dock icons, glass rendering and Control Center still
-need work. Follow the [current build record](../ports/z790-navi21/BUILD.md)
+System Settings. Subsequent ADATA snapshots restored Finder navigation and
+the Control Center panel; white icons, menu bar status images and glass
+rendering still need work. Follow the [current build record](../ports/z790-navi21/BUILD.md)
 and [post-boot plan](../ports/z790-navi21/POST-BOOT.md).
 
 For the proposed RX 6800 XT / Z790 physical collaboration, see the
@@ -170,11 +171,14 @@ build/navi21-renderbox-probe 'AMD Radeon RX 6800 XT'
 The probe compiled on our HAO X299. As a control run on our Radeon VII, it
 reported `explicit-copy mismatch=0/256` and
 `native-framebuffer mismatch=256/256`, with `framebufferRead=no`. This
-validates the probe against the known Radeon VII behavior; it is **not** an
-RX 6800 result. If Navi 21's native path matches, the Radeon VII destination
-copy workaround should remain disabled. If it does not, the RenderBox
-specializations, shader bindings and fallback behavior need Navi-specific
-testing before enabling an adapter.
+validates the probe against the known Radeon VII behavior. On December 19,
+dogansan ran the same read-only probe on the physical RX 6800 XT and reported
+`framebufferRead=no`, `explicit-copy mismatch=0/256` and
+`native-framebuffer mismatch=256/256`. This is evidence for testing the
+destination-copy mechanism on Navi 21. The RenderBox specializations, shader
+bindings, fallback behavior, process guards and icon-cache recovery still
+need Navi-specific qualification before enabling an adapter. See the
+[guarded post-boot trial sequence](../ports/z790-navi21/POST-BOOT.md#4-adapt-renderbox-for-navi-21-in-guarded-trials).
 
 The common `1002:73bf` donor personality covers the ordinary RX 6800,
 RX 6800 XT and RX 6900 XT in this first candidate. The `73af` RX 6900 XT
