@@ -367,13 +367,20 @@ this can take time but does not rebuild the image.
 
 The first two physical attempts and the `agdpmod=pikera` EFI change are
 recorded in the [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19).
-For the next attempt, apply the checked
-[Language Chooser EFI edit](firstboot/LANGUAGE-CHOOSER-EFI-TRIAL.md) to the
-ADATA config while retaining `agdpmod=pikera` and the same DisplayPort cable.
+The later `prev-lang:kbd` edit brought up the Language Chooser. After English
+was selected, it logged `Waiting for buddy to launch...` and remained at a
+spinner for more than ten minutes. Two SATA HDDs and another SATA SSD had been
+disconnected; mixed internal M.2 drives were still present. The supplied
+`launchd.log` belongs to the next boot and does not identify a blocked volume.
+For the next attempt, retain the already validated
+[Language Chooser EFI edit](firstboot/LANGUAGE-CHOOSER-EFI-TRIAL.md),
+`agdpmod=pikera` and the same DisplayPort cable. Do not stage the edit again
+on dogansan's already changed ADATA EFI.
 Shut down, temporarily disconnect or firmware-disable drives with Windows,
 Linux, FAT16, FAT32 or exFAT data partitions and external media of those
-types. Pure APFS/HFS+ data drives may remain connected. Then boot the ADATA
-once through the ASUS **F8 one-time firmware picker**. The ADATA's own FAT EFI partition must remain connected. Wait up
+types, including mixed internal M.2 drives. Pure APFS/HFS+ data drives may
+remain connected. Then boot the ADATA once through the ASUS **F8 one-time
+firmware picker**. The ADATA's own FAT EFI partition must remain connected. Wait up
 to ten minutes for Language Chooser, Setup Assistant or Finder. Do not reset
 NVRAM or alter the Samsung fallback EFI. Restore the other drives before
 returning to Tahoe. The EFI edit addresses the Language Chooser entry;

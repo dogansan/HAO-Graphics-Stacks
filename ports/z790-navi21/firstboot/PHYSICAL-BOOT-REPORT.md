@@ -2,6 +2,33 @@
 
 ## Navi 21 image physical boots: December 19
 
+**Language Chooser reached; setup still waiting after selection.** Dogansan
+reports that adding `prev-lang:kbd` to the ADATA EFI's `NVRAM/Delete` made the
+Language Chooser visible immediately. The installed config SHA-256 was
+`2f36308a56eaf120af626108c83383ff8681e7891b35eda0e1727ff84ed705f5`;
+OpenCore 1.0.5 `ocvalidate` reported no issues. DisplayPort on the RX 6800 XT
+remained visible. With two SATA HDDs and another SATA SSD disconnected, he
+selected English, but the spinner remained for more than ten minutes. His
+internal M.2 drives with Windows/Linux data partitions were still attached.
+
+The supplied `install.log` records `Language Chooser[362]: continue pressed`
+at 02:57:52, followed by state 9 and `Waiting for buddy to launch...`. It does
+not record a completed handoff to Setup Assistant. The supplied `launchd.log`
+starts at 03:11:18, the **next boot**, and ends before language selection on
+that attempt; its `msdos` and `exfat` service starts do not establish which
+filesystem, if any, blocked the first attempt. No graphics failure is reported
+at the chooser, but accelerated rendering has not yet been qualified.
+
+The next controlled boot needs only the ADATA plus any drives carrying APFS or
+HFS+ data volumes exclusively. Temporarily remove or disable the remaining
+mixed M.2 drives with Windows/Linux data partitions, then retry language
+selection with the same ADATA EFI and DisplayPort connection. Every bootable
+disk in this test has an EFI partition; ADATA's is FAT and must remain. The
+isolation concerns the **other drives and their data partitions**, not removal
+of ADATA's EFI. This is a diagnostic test based on the earlier X299 setup wait, not proof
+that a particular Z790 volume caused this wait. It does not rebuild or rewrite
+the image. Reconnect the other drives after the test before returning to Tahoe.
+
 Dogansan reports that the guarded 100 GiB `navi21-2` image transfer to his
 dedicated ADATA SU630 completed with image SHA-256
 `3824344b52dcfd872b1212c42a98e8106a79164aad6c866b6bddfb4c5a60f492`.

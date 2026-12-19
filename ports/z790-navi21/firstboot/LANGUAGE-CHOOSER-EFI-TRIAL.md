@@ -2,15 +2,23 @@
 
 The December 19 Navi 21 boot reached `SetupAssistantSpringboard` and showed
 Apple's progress bar. On X299, `-v` also gave way to the userspace `Installer
-Progress` bar. Clearing `prev-lang:kbd` let the Language Chooser appear. Only
-after selecting a language did a later setup wait end when other physical
-drives were isolated. The Z790 log
-starts the exFAT filesystem service, but does not prove a blocked mount.
+Progress` bar. Clearing `prev-lang:kbd` let the Language Chooser appear. On
+Z790, the first visible chooser attempt then stopped at `Waiting for buddy to
+launch...` after English was selected. The SATA HDDs and one SATA SSD were
+disconnected, but mixed M.2 drives remained. The supplied logs do not prove a
+blocked mount or identify a filesystem as the cause. On X299, a later setup
+wait ended when other physical drives were isolated.
 
 This procedure changes **one key in the ADATA EFI config** and then tests the
 ADATA with Windows/Linux and FAT/exFAT data drives disconnected or disabled. It leaves the
 100 GiB image, APFS volumes, and Samsung EFI unchanged. The ADATA's own EFI
 partition uses FAT and must remain connected.
+
+Dogansan has already applied this EFI edit and validated the installed config
+at SHA-256 `2f36308a56eaf120af626108c83383ff8681e7891b35eda0e1727ff84ed705f5`.
+For his next boot, keep that EFI unchanged and proceed directly to the
+physical isolation test below. The staging commands remain for someone who
+has not applied the edit yet.
 
 ## Stage and validate on dogansan's Tahoe system
 
@@ -75,7 +83,11 @@ Samsung EFI or reset NVRAM.
 ## One physical boot
 
 Shut down. Disconnect or firmware-disable drives with Windows, Linux,
-FAT16, FAT32 or exFAT data partitions and external media of those types.
+FAT16, FAT32 or exFAT data partitions and external media of those types. For
+the follow-up after the spinner stalled, this also includes the mixed internal
+M.2 drives; disconnecting only SATA HDDs and the other SATA SSD was
+insufficient. Power down before removing an M.2 drive. Do not remove the ADATA
+or its FAT EFI partition.
 Drives containing only APFS or HFS+ data volumes may stay connected. Leave
 the ADATA and the same RX 6800 XT DisplayPort cable connected.
 Select the ADATA once through the ASUS F8 picker. Wait up to ten minutes for
