@@ -60,8 +60,8 @@ and checksum check; hardware claims require a separate human review.
 | Intel HD Graphics 630 (`8086:5912`, Kaby Lake) | [litemint09's ProDesk source and test record](stacks/INTEL-IGPU.md#intel-hd-graphics-630-kaby-lake) | **Contributor-reported visible desktop** on one HP ProDesk with the HAO generic image, `26B131`; Metal render/compute qualification remains open. |
 | Intel HD Graphics 5500 (`8086:1616`, Broadwell) | [litemint09's Golden Gate walkthrough and hardware record](stacks/INTEL-IGPU.md#intel-hd-graphics-5500-broadwell) | **Contributor-reported boot** on an i5-5200U laptop through HAO generic software graphics; no HD 5500 acceleration demonstrated. |
 | Radeon VII | [Source and tested helper binaries](drivers/radeon-vii-26b131/README.md) and [full X299 build path](stacks/RADEON-VII.md) | **Physically tested** on our X299; local Apple Vega 20 driver inputs required. |
-| Polaris RX 560/570/580 (`67df`, `67ef`, `67ff`, `67e3`) | [X4000/Bronze donor and guarded RenderBox source candidate](stacks/POLARIS.md) | **Preliminary source candidate:** matching Tahoe kernel donors inspected; complete Polaris userspace and HAO image integration are still missing. No physical HAO result. |
-| RX Vega 56/64 (`1002:687f`, Vega 10) | [X5000/AMD10000 donor and guarded RenderBox source candidate](stacks/VEGA10.md) | **Preliminary source candidate:** matching Tahoe kernel donors inspected; complete Vega 10 userspace and HAO image integration are still missing. No physical HAO result. Radeon VII is a separate Vega 20 result. |
+| Polaris RX 560/570/580 (`67df`, `67ef`, `67ff`, `67e3`) | [Bronze/X4000 userspace and HAO role](stacks/POLARIS.md), [offline role procedure](docs/AMD-LEGACY-HAO-ROLE.md), guarded RenderBox source | **Offline candidate:** five-bundle userspace and HAO extensions role built and checked locally. A board-specific image, physical display, GPU acceleration and RenderBox remain untested. |
+| RX Vega 56/64 (`1002:687f`, Vega 10) | [X5000 userspace and HAO role](stacks/VEGA10.md), [offline role procedure](docs/AMD-LEGACY-HAO-ROLE.md), guarded RenderBox source | **Offline candidate:** five-bundle userspace and HAO extensions role built and checked locally. A board-specific image, physical display, GPU acceleration and RenderBox remain untested. Radeon VII is a separate Vega 20 result. |
 | RX 5700/5700 XT | [Apple Tahoe donor route](stacks/APPLE-DONOR.md) | Donor IDs inspected; these cards are **not HAO-tested**. |
 | RX 6800 XT (`1002:73bf`) on ASUS Z790 Dark Hero | [Integrated Navi 21 candidate and exact Z790 build](ports/z790-navi21/BUILD.md), [post-boot results](ports/z790-navi21/POST-BOOT.md), [RenderBox stages](ports/z790-navi21/RENDERBOX-TRIAL.md), [later qualification](evidence/navi21-z790-qualification-20261219.md) | **Contributor-reported physical graphics success:** DisplayPort and desktop; RenderBox icons, menu bar graphics and Liquid Glass; Metal render/compute readback and Geekbench 7 Metal; OpenCL compile/readback and Geekbench; accelerated OpenGL contexts; H.264/HEVC hardware encode probe frames. FAT/exFAT tests passed; licensed NTFS/extFS volumes mounted. Finder/Dock flicker can persist until reboot; long-uptime stability and a reproducible OpenCL/MPSGraph source package remain open. |
 | Other Navi 21 cards: RX 6800, RX 6900 XT, RX 6950 XT | [Shared PCI-gated RenderBox source candidate](stacks/NAVI21-SHARED-RENDERBOX.md) and [Navi 21 device-ID scope](stacks/NAVI21.md) | **Untested source candidate:** one guarded RenderBox source for effective IDs `73bf`, `73af`, `73a5`. It does not supply driver binding, an EFI or physical results for another card. |
@@ -74,10 +74,11 @@ and checksum check; hardware claims require a separate human review.
 1. If your card is Radeon VII, use its package with the matching
    [HAO-X299 build guide](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md)
    and your own Apple donor inputs.
-2. For another GPU, read its page as a **porting brief**. Obtain the pinned
-   upstream source and make the macOS 27.2.1 / HAO compatibility changes on a
-   separate, recoverable installation. This repository does not supply a
-   universal EFI or claim that upstream binaries boot Golden Gate.
+2. For Polaris or Vega 10, follow the [offline role procedure](docs/AMD-LEGACY-HAO-ROLE.md)
+   and your board's HAO image and EFI instructions. For another GPU, read its
+   page as a porting brief. Use a separate, recoverable installation. This
+   repository does not supply a universal EFI or claim that an offline role
+   boots Golden Gate.
 3. If you develop and physically test a card, send source, a reproducible
    build and a redacted [hardware report](CONTRIBUTING.md) by PR. After review,
    its exact card/build result can be listed under [tested](tested/README.md).

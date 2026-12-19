@@ -1,7 +1,7 @@
 # Polaris RX 560/570/580 on HAO Golden Gate `26B131`
 
-**Status: kernel-donor and RenderBox source candidates only; no complete
-Polaris userspace overlay or physical HAO result.** This is a starting point
+**Status: offline userspace and HAO extensions-role candidate; no complete
+HAO image or physical Polaris result.** This is a starting point
 for testers with exact effective PCI IDs `1002:67df`, `67ef`, `67ff` or
 `67e3`. The locally inspected Tahoe `25G342` KDK assigns `67df` to the
 Ellesmere accelerator and the other three IDs to Baffin. These IDs can occur
@@ -12,10 +12,11 @@ and any spoof before testing. See the [read-only KDK report](../evidence/amd-nav
 Polaris does **not** use the Navi 23/X6000 kernel path. The inspected KDK
 matches these IDs in `AMDRadeonX4000.kext`, `AMD9500Controller.kext` and
 `AMDRadeonX4000HWServices.kext`, with separate support dependencies. The
-Tahoe cache map contains `AMDMTLBronzeDriver` and the X4000 OpenGL library,
-but a matching, signed userspace overlay and HAO kernel integration have
-not yet been built or checked here. Therefore this page does **not** offer a
-bootable Polaris graphics stack.
+Tahoe cache map contains `AMDMTLBronzeDriver` and the X4000 OpenGL library.
+We built a matching five-bundle userspace overlay and an HAO extensions role
+offline from `25G342`, with exact hashes, signatures and dependency checks.
+The role has not been assembled into a full HAO image or booted on Polaris.
+Therefore this page does **not** offer a proven bootable graphics stack.
 
 ## Repeat the read-only donor check
 
@@ -30,6 +31,23 @@ python3 tools/amd_family_preflight.py \
 The report verifies the three matching kernel personalities, x86_64
 executables, support kexts and the controller's graphics-control dependency.
 It does not prove display, Metal or macOS 27 compatibility.
+
+## Build the local HAO candidate
+
+Follow the [shared offline build and role-binding procedure](../docs/AMD-LEGACY-HAO-ROLE.md)
+with `polaris-67xx`. It builds the Bronze/X4000 userspace files from the
+owner's matching `25G342` donor, packages them into a new HAO extensions
+role, and records the role in a *separate board-specific* HAO recipe. The
+[offline evidence](../evidence/polaris-userspace-hao-role-offline-25g342.json)
+records the locally built overlay and role hashes. Eight cache executables
+were added and seven existing signed files changed. The pinned extractor's
+Bronze image needed an exact, address-checked repair of 362 symbol-section
+indices before it passed structural checking. No Apple binary is in Git.
+
+The image builder must still verify X4000/AMD9500 kernel binding and the
+matching EFI; a physical tester must then check display output and GPU
+acceleration. The same role is a family-level input, while the EFI and HAO
+target remain board-specific.
 
 ## Separate RenderBox source candidate
 
@@ -59,9 +77,7 @@ recoverable IconServices-only snapshot. A separate status-host trial would
 follow only after the first result is understood. No RX 6800 XT or Radeon
 VII binary should be copied onto this family.
 
-**Next implementation gate:** identify and build the complete Polaris
-userspace set from the matching donor, including `AMDMTLBronzeDriver`,
-X4000 OpenGL, video and shared AMD dependencies; check every Mach-O subtype,
-signature and linked dependency; integrate the X4000/AMD9500 kernel inputs
-into a board-specific HAO image. Only then can physical testers determine
-whether RenderBox work is needed.
+**Next implementation gate:** build and audit a board-specific HAO image,
+verify X4000/AMD9500 collection binding, and obtain a physical display,
+shader/readback and RenderBox probe result. The offline role alone cannot
+establish any of those results.

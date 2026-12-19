@@ -15,3 +15,4 @@ EFI/
 donors/
 downloads/
 build/
+__pycache__/

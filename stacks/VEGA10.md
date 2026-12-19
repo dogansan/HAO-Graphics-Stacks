@@ -1,8 +1,8 @@
 # Radeon RX Vega 56/64 (`1002:687f`) on HAO Golden Gate `26B131`
 
-**Status: Tahoe kernel-donor and guarded RenderBox source candidate only.**
-There is no complete Vega 10 userspace overlay, board-specific HAO image or
-physical Golden Gate result here. Radeon VII is Vega 20 and has a separate
+**Status: offline userspace and HAO extensions-role candidate.**
+There is no complete board-specific HAO image or physical Golden Gate
+result here. Radeon VII is Vega 20 and has a separate
 physical [X299 result](RADEON-VII.md); that result does not qualify Vega 10.
 Check the card's original and effective PCI IDs and revision before using
 this page. Other Vega 10 IDs are outside this first candidate.
@@ -23,10 +23,20 @@ python3 tools/amd_family_preflight.py \
 ```
 
 The Tahoe cache map also names `AMDRadeonX5000MTLDriver`,
-`AMDRadeonX5000Shared`, X5000 OpenGL and video components. Their required
-dependencies, executable subtypes and signatures have **not** been assembled
-into a Vega 10 userspace candidate. An ID match or KDK pass does not prove a
-bootable driver or accelerated display.
+`AMDRadeonX5000Shared`, X5000 OpenGL and video components. A local `25G342`
+five-bundle userspace overlay and HAO extensions role now pass exact-hash,
+subtype, signature and AMD dependency checks. An ID match and offline package
+still do not prove a bootable driver or accelerated display.
+
+## Build the local HAO candidate
+
+Follow the [shared offline build and role-binding procedure](../docs/AMD-LEGACY-HAO-ROLE.md)
+with `vega10-687f`. The [offline evidence](../evidence/vega10-userspace-hao-role-offline-25g342.json)
+records the built overlay and HAO role hashes. The role changes eight added
+cache executables and seven existing signed files relative to the stock
+Tahoe role. It can be selected in a separate board-specific HAO recipe;
+its X5000/AMD10000 kernel binding, EFI and physical output remain to be
+tested. No Apple binary is distributed here.
 
 ## Guarded RenderBox source
 
@@ -51,6 +61,6 @@ exact Metal device name. If the measured path needs destination copy, try
 an IconServices-only source build on a separate snapshot before broadening
 to status-item and Dock hosts.
 
-**Next implementation gate:** complete the X5000 userspace overlay and HAO
-kernel binding for Vega 10, prove physical display and shader/readback, then
-qualify any RenderBox change on that card.
+**Next implementation gate:** build and audit a board-specific HAO image,
+verify X5000/AMD10000 collection binding and physical display, then measure
+shader/readback and qualify any RenderBox change on that card.

@@ -1,0 +1,73 @@
+{
+  "bronze_symbol_repair": {
+    "sha256_after": "bf3fa0ba413c754e71bef97b0a4c8b1c6cb0c187d6a2d52b7a257e86ec20def4",
+    "symbols_reindexed": 362
+  },
+  "bundles": [
+    "AMDMTLBronzeDriver.bundle",
+    "AMDRadeonX4000GLDriver.bundle",
+    "AMDRadeonX5000Shared.bundle",
+    "AMDShared.bundle",
+    "AMDRadeonVADriver2.bundle"
+  ],
+  "donor": "Tahoe 25G342",
+  "effective_pci_ids": [
+    "1002:67df",
+    "1002:67ef",
+    "1002:67ff",
+    "1002:67e3"
+  ],
+  "extracted_unsigned_sha256": {
+    "AMDMTLBronzeDriver.bundle/Contents/MacOS/AMDMTLBronzeDriver": "bf3fa0ba413c754e71bef97b0a4c8b1c6cb0c187d6a2d52b7a257e86ec20def4",
+    "AMDRadeonVADriver2.bundle/Contents/MacOS/AMDRadeonVADriver2": "f94fbb53fde0d7d71ee7c6dcee7c888a2d06bd3302acfc8b3e35190efb0c71c2",
+    "AMDRadeonX4000GLDriver.bundle/Contents/MacOS/ATIRadeonX4000SCLib.dylib": "9a547daca9d728571f6ebb797139bafb588d43c18801413f4c2afaa4351afb95",
+    "AMDRadeonX5000Shared.bundle/Contents/MacOS/AMDRadeonX5000Shared": "8fc3f2c774ddfd01986b30a44bd93a73078a6a4b3c0efc0958b5968653ee47e8",
+    "AMDShared.bundle/Contents/MacOS/AMDShared": "e91218fddba517f2cb154b01034162e6f0ee861a175f56b7c502cf6dc4f659a0",
+    "AMDShared.bundle/Contents/PlugIns/libAMDIL902.dylib": "84f09b49ccdb5d6a5336868ec812b75eb4b6a2e0c2aa1e3a4876f0a574c5c68e",
+    "AMDShared.bundle/Contents/PlugIns/libGCNASM.dylib": "8c327a30f2cb6b549312dd67a1612ec4f370db04b0b29522a01db8ea156d57f8",
+    "AMDShared.bundle/Contents/PlugIns/libSC.dylib": "df080f2c694a5889ce287b3cd5c5cec4474041e62333c2fd6ba21084e6718463"
+  },
+  "family": "polaris-67xx",
+  "files_added": [
+    "System/Library/Extensions/AMDMTLBronzeDriver.bundle/Contents/MacOS/AMDMTLBronzeDriver",
+    "System/Library/Extensions/AMDRadeonVADriver2.bundle/Contents/MacOS/AMDRadeonVADriver2",
+    "System/Library/Extensions/AMDRadeonX4000GLDriver.bundle/Contents/MacOS/ATIRadeonX4000SCLib.dylib",
+    "System/Library/Extensions/AMDRadeonX5000Shared.bundle/Contents/MacOS/AMDRadeonX5000Shared",
+    "System/Library/Extensions/AMDShared.bundle/Contents/MacOS/AMDShared",
+    "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libAMDIL902.dylib",
+    "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libGCNASM.dylib",
+    "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libSC.dylib"
+  ],
+  "files_modified": [
+    "System/Library/Extensions/AMDMTLBronzeDriver.bundle/Contents/_CodeSignature/CodeResources",
+    "System/Library/Extensions/AMDRadeonVADriver2.bundle/Contents/_CodeSignature/CodeResources",
+    "System/Library/Extensions/AMDRadeonX4000GLDriver.bundle/Contents/MacOS/AMDRadeonX4000GLDriver",
+    "System/Library/Extensions/AMDRadeonX4000GLDriver.bundle/Contents/_CodeSignature/CodeResources",
+    "System/Library/Extensions/AMDRadeonX5000Shared.bundle/Contents/_CodeSignature/CodeResources",
+    "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libAMDNTPlugin.dylib",
+    "System/Library/Extensions/AMDShared.bundle/Contents/_CodeSignature/CodeResources"
+  ],
+  "hao_role_manifest_sha256": "e17b575f7177792547ff661512316c72305865dd7af43af8971bca347f16681e",
+  "hao_role_sha256_without_build_json": "2f5c6fe77f007903b439672f0fe9d7954c76baa2aaca902e4151b424b384967e",
+  "kernel_kexts_to_verify": [
+    "AMDRadeonX4000.kext",
+    "AMD9500Controller.kext",
+    "AMDRadeonX4000HWServices.kext"
+  ],
+  "signed_files_sha256": {
+    "System/Library/Extensions/AMDMTLBronzeDriver.bundle/Contents/MacOS/AMDMTLBronzeDriver": "ec0cd741d8b9692ab7828911a95f73ec6b9d90e3b3b82785aabb96ba2f9faea1",
+    "System/Library/Extensions/AMDRadeonVADriver2.bundle/Contents/MacOS/AMDRadeonVADriver2": "4f7e2a3694f2d18449a99e2ae8acc3ac8017faee1fe1a7ede7ee7d0af2b66641",
+    "System/Library/Extensions/AMDRadeonX4000GLDriver.bundle/Contents/MacOS/AMDRadeonX4000GLDriver": "1c6a2c8cf3805d4c3281d0960edb39ee9a786a82f1182f49ba9aa5913f1a9950",
+    "System/Library/Extensions/AMDRadeonX4000GLDriver.bundle/Contents/MacOS/ATIRadeonX4000SCLib.dylib": "784d90260b250dea4ca3232bb0c92c08ff8f9451ee138fdaf6f58728dbfaaab5",
+    "System/Library/Extensions/AMDRadeonX5000Shared.bundle/Contents/MacOS/AMDRadeonX5000Shared": "b646396b688fc11bda72bf2db294d7741b052af5ab9e33a1db6defa43af27a88",
+    "System/Library/Extensions/AMDShared.bundle/Contents/MacOS/AMDShared": "bad6b3d5ebce2db09d0e4b661cc5c117bd3031738f08ddd5fc98b9bf021fb780",
+    "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libAMDIL902.dylib": "e1d3cad8bf7e518771e71cbef5b679f72d7e5ea05fa651670c2a4470f20d844b",
+    "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libAMDNTPlugin.dylib": "060fc72cc657ec9018b8b22173cfde75e7702d7dbef1b23a140865731efa2d97",
+    "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libGCNASM.dylib": "3d59278b2f940998b6a4cc368f4eedede510efb903c28e885cce20e4dd0bfcf8",
+    "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libSC.dylib": "5dbf8a17842d2209aff4f1753feb2d0a63b6cb45c6cf8ab50d648e36130b7283"
+  },
+  "status": "offline userspace and HAO extensions role only; no image or physical boot",
+  "stock_role_sha256_without_build_json": "7fa5a0773fc460dafa50a4720cd2670c19a9691e883b3d84427f186db99df786",
+  "target": "HAO 26B131",
+  "userspace_manifest_sha256": "4c2ccbcb5e759f22a18288f4c645648ccb15e34533c5f827a5c0e0ccdb73ab68"
+}
