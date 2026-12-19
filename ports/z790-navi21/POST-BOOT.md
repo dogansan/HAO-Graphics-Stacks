@@ -213,12 +213,11 @@ RX 6800 XT. Its broad status profile includes the Settings and WindowServer
 exclusions and keeps XID `8304` as fallback; it remains unqualified until
 the physical results are reported.
 
-If fresh icon renders become correct but older icons stay white, adapt the
-[X299 per-user icon-cache recovery](https://github.com/kgp-macPro/HAO-X299/tree/main/tools/icon-cache)
-to the Z790 helper identity and backup location. That tool first preserves
-the existing IconServices and Dock icon caches, then restarts those services
-and verifies that Dock pins survive. Its unmodified script checks for the
-X299 `rbfix.dylib` and stores backups under an X299-named path, so it is not
-a ready Z790 command. Do not reset the whole Dock or discard its preferences
-merely to remove cached placeholders. If fresh icons are still white, fix
-the RenderBox path before rebuilding either cache.
+If fresh icon renders become correct but older icons stay white, use the
+[per-user icon-cache recovery commands](RENDERBOX-TRIAL.md#recover-stale-iconservices-and-dock-icon-caches).
+The public X299 tool checks the same 26B131 build and `rbfix.dylib` loader
+path used by this Z790 candidate. Its X299-named backup directory is cosmetic;
+the actual moves are confined to the logged-in user's two icon caches. Do
+not reset the whole Dock or discard its preferences merely to remove cached
+placeholders. If fresh icons are still white, fix the RenderBox path before
+rebuilding either cache.

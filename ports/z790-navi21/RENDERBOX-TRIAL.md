@@ -85,12 +85,33 @@ whether the helper actually loaded in each relevant process and whether
 RenderBox reports successful destination-copy draws. Report any fresh white
 icons, crashes, lag or flicker; a loaded helper alone is not success.
 
-If fresh icon renders work but old cached icons remain white, adapt the
-[X299 per-user icon-cache recovery](https://github.com/kgp-macPro/HAO-X299/tree/main/tools/icon-cache)
-to the Z790 helper identity. Do not run that X299 script unchanged: it checks
-for its own `rbfix.dylib` and uses an X299-named backup directory. Preserve
-Dock preferences and pinned apps; do not reset the entire Dock. If fresh
-icons remain white, fix rendering before touching the caches.
+## Recover stale IconServices and Dock icon caches
+
+Do this **only after the new RenderBox snapshot produces correct fresh app
+icons** and the old icons alone remain white. The [X299 per-user recovery
+tool](https://github.com/kgp-macPro/HAO-X299/tree/main/tools/icon-cache)
+can be used on this exact 26B131 Z790 candidate: it checks the running
+build, logged-in user and that `iconservicesagent` has loaded the same
+`RenderBox.framework/Versions/A/rbfix.dylib` path used by the Navi 21
+overlay. Its `HAO-X299` backup-directory name is cosmetic. Run it from the
+affected Golden Gate desktop account, **without `sudo`**:
+
+```sh
+cd "$HOME/z790-hao-work/HAO-X299"
+python3.14 -B tools/icon-cache/rebuild.py
+python3.14 -B tools/icon-cache/rebuild.py --apply
+```
+
+The first command prints the plan. The second moves only that user's
+`com.apple.iconservices` directory and `com.apple.dock/iconcache` file to
+a dated same-volume backup under
+`~/Library/Application Support/HAO-X299/IconServices Backups`. It restarts
+IconServices, Finder and Dock in sequence, verifies replacement caches and
+checks that the persistent Dock pins are unchanged. Keep the printed backup
+directory until the icons are confirmed. If any precondition fails, stop and
+send the exact output; do not manually delete caches or reset Dock
+preferences. If fresh icons remain white, correct the RenderBox candidate
+before running the recovery.
 
 Publish the source diff and sanitized hashes, snapshot ID, activation logs,
 observed UI results and rollback. Do not publish the locally extracted Apple
