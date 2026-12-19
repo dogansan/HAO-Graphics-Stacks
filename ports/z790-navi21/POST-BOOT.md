@@ -11,6 +11,20 @@ rendering and Control Center do not yet work correctly. This is a reported
 physical boot, **not** a qualified Metal shader/readback, RenderBox or filesystem result. A
 screenshot is not required for the next diagnostic step.
 
+**December 19 follow-up:** after restoring the ADATA `config.plist` to SHA-256
+`2f36308a56eaf120af626108c83383ff8681e7891b35eda0e1727ff84ed705f5`,
+dogansan reports a clean desktop boot with all three NVMe drives active.
+The live report again shows Golden Gate `26B131`, the Navi 21 accelerator,
+Metal 3 enumeration, loaded X6000 kexts and working DisplayPort output.
+Finder opens a window but folder selection does not navigate; Finder and
+Dock icons are blank or placeholders. Control Center and Liquid Glass still
+do not render correctly. The HAO interface directory is absent. This is a
+successful **post-setup** boot with those NVMe drives present; it does not
+show that Language Chooser setup would have completed with them present.
+Keep the Finder navigation failure distinct from the icon drawing failure
+when testing the desktop profile. Shader compilation and GPU readback remain
+unverified on this Z790.
+
 The installed ADATA image and EFI are now a valuable working baseline. Keep
 them unchanged while collecting the first report. Do not copy X299 Radeon VII
 system binaries or its machine-bound snapshot scripts into this Z790 install.

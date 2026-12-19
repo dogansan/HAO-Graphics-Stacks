@@ -27,6 +27,11 @@ Center still need repair. Metal shader compilation and render/compute
 readback have not yet been reported. See the [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19)
 and the [post-boot plan](POST-BOOT.md). The ADATA EFI was edited after the
 image transfer; preserve its current working state.
+In a later post-setup trial, he restored ADATA `config.plist` SHA-256
+`2f36308a56eaf120af626108c83383ff8681e7891b35eda0e1727ff84ed705f5`
+and reached the desktop with all three NVMe drives active. Finder opens but
+does not navigate folders; Finder and Dock icons remain placeholders. This
+does not retroactively qualify the Language Chooser with those drives active.
 The earlier `final-3` image and its corrected CryptexFixup EFI reached
 WindowServer, which aborted in CoreDisplay. That image lacks the Navi 21
 userspace overlay and retains `-radvesa`; it is historical evidence, not a

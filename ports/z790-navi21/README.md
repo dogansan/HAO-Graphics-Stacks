@@ -2,12 +2,13 @@
 
 The [single current build guide](BUILD.md) records dogansan's completed
 Navi 21 image audit, guarded ADATA transfer and first physical boot reports.
-After the Language Chooser fix and isolation of three other NVMe controllers, dogansan
+After the Language Chooser fix and storage isolation for setup, dogansan
 reports reaching a macOS 27 desktop with visible RX 6800 XT output, Ethernet
 and working System Settings. The first-boot report enumerates Metal 3, the
 Navi 21 graphics accelerator and an online AppleDisplay; shader compilation
 and GPU readback still need a live test. Finder/Dock icons, glass rendering and
-Control Center still need work; see the [post-boot plan](POST-BOOT.md).
+Control Center still need work. A later post-setup boot succeeded with all
+three NVMe drives active; see the [post-boot plan](POST-BOOT.md).
 The prior base-first image and later GPU-patch plan are historical.
 
 **Start with [BUILD.md](BUILD.md).** The [detailed historical build
@@ -50,14 +51,14 @@ in a public hardware report.
 | --- | --- | --- |
 | Motherboard / firmware | ASUS ROG Maximus Z790 Dark Hero, BIOS 2301 | Tester-reported from Tahoe |
 | CPU | Intel Core i5-14600K | Tester-reported from Tahoe |
-| Memory | Capacity and module layout pending | Awaiting tester details |
+| Memory | 32 GB DDR5, 2 × 16 GB Kingston KF572C38-16; ECC disabled | Tester-reported live Golden Gate summary |
 | GPU | Gigabyte Radeon RX 6800 XT, PCI `1002:73bf`, revision `c1`, subsystem `2328` | Tester-reported from Tahoe; physical DisplayPort desktop reported on Golden Gate |
 | Display | Samsung Odyssey G85SB, 3440 × 1440 via DisplayPort; System Profiler reported 59 Hz and 30-bit color | Tester-reported live Golden Gate System Profiler output |
 | Golden Gate test disk | Dedicated ADATA SU630, 240.1 GB SATA SSD | Physical image transfer and readback reported complete |
 | Ethernet | Intel I226-V, PCI `8086:125c`, with AppleIGC | Wired connection reported working on Golden Gate |
 | Wi-Fi / Bluetooth | Onboard Intel BE200; connectivity disabled in BIOS for first boot | Wireless operation on Golden Gate not qualified; disabled UI icons remain a separate display test |
-| Audio, USB peripherals and other devices | Exact inventory and Golden Gate results pending | Awaiting tester details |
-| Other storage | Three non-APFS SATA drives disconnected; three mixed-format NVMe controllers temporarily hidden in OpenCore DeviceProperties to pass setup | Tester-reported boot condition, not a proven filesystem root cause; exact drive inventory pending |
+| Audio, USB peripherals and other devices | DisplayPort audio through RX 6800 XT; Realtek USB audio; ASM107x hub and several USB peripherals | Tester-reported live Golden Gate summary; individual functions not qualified |
+| Other storage | Three mixed-format NVMe drives active in a successful post-setup Golden Gate desktop boot; SATA drives were disconnected for setup | Tester-reported. The successful later boot does not prove that the Language Chooser can complete with those drives active. |
 | Boot profile | HAO `26B131`, OpenCore 1.0.5 build path, `MacPro7,1` board profile | Image/EFI checks reported; live EFI was edited after transfer |
 
 The [build guide](BUILD.md) and [post-boot guide](POST-BOOT.md) record exactly
