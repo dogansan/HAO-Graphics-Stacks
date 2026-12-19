@@ -65,7 +65,7 @@ guards.
 | 3. Bind the overlay into HAO's Tahoe extensions input | **Reported complete.** Dogansan registered role hash `b2a1d24d35fc35b320c7c4252178250ec5d177fdd08d5f25d177abf4b797a60c` and locked the private GPU reference. | New source-identified, checksum-locked donor artifact selected only by the Z790 final recipe; five bundle signatures and exact executable hashes checked. |
 | 4. Assemble a new 100 GiB file image and matching EFI | **Reported complete for `navi21-2`, including the separate read-only audit.** | Rebuilt BootKC and image-specific EFI binding, CryptexFixup, `-crypt_force_avx`, `-v` and no `-radvesa`; installed bundle files, signatures, compiler pairing, EFI and image hashes checked offline. |
 | 5. Transfer and boot on the dedicated ADATA SU630 | **Transfer, readback and first desktop reported complete.** The Language Chooser and storage-isolation trials preceded the successful boot. | Keep the ADATA image and edited EFI unchanged as the working baseline. |
-| 6. Qualify Navi 21 and restore desktop functions | **Visible RX 6800 XT output, Ethernet and System Settings reported.** Metal readback and the broken desktop functions remain unverified. | Follow the [post-boot plan](POST-BOOT.md): live report; Finder/Dock icons; Control Center and disabled Wi-Fi/Bluetooth icons; remaining menu bar/RenderBox; then filesystem trials. |
+| 6. Qualify Navi 21 and restore desktop functions | **Visible RX 6800 XT output, Ethernet and System Settings reported.** Metal readback and the broken desktop functions remain unverified. | Follow the [post-boot plan](POST-BOOT.md): live report; Finder/Dock icons; Control Center and disabled Wi-Fi/Bluetooth icons; FAT16/FAT32/exFAT, then Windows/Linux filesystem trials; finally a separate Navi 21 RenderBox adaptation for widgets, dynamic icons and glass. |
 
 This table is the gate order. A successful intermediate command does not
 authorize the next disk operation. The initial X299 Radeon VII image included
@@ -96,7 +96,9 @@ That does not defer the UI work: Wi-Fi and Bluetooth icons must render
 correctly in their disabled state wherever their controls are shown. Test
 their drawing with Control Center and the menu bar, separately from any
 future wireless-driver qualification. Use a separate Navi 21-specific
-graphics test after establishing a stable Finder and GPU readback.
+graphics test after establishing a stable Finder and GPU readback. The
+RenderBox adaptation follows the other desktop and filesystem fixes; its
+widgets, dynamic icons and glass effects are a separate Navi 21 trial.
 
 ## Step 1: retain the verified Tahoe inputs
 

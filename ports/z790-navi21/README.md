@@ -157,6 +157,7 @@ cannot qualify physical DisplayPort output or Metal readback on the RX 6800 XT.
 
 The later `navi21-2` image integrated that overlay and reached a visible
 desktop. Follow the [current build record](BUILD.md) and
-[post-boot plan](POST-BOOT.md): measure Metal shader compilation and readback
-before testing RenderBox, OpenCL and video. Display output is reported;
-complete graphics qualification is still open.
+[post-boot plan](POST-BOOT.md): measure Metal shader compilation and readback,
+restore the desktop and filesystem functions in separate trials, and then
+adapt RenderBox for Navi 21. Display output is reported; complete graphics
+qualification is still open.
