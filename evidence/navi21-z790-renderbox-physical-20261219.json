@@ -1,0 +1,39 @@
+{
+  "status": "contributor-reported physical result; not independently reproduced",
+  "macos_build": "26B131",
+  "machine": "ASUS ROG Maximus Z790 Dark Hero",
+  "gpu": "Gigabyte Radeon RX 6800 XT (1002:73bf)",
+  "preserved_snapshot_xids": [474, 7214, 8304, 10314],
+  "stage_1": {
+    "snapshot_xid": 10314,
+    "snapshot_uuid": "4D717C8C-2833-4627-9077-2DE71AE72D38",
+    "profile": "iconservicesagent only",
+    "mapped_rbfix_sha256": "70faf191688ab9f4b71b869a8193a30a630115d6c1e9550e79881f3f0355ba0b",
+    "user_cache_recovery": "tools/icon-cache/rebuild.py --apply",
+    "backup": "~/Library/Application Support/HAO-X299/IconServices Backups/20261219-075909-m4y_eukj",
+    "reported_result": "Finder, Dock and application icons returned"
+  },
+  "stage_2": {
+    "snapshot_xid": 11402,
+    "snapshot_uuid": "2E85451E-48E1-4757-9362-1EBFF636F77D",
+    "profile": "broader RX 6800 XT status, Dock and widget hosts; skips WindowServer and System Settings",
+    "installed_sha256": {
+      "RenderBox": "a483dbdde62ee3a14bb2566d25d3a6da068010fb6a03d6cf988a92a56c3d2048",
+      "rbfix.dylib": "5f2422eb5a8f7857e74cb677ee8aa7fd12dbe591dc567aac090ee040ba0eb94a",
+      "Resources/default.metallib": "50f771b5b2564d36ab25e80b9642cf5e97fbe86e715befea1e37d8ec29252230",
+      "_CodeSignature/CodeResources": "dc69c5a1b8e72b0c525044f4800afc9304ccb0d9abc60800b4c417079834a47b"
+    },
+    "reported_live_mappings": ["MenuBarAgent", "Dock", "ControlCenter", "iconservicesagent"],
+    "reported_visual_result": [
+      "network/Wi-Fi menu bar icon and dropdown visible",
+      "live Dock Calendar icon visible",
+      "Liquid Glass smooth without observed flicker"
+    ]
+  },
+  "not_yet_reported": [
+    "Metal shader compilation and GPU render/compute readback qualification on this Z790",
+    "long-uptime stability and full widget acceptance",
+    "Windows NTFS and Linux extFS mounts on this Z790"
+  ],
+  "next_step_not_yet_applied": "inspect local licensed Paragon NTFS/extFS AuxKC staging while preserving XID 11402"
+}

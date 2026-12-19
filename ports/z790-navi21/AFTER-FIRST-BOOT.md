@@ -5,6 +5,9 @@ the macOS 27 desktop; use the [current post-boot plan](POST-BOOT.md) and
 [single current build sequence](BUILD.md). Any live snapshot, ADATA patch or
 base-first instruction below is superseded. The current offline overlay
 command has moved to Step 2 of `BUILD.md`.
+The later [physical RenderBox trials](RENDERBOX-TRIAL.md) restored app icons,
+network/Wi-Fi menu bar graphics and the live Calendar tile on XID `11402`;
+the failures described below belong to the earlier `final-3` image.
 
 This page preserves the old `final-3` physical boot result and the technical
 criteria that informed the later `navi21-2` image. It is not the current

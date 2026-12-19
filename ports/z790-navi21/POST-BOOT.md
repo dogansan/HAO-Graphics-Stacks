@@ -1,4 +1,15 @@
-# Z790 / Navi 21: first Golden Gate desktop and next checks
+# Z790 / Navi 21: physical post-boot results and remaining checks
+
+**Current reported result (December 19):** on the ADATA SU630, XID `11402`
+boots Golden Gate `26B131` with the broader RX 6800 XT RenderBox profile.
+Finder, Dock and application icons work after the earlier IconServices trial
+and per-user cache recovery. Control Center, network/Wi-Fi menu bar graphics
+and dropdown, the live Dock Calendar icon and Liquid Glass work in the
+reported physical test. The [snapshot IDs, installed hashes and exact scope](../../evidence/navi21-z790-renderbox-physical-20261219.json)
+are published. Metal shader/render/compute qualification, full widget and
+long-uptime testing, and Windows/Linux filesystem mounts remain open.
+
+## Earlier first-desktop baseline
 
 Dogansan reports reaching a macOS 27 desktop from the `26B131` image on the
 dedicated ADATA SU630 after disconnecting three non-APFS SATA drives and
@@ -16,9 +27,10 @@ screenshot is not required for the next diagnostic step.
 dogansan reports a clean desktop boot with all three NVMe drives active.
 The live report again shows Golden Gate `26B131`, the Navi 21 accelerator,
 Metal 3 enumeration, loaded X6000 kexts and working DisplayPort output.
-Finder opens a window but folder selection does not navigate; Finder and
-Dock icons are blank or placeholders. Control Center and Liquid Glass still
-do not render correctly. The HAO interface directory is absent. This is a
+At that earlier snapshot, Finder opened a window but folder selection did
+not navigate; Finder and Dock icons were blank or placeholders. Control
+Center and Liquid Glass did not render correctly. The HAO interface
+directory was absent. This is a
 successful **post-setup** boot with those NVMe drives present; it does not
 show that Language Chooser setup would have completed with them present.
 Keep the Finder navigation failure distinct from the icon drawing failure
@@ -32,15 +44,17 @@ system binaries or its machine-bound snapshot scripts into this Z790 install.
 ## December 19: physical post-boot trials reported by dogansan
 
 These are reports from his ADATA SU630, not changes to the public first-boot
-image. Keep the original XID `474` as a fallback and record each newer
-snapshot separately.
+image. XIDs `474`, `7214`, `8304` and `10314` were preserved when XID
+`11402` was selected.
 
 | Trial | Active snapshot / result | Still open |
 | --- | --- | --- |
-| Desktop profile (`finder`, `dock`, `option`, `foundation`) | XID `7214`; Finder now navigates folders and opens apps | Finder and Dock icons remain white boxes |
-| Control Center interface set | XID `8304`; all 1,895 interface files matched the published SHA-256 manifest; panel opens and shows disabled Wi-Fi/Bluetooth controls | Menu bar Wi-Fi/Bluetooth symbols remain blank |
+| Desktop profile (`finder`, `dock`, `option`, `foundation`) | XID `7214`; Finder navigates folders and opens apps | Icons were white at this stage; recovered at XID `10314` |
+| Control Center interface set | XID `8304`; all 1,895 interface files matched the published SHA-256 manifest; panel opens and shows disabled Wi-Fi/Bluetooth controls | Menu bar symbols were blank at this stage; network/Wi-Fi graphics recovered at XID `11402` |
 | FAT and exFAT data-volume trials | An `msdos` EFI volume auto-mounted after reboot; one exFAT test volume passed read/write, readback and eject | FAT16 versus FAT32 and exFAT auto-mount need separately identified test volumes; NTFS and extFS untested |
-| RX 6800 XT RenderBox capability probe | `framebufferRead=no`, explicit-copy `0/256` mismatches, native-framebuffer `256/256` mismatches | No Navi 21 RenderBox adapter installed or qualified |
+| RX 6800 XT RenderBox capability probe | `framebufferRead=no`, explicit-copy `0/256` mismatches, native-framebuffer `256/256` mismatches | This was the gate for the later adapter trials |
+| IconServices RenderBox and cache recovery | XID `10314`; helper mapped in `iconservicesagent`; `rebuild.py --apply` restored Finder, Dock and application icons | Broader status/widget hosts were tested next |
+| Broader RX 6800 XT RenderBox profile | XID `11402`; helper mapped in `MenuBarAgent`, `Dock`, `ControlCenter` and `iconservicesagent`; network/Wi-Fi menu bar graphics, live Calendar tile and Liquid Glass work in the reported test | Full widget and long-uptime qualification remain open |
 
 For the desktop trial, dogansan used an Apple-signed Tahoe **25G342**
 `iconservicesagent` (SHA-256
@@ -172,52 +186,31 @@ drive as proof that Golden Gate can mount them. The reported `msdos` EFI
 auto-mount and exFAT read/write trial are enough to continue with a separate
 RenderBox snapshot; they do not finish FAT16, FAT32 or exFAT qualification.
 
-## 4. Adapt RenderBox for Navi 21 in guarded trials
+## 4. Navi 21 RenderBox physical result
 
-Treat the remaining Liquid Glass, widgets, dynamic application icons and
-other RenderBox defects as one later, separately reversible workstream. KGP
-and dogansan can develop the Navi 21 adaptation together because the result
-also matters for the general RX 6800 graphics stack. First capture a physical
-RX 6800 XT baseline and run the
-[Navi 21 framebuffer-read probe](../../tools/navi21_renderbox_probe.m).
-Then compare the observed behavior with the
-[X299 Radeon VII RenderBox source](https://github.com/kgp-macPro/HAO-X299/tree/main/tools/renderbox)
-and adapt only the required branches. A passing explicit-copy path with a
-failing native path is the gate for the destination-copy workaround. Do not
-install Radeon VII binaries unchanged on Navi 21. Record widgets, dynamic
-icons, menu bar graphics and System Settings separately before calling the
-RX 6800 candidate qualified.
+The physical [framebuffer-read probe](../../tools/navi21_renderbox_probe.m)
+showed that the RX 6800 XT needs an explicit destination-copy route for the
+tested pixels. The Radeon VII binary was not copied into the Z790 system:
+the [Z790 source staging tool](../../tools/stage_navi21_renderbox.py) builds
+from checked X299 source and matching local `26B131` Apple inputs.
 
-Dogansan's RX 6800 XT passed that probe gate. For the first candidate, use
-the matching **26B131** RenderBox framework and shader resources from his
-Golden Gate build, adapt the device guard to his exact Metal device name,
-and inspect the shader-specialization names, texture bindings and fallback
-behavior before installation. The public X299 `prepare.py` is tied to a
-pinned cache UUID and hashes; it will not by itself build a Z790 candidate.
-The X299 `StatusRenderBoxFix-SettingsSkip-20261216.m` also contains
-Radeon VII name checks and host-specific process exclusions. It is source
-for review, not a file to deploy unchanged.
+Dogansan reports two separate successful ADATA snapshots. On XID `10314`,
+the `iconservicesagent`-only helper was mapped live. The
+[per-user IconServices/Dock cache recovery](RENDERBOX-TRIAL.md#recover-stale-iconservices-and-dock-icon-caches)
+then restored all Finder, Dock and application icons. On XID `11402`, the
+broader RX 6800 XT profile mapped in `MenuBarAgent`, `Dock`, `ControlCenter`
+and `iconservicesagent`; it retains the `WindowServer` and System Settings
+exclusions. The network/Wi-Fi menu bar icon and dropdown, live Dock
+Calendar tile and Liquid Glass appeared and rendered smoothly in the
+reported physical test. XIDs `474`, `7214`, `8304` and `10314` remain
+available as earlier snapshots. The [four installed-file hashes and
+snapshot IDs](../../evidence/navi21-z790-renderbox-physical-20261219.json)
+make this result reviewable.
 
-Start with `iconservicesagent` only on a separate ADATA snapshot. Verify that
-the adapter loads in that process, count successful destination-copy draws,
-and compare fresh Finder/Dock icons with the pretrial state. Only after a
-passing narrow trial should Control Center and MenuBarAgent be tested, then
-Dock/widgets. Keep System Settings outside the first global activation test:
-the X299 Settings-specific exclusion was a later responsiveness fix, not an
-established Z790 result. Preserve XID `8304` and its rollback throughout.
-Record the exact local source diff, framework/helper hashes, validation,
-snapshot ID and observed output before publishing a Navi 21 candidate.
-The [source-candidate and physical-trial guide](RENDERBOX-TRIAL.md) now gives
-the exact build, dry-run and snapshot-trial commands for dogansan's
-RX 6800 XT. Its broad status profile includes the Settings and WindowServer
-exclusions and keeps XID `8304` as fallback; it remains unqualified until
-the physical results are reported.
-
-If fresh icon renders become correct but older icons stay white, use the
-[per-user icon-cache recovery commands](RENDERBOX-TRIAL.md#recover-stale-iconservices-and-dock-icon-caches).
-The public X299 tool checks the same 26B131 build and `rbfix.dylib` loader
-path used by this Z790 candidate. Its X299-named backup directory is cosmetic;
-the actual moves are confined to the logged-in user's two icon caches. Do
-not reset the whole Dock or discard its preferences merely to remove cached
-placeholders. If fresh icons are still white, fix the RenderBox path before
-rebuilding either cache.
+Use the [RenderBox build, deployment and cache-recovery guide](RENDERBOX-TRIAL.md)
+to reproduce the two-stage route. Those commands are for the exact
+`26B131` / `AMD Radeon RX 6800 XT` candidate. They do not prove widget
+behavior, other Navi 21 cards or long-uptime stability. Metal shader,
+render/compute readback and OpenGL/OpenCL/VideoToolbox remain separate GPU
+checks. The next proposed Paragon NTFS/extFS AuxKC staging is a local,
+licensed filesystem trial; it has not been applied to XID `11402`.

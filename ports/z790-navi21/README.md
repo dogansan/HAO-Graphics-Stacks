@@ -6,9 +6,13 @@ After the Language Chooser fix and storage isolation for setup, dogansan
 reports reaching a macOS 27 desktop with visible RX 6800 XT output, Ethernet
 and working System Settings. The first-boot report enumerates Metal 3, the
 Navi 21 graphics accelerator and an online AppleDisplay; shader compilation
-and GPU readback still need a live test. Finder/Dock icons, glass rendering and
-Control Center still need work. A later post-setup boot succeeded with all
-three NVMe drives active; see the [post-boot plan](POST-BOOT.md).
+and GPU render/compute readback still need separate tests. A later post-setup
+boot succeeded with all three NVMe drives active. Subsequent ADATA snapshots
+restored Finder navigation and the Control Center panel; the two physically
+tested [RenderBox stages](RENDERBOX-TRIAL.md) plus per-user icon-cache recovery
+restored Finder/Dock/app icons, network/Wi-Fi menu bar graphics, the live
+Calendar tile and smooth Liquid Glass in dogansan's reported test. See the
+[post-boot record](POST-BOOT.md) and [installed-hash evidence](../../evidence/navi21-z790-renderbox-physical-20261219.json).
 The prior base-first image and later GPU-patch plan are historical.
 
 **Start with [BUILD.md](BUILD.md).** The [detailed historical build
@@ -20,8 +24,9 @@ describes the port's source and hardware context.
 full physical readback, APFS growth and an exact EFI comparison. The first
 physical Navi 21 boot reached userspace but had a black DisplayPort output.
 After `agdpmod=pikera` was added to the ADATA EFI, DisplayPort came online.
-The later isolated boot reached the desktop; accelerated RX 6800 XT readback
-has not yet been reported. The earlier cryptex and CoreDisplay
+The later isolated boot reached the desktop; accelerated RX 6800 XT
+shader/render/compute readback has not yet been reported. The RenderBox UI
+results above are separate physical trials. The earlier cryptex and CoreDisplay
 failures belong to the [historical first image](BUILD-CORRECTION-20261218.md).
 
 **First-boot handoff:** The [complete sanitized first-boot

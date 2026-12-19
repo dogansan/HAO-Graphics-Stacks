@@ -3,14 +3,19 @@
 **Z790 first desktop reached:** Dogansan reports booting the Navi 21 image
 on the ADATA SU630 with visible RX 6800 XT output, Ethernet and working
 System Settings. Subsequent ADATA snapshots restored Finder navigation and
-the Control Center panel; white icons, menu bar status images and glass
-rendering still need work. Follow the [current build record](../ports/z790-navi21/BUILD.md)
-and [post-boot plan](../ports/z790-navi21/POST-BOOT.md).
+the Control Center panel. The IconServices RenderBox trial plus cache recovery
+restored Finder/Dock app icons, and the broader XID `11402` RenderBox trial
+restored the network/Wi-Fi menu bar graphics and live Dock Calendar icon;
+Liquid Glass was smooth in the reported physical test. Follow the
+[current build record](../ports/z790-navi21/BUILD.md),
+[post-boot results](../ports/z790-navi21/POST-BOOT.md) and
+[reported RenderBox evidence](../evidence/navi21-z790-renderbox-physical-20261219.json).
 
 For the proposed RX 6800 XT / Z790 physical collaboration, see the
 [HAO test handoff](NAVI21-Z790-HAO-TEST.md).
 
-**Status: Navi 21 image physically booted; acceleration not yet qualified.**
+**Status: Navi 21 image and RenderBox UI physically tested; full GPU
+acceleration qualification remains open.**
 The later `navi21-2` image contains the five-bundle userspace overlay and
 has reached a visible desktop. The earlier base-image failure remains in the
 [physical boot history](../ports/z790-navi21/firstboot/PHYSICAL-BOOT-REPORT.md).
@@ -147,12 +152,14 @@ qualification; their presence does not imply those features work.
 
 ## RenderBox and card coverage
 
-The Radeon VII RenderBox adapter is **not part of this Navi 21 overlay**.
+The Radeon VII RenderBox adapter was **not part of the five-bundle Navi 21
+userspace image overlay**; RenderBox was added in separate post-boot snapshots.
 Its source checks for the exact `AMD Radeon VII` device name and changes how
 specific Golden Gate RenderBox shaders obtain destination pixels. Its ASTC,
 Weather and MPSGraph helpers also contain Radeon VII-specific guards or
-behavior. Changing those strings to an RX 6800 name would not establish
-correct rendering.
+behavior. Changing those strings to an RX 6800 name alone would not have
+established correct rendering; the physical trials below provide the UI
+evidence for the adapted RenderBox profiles.
 
 Use the [read-only RenderBox capability probe](../tools/navi21_renderbox_probe.m)
 on the physical Navi 21 card first. It compares a direct `[[color(0)]]`
@@ -175,10 +182,21 @@ validates the probe against the known Radeon VII behavior. On December 19,
 dogansan ran the same read-only probe on the physical RX 6800 XT and reported
 `framebufferRead=no`, `explicit-copy mismatch=0/256` and
 `native-framebuffer mismatch=256/256`. This is evidence for testing the
-destination-copy mechanism on Navi 21. The RenderBox specializations, shader
-bindings, fallback behavior, process guards and icon-cache recovery still
-need Navi-specific qualification before enabling an adapter. See the
-[guarded post-boot trial sequence](../ports/z790-navi21/POST-BOOT.md#4-adapt-renderbox-for-navi-21-in-guarded-trials).
+destination-copy mechanism on Navi 21 and supplied the gate for the later
+physical RenderBox trials. See the [post-boot record](../ports/z790-navi21/POST-BOOT.md#4-navi-21-renderbox-physical-result).
+
+**December 19 physical follow-up:** dogansan reports that the first
+`iconservicesagent`-only Navi 21 RenderBox snapshot (XID `10314`) mapped
+`rbfix.dylib` SHA-256 `70faf191688ab9f4b71b869a8193a30a630115d6c1e9550e79881f3f0355ba0b`.
+After the [per-user cache recovery](../ports/z790-navi21/RENDERBOX-TRIAL.md#recover-stale-iconservices-and-dock-icon-caches),
+all Finder, Dock and application icons returned. The broader XID `11402`
+profile then mapped its helper in `MenuBarAgent`, `Dock`, `ControlCenter`
+and `iconservicesagent`. Network/Wi-Fi menu bar graphics and dropdown and
+the live Dock Calendar icon appeared, while Liquid Glass rendered smoothly
+without flicker in the reported test. The [four installed hashes and
+snapshot IDs](../evidence/navi21-z790-renderbox-physical-20261219.json) are
+published. These are physical UI results on one RX 6800 XT, not a Metal
+shader/render/compute benchmark or a result for another Navi 21 card.
 
 ### Recover old white Finder and Dock icons
 
@@ -222,14 +240,14 @@ when cards share a Navi 21 driver family.
    readback on the physical card. Test OpenGL, OpenCL, VideoToolbox, hotplug
    and stability separately. A loaded accelerator or Metal device name alone
    is insufficient.
-3. Keep the separately booted Finder and Control Center snapshots as
-   baselines. Diagnose white application icons and blank disabled Wi-Fi/
-   Bluetooth status images with a guarded Navi 21 RenderBox trial, then
-   recover stale per-user icon caches only if fresh renders work. Complete
-   the distinct FAT16, FAT32, exFAT and Windows/Linux filesystem tests
-   separately. The [post-boot record](../ports/z790-navi21/POST-BOOT.md)
-   gives the observed results and source references; it does not present a
-   ready Z790 RenderBox installer.
+3. Keep XID `11402` and the earlier snapshots as physical baselines. The
+   app icons, network/Wi-Fi menu bar graphics, live Calendar tile and Liquid
+   Glass now have a reported successful trial. Qualify widgets, other status
+   symbols and long-uptime stability separately. Complete distinct FAT16,
+   FAT32, exFAT and Windows/Linux filesystem tests; the next proposed local
+   Paragon NTFS/extFS AuxKC staging is not yet a result. The
+   [post-boot record](../ports/z790-navi21/POST-BOOT.md) separates verified
+   physical observations from pending work.
 
 ## HurricanX's physical RX 6900 XT comparison
 

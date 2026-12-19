@@ -22,15 +22,21 @@ disconnected and three mixed-format NVMe controllers hidden in OpenCore
 DeviceProperties reached the macOS 27 desktop. He reports visible RX 6800 XT
 output on a Samsung Odyssey G85SB at 3440 × 1440, Ethernet and working System
 Settings. System Profiler reports Metal 3; X6000 kexts and the Navi 21
-accelerator are present. Finder/Dock icons, glass rendering and Control
-Center still need repair. Metal shader compilation and render/compute
-readback have not yet been reported. See the [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19)
-and the [post-boot plan](POST-BOOT.md). The ADATA EFI was edited after the
-image transfer; preserve its current working state.
-In a later post-setup trial, he restored ADATA `config.plist` SHA-256
+accelerator are present. Later ADATA snapshots restored Finder navigation,
+the Control Center panel, Finder/Dock/app icons, network/Wi-Fi menu bar
+graphics, the live Calendar tile and Liquid Glass in dogansan's reported
+physical tests. The broader RenderBox stage is XID `11402`; the earlier
+XIDs `474`, `7214`, `8304` and `10314` were preserved. Metal shader
+compilation and render/compute readback have not yet been reported. See the
+[physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19),
+[post-boot results](POST-BOOT.md) and [RenderBox installed hashes](../../evidence/navi21-z790-renderbox-physical-20261219.json).
+The ADATA EFI was edited after the image transfer; preserve its current
+working state.
+In an earlier post-setup trial, he restored ADATA `config.plist` SHA-256
 `2f36308a56eaf120af626108c83383ff8681e7891b35eda0e1727ff84ed705f5`
-and reached the desktop with all three NVMe drives active. Finder opens but
-does not navigate folders; Finder and Dock icons remain placeholders. This
+and reached the desktop with all three NVMe drives active. At that snapshot,
+Finder opened but did not navigate folders and its icons were placeholders;
+the later post-boot fixes above resolved those reported faults. This
 does not retroactively qualify the Language Chooser with those drives active.
 The earlier `final-3` image and its corrected CryptexFixup EFI reached
 WindowServer, which aborted in CoreDisplay. That image lacks the Navi 21

@@ -1,10 +1,17 @@
-# Z790 RX 6800 XT: RenderBox source candidate and physical trial
+# Z790 RX 6800 XT: physically tested RenderBox stages
 
-**Status:** source port for review; no physical Navi 21 RenderBox result yet.
+**Physical result reported on December 19:** dogansan's
+`iconservicesagent`-only XID `10314` plus the per-user cache recovery
+restored all Finder, Dock and application icons. The broader XID `11402`
+profile brought back network/Wi-Fi menu bar graphics and dropdown and the
+live Dock Calendar tile; Liquid Glass rendered smoothly without observed
+flicker. The [snapshot IDs, live mappings and installed hashes](../../evidence/navi21-z790-renderbox-physical-20261219.json)
+record the result. Full widget and long-uptime testing remain open.
+
 Dogansan's RX 6800 XT measured `framebufferRead=no`, explicit-copy
 `0/256` mismatches and native-framebuffer `256/256` mismatches. This supports
-testing the X299 destination-copy mechanism; it does not prove that the full
-RenderBox shader interception works on Navi 21.
+the destination-copy mechanism and was the gate for the later physical
+adapter trials; the probe alone does not establish RenderBox behavior.
 
 The [source staging tool](../../tools/stage_navi21_renderbox.py) checks exact
 hashes of the current public X299 source, copies it into a new local work
@@ -14,15 +21,14 @@ reflection and fallback implementation. It removes one X299 account-specific
 process exclusion. The default `status` profile retains the X299
 System Settings and WindowServer exclusions, targets IconServices,
 Control Center and MenuBarAgent directly, and also activates in other
-RenderBox-using hosts such as Dock and widget processes. This is a candidate
-for a **single separate ADATA snapshot**, with the booting XID `8304`
-preserved. The `iconservices` profile remains available as a narrower
-diagnostic if the broader candidate fails. XID `8304` identifies dogansan's
-fallback only; other testers must preserve their own last verified boot
-snapshot. The exact device-name guard also means that this candidate does
-not automatically cover an RX 6900 XT or other Navi 21 model.
+RenderBox-using hosts such as Dock and widget processes. Dogansan tested
+`iconservices` first on XID `10314`, ran the cache recovery, then tested the
+broader `status` profile on XID `11402`, preserving his earlier XIDs `474`,
+`7214`, `8304` and `10314`. Other testers must preserve their own last
+verified boot snapshot. The exact device-name guard means that these results
+do not automatically cover an RX 6900 XT or other Navi 21 model.
 
-## Stage and build on the booted Golden Gate system
+## Stage and build each profile on the booted Golden Gate system
 
 Set these three paths to the checked-out repositories on the Z790. The
 `hao-patcher` checkout must still be at the pinned HAO commit
@@ -35,10 +41,13 @@ work="$HOME/z790-hao-work"
 gfx="$work/HAO-Graphics-Stacks"
 x299="$work/HAO-X299"
 hao="$work/hao-patcher"
-candidate="$work/renderbox-navi21-status-1"
+profile=iconservices
+candidate="$work/renderbox-navi21-iconservices-1"
 cache=/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld
 resources=/System/Library/PrivateFrameworks/RenderBox.framework/Versions/A/Resources
 
+(
+set -e
 sw_vers -buildVersion
 git -C "$hao" rev-parse HEAD
 git -C "$x299" status --short
@@ -46,8 +55,9 @@ test -f "$cache/dyld_shared_cache_x86_64"
 test -f "$resources/default.metallib"
 test ! -e "$candidate"
 python3.14 -I -B "$gfx/tools/stage_navi21_renderbox.py" \
-  --x299 "$x299" --output "$candidate" --profile status --build \
+  --x299 "$x299" --output "$candidate" --profile "$profile" --build \
   --hao "$hao" --cache "$cache" --resources "$resources"
+)
 ```
 
 If the source, cache UUID, extracted RenderBox digest, shader resources,
@@ -81,12 +91,11 @@ sudo python3.14 -I "$hao/tools/hao/hao" patch "$candidate/overlay" --live --i-ha
 sudo python3.14 -I "$hao/tools/hao/hao" patch --list --live
 ```
 
-The snapshot must be new; **do not replace XID `8304`**. On the first boot,
-check Finder/Dock app icons, Control Center, disabled Wi-Fi/Bluetooth menu
-bar symbols, widgets, dynamic icons and System Settings separately. Record
-whether the helper actually loaded in each relevant process and whether
-RenderBox reports successful destination-copy draws. Report any fresh white
-icons, crashes, lag or flicker; a loaded helper alone is not success.
+The snapshot must be new; **do not replace the earlier booting snapshot**.
+For `iconservices`, verify that the helper maps in the live agent and check
+fresh Finder/Dock app icons. Then perform the cache recovery below only if
+old placeholders remain. Record the snapshot ID, helper hash, file plan and
+observed icon result; a loaded helper alone is not success.
 
 ## Recover stale IconServices and Dock icon caches
 
@@ -104,10 +113,17 @@ Python 3.14:
 ```sh
 cd "$HOME/z790-hao-work/HAO-X299"
 python3 -B tools/icon-cache/rebuild.py
+```
+
+After reviewing the printed plan and confirming that fresh icons render
+correctly, apply the recovery:
+
+```sh
+cd "$HOME/z790-hao-work/HAO-X299"
 python3 -B tools/icon-cache/rebuild.py --apply
 ```
 
-The first command prints the plan. The second moves only that user's
+The apply command moves only that user's
 `com.apple.iconservices` directory and `com.apple.dock/iconcache` file to
 a dated same-volume backup under
 `~/Library/Application Support/HAO-X299/IconServices Backups`. It restarts
@@ -118,8 +134,43 @@ send the exact output; do not manually delete caches or reset Dock
 preferences. If fresh icons remain white, correct the RenderBox candidate
 before running the recovery.
 
-Publish the source diff and sanitized hashes, snapshot ID, activation logs,
-observed UI results and rollback. Do not publish the locally extracted Apple
-framework or the private EFI credentials. The results determine whether the
-broad profile can be retained or the `iconservices` diagnostic profile is
-needed to isolate a fault.
+## Stage and test the broader status profile
+
+After the IconServices and cache stage works, preserve that snapshot and
+repeat the same source build in a **new** work directory with `status`. The
+same HAO dry-run and live-patch checks apply:
+
+```sh
+profile=status
+candidate="$work/renderbox-navi21-status-1"
+(
+set -e
+test ! -e "$candidate"
+python3.14 -I -B "$gfx/tools/stage_navi21_renderbox.py" \
+  --x299 "$x299" --output "$candidate" --profile "$profile" --build \
+  --hao "$hao" --cache "$cache" --resources "$resources"
+cat "$candidate/source-record.json"
+cat "$candidate/overlay/manifest.json"
+diskutil apfs listSnapshots /
+sudo python3.14 -I "$hao/tools/hao/hao" patch "$candidate/overlay" --live --dry-run
+)
+```
+
+Apply only after the dry run lists the four expected RenderBox paths and the
+earlier booting snapshot is available:
+
+```sh
+sudo python3.14 -I "$hao/tools/hao/hao" patch "$candidate/overlay" --live --i-have-a-backup
+sudo python3.14 -I "$hao/tools/hao/hao" patch --list --live
+```
+
+After reboot, inspect `MenuBarAgent`, `Dock`, `ControlCenter` and
+`iconservicesagent` mappings; check the network/Wi-Fi
+status icon and dropdown, live Calendar tile, Liquid Glass, System Settings,
+widgets and any flicker or lag separately. Dogansan reports that the first
+four processes mapped the helper and the named icons and Liquid Glass worked
+on XID `11402`; no widget or long-uptime result has yet been reported.
+
+For an independent reproduction, publish the source diff and sanitized
+hashes, snapshot ID, activation logs, observed UI results and rollback. Do
+not publish the locally extracted Apple framework or private EFI credentials.

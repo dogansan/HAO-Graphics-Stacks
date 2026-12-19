@@ -1,13 +1,14 @@
 # Z790 first-boot EFI and image-only handoff
 
-**December 19 physical update:** Dogansan transferred and verified the
+**Historical first-desktop report (December 19):** Dogansan transferred and verified the
 corrected `navi21-2` image. The first boot had a black DisplayPort screen;
 `agdpmod=pikera` brought it online. Clearing `prev-lang:kbd` brought up the
 Language Chooser. After the other three NVMe SSDs were disabled, he reports
 reaching the macOS 27 desktop with RX 6800 XT display output, Ethernet and
-working System Settings. Finder/Dock icons, glass rendering and Control
-Center remain broken; GPU acceleration has not yet passed a shader/readback
-probe. See the [physical boot report](PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19),
+working System Settings. At that stage Finder/Dock icons, glass rendering and
+Control Center remained broken. Later physical snapshots restored them; see the
+[current post-boot result](../POST-BOOT.md#4-navi-21-renderbox-physical-result).
+GPU shader/readback qualification remains open. See the [physical boot report](PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19),
 [current build guide](../BUILD.md) and [post-boot plan](../POST-BOOT.md). The
 ADATA image and edited EFI are the working baseline; no new image build or
 disk write is needed for the immediate diagnostic step.

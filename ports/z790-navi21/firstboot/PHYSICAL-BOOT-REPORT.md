@@ -1,5 +1,12 @@
 # ADATA physical boot reports
 
+**Later result:** the issues described in the first desktop report below
+were addressed in subsequent physical snapshots. Dogansan reports working
+Finder and Dock icons, Control Center, menu bar status icons and smooth Liquid
+Glass with the two-stage Navi 21 RenderBox profile. See the
+[December 19 post-boot result](../POST-BOOT.md#4-navi-21-renderbox-physical-result).
+Metal shader/readback and long-uptime stability remain unqualified.
+
 ## Navi 21 image physical boots: December 19
 
 **First desktop reached.** Dogansan reports booting the ADATA into macOS
@@ -15,7 +22,7 @@ shows Metal 3 in System Profiler, the X6000 driver kexts loaded,
 `AppleDisplay` and `IOAccelCommandQueue`. This establishes a physically
 initialized GPU and display. No Metal shader or render/compute readback has
 yet been reported, so the accelerated rendering path remains unqualified.
-Finder/Dock icons, glass rendering and Control Center remain broken. The
+At this point in the chronology, Finder/Dock icons, glass rendering and Control Center remained broken. The
 [post-boot plan](../POST-BOOT.md) starts with a read-only live report, then
 separates desktop, Control Center, RenderBox and filesystem work. The previous
 Language Chooser and storage-isolation results below remain historical.

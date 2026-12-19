@@ -8,9 +8,11 @@ formerly listed here. Do not boot or patch the old `final-3` image again.
 image and BootKC-bound EFI passed offline checks and physical transfer to the
 ADATA SU630. After the DisplayPort, Language Chooser and storage-isolation
 trials, it reached a visible macOS 27 desktop with RX 6800 XT output,
-Ethernet and working System Settings. Finder/Dock icons, glass rendering and
-Control Center still need work; Metal shader/readback qualification remains
-open. See the [current build record](../ports/z790-navi21/BUILD.md) and
+Ethernet and working System Settings. Later physical snapshots restored
+Finder/Dock icons, Control Center and smooth Liquid Glass. Metal
+shader/readback qualification remains open. See the
+[December 19 RenderBox result](../ports/z790-navi21/POST-BOOT.md#4-navi-21-renderbox-physical-result),
+the [current build record](../ports/z790-navi21/BUILD.md) and
 [post-boot plan](../ports/z790-navi21/POST-BOOT.md). The earlier `final-3`
 base image and its `-radvesa` EFI are historical.
 
