@@ -74,6 +74,8 @@ Compilation of this candidate does not qualify its drawing behavior.
 ## Other RX 6000 cards
 
 RX 6600/6650, RX 6700/6750 and other RX 6000 models are not covered by this
-Navi 21 PCI guard. They need separate driver-family, kernel-binding and
+Navi 21 PCI guard. The separate [Navi 23 `73ff` offline candidate](NAVI23.md)
+checks one X6000 donor path and stages a guarded RenderBox source; it has no
+physical HAO result. Other IDs still need driver-family, kernel-binding and
 RenderBox capability work. The [Apple donor inventory](APPLE-DONOR.md) is a
 starting point, not an HAO graphics stack for those cards.

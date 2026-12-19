@@ -1,0 +1,430 @@
+{
+  "reports": [
+    {
+      "bundles": {
+        "AMDRadeonX6000.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX6000",
+          "executable_sha256": "8874ae65086394ad1bc6901b349b9373d8eb8fec2d5f35703c7681a79abefefb",
+          "io_class": "AMDRadeonX6000_AMDNavi23GraphicsAccelerator",
+          "pci_match": "0x73ff1002",
+          "personality": "AMDNavi23GraphicsAccelerator",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX6000Framebuffer.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX6000Framebuffer",
+          "executable_sha256": "d037b0957238b5bfd32fddfccb24917a6347f8daf0f3421f88827dbdf81a2824",
+          "io_class": "AMDRadeonX6000_AmdRadeonControllerNavi23",
+          "pci_match": "0x73ff1002",
+          "personality": "AMDRadeonNavi23Controller",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX6000HWServices.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX6000HWServices",
+          "executable_sha256": "9d50f380d06f8d669266ae3b78342c59cc0bc672e8cef657ff211f812903bed2",
+          "io_class": "AMDRadeonX6000_AMDRadeonHWServicesNavi",
+          "pci_match": "0x73ff1002",
+          "personality": "AMD Radeon X6000 HW Services",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX6000HWServices.kext/Contents/PlugIns/AMDRadeonX6000HWLibs.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX6000HWLibs",
+          "executable_sha256": "7d078501330fbec5cadf369ff7bb6f6ea5311a8dd021f70da17b506154074706",
+          "version": "1.0"
+        },
+        "AMDSupport.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDSupport",
+          "executable_sha256": "b222e4bc84fd3662b1b2bfdcbbb5f97f1af9e752b271e9119a3885afa1d1e976",
+          "version": "7.0.1"
+        },
+        "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDeviceControl.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.AppleGraphicsDeviceControl",
+          "executable_sha256": "a3effd46c2c22692019da818ecab43703b44bcb5e2357c174d1b1546fcc633a3",
+          "version": "8.1.12"
+        },
+        "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDevicePolicy.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.driver.AppleGraphicsDevicePolicy",
+          "executable_sha256": "47af80b774e47e8fe92886976eac15d342ef12b9b5380f4f4c94fd771714fa40",
+          "version": "8.1.12"
+        },
+        "AppleGraphicsPowerManagement.kext": {
+          "architectures": [
+            "x86_64",
+            "x86_64h",
+            "arm64e"
+          ],
+          "bundle_id": "com.apple.driver.AGPM",
+          "executable_sha256": "f68e1c587d81e0aa0299afe0a46f9172554de530a8a9c76f48497722bc291f15",
+          "version": "137"
+        }
+      },
+      "device": "1002:73ff",
+      "donor": "Tahoe 25G342",
+      "family": "navi23",
+      "kdk_directory": "KDK_26.7.3_25G342.kdk",
+      "scope": "read-only KDK inspection; no HAO integration, userspace or hardware claim",
+      "status": "donor-kernel-preflight-passed"
+    },
+    {
+      "bundles": {
+        "AMD9500Controller.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMD9500Controller",
+          "executable_sha256": "3fd1b080a5456ab9abc628cc81e063c8e7c449c215531b5bbf3dd77a1a00c89e",
+          "io_class": "AMD9500Controller",
+          "pci_match": "0x67df1002",
+          "personality": "Controller",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX4000.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX4000",
+          "executable_sha256": "e88764aeb053475e2de981ef9ea8bed96f72256418888e81a14684a8472d81bf",
+          "io_class": "AMDRadeonX4000_AMDEllesmereGraphicsAccelerator",
+          "pci_match": "0x67df1002",
+          "personality": "AMDEllesmereGraphicsAccelerator",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX4000HWServices.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX4000HWServices",
+          "executable_sha256": "bef11b0466e5b371576dab4ba9372bc78108a0ab2a4f94e90880c2d5495cd6b1",
+          "io_class": "AMDRadeonX4000_AMDRadeonHWServicesPolaris",
+          "pci_match": "0x67df1002",
+          "personality": "AMD Radeon X4000 Polaris Services",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX4000HWServices.kext/Contents/PlugIns/AMDRadeonX4000HWLibs.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX4000HWLibs",
+          "executable_sha256": "f27cb552462d88d8e33665079ac5492a99679772524b6b883596009d8513eefe",
+          "version": "1.0"
+        },
+        "AMDSupport.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDSupport",
+          "executable_sha256": "b222e4bc84fd3662b1b2bfdcbbb5f97f1af9e752b271e9119a3885afa1d1e976",
+          "version": "7.0.1"
+        },
+        "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDeviceControl.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.AppleGraphicsDeviceControl",
+          "executable_sha256": "a3effd46c2c22692019da818ecab43703b44bcb5e2357c174d1b1546fcc633a3",
+          "version": "8.1.12"
+        },
+        "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDevicePolicy.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.driver.AppleGraphicsDevicePolicy",
+          "executable_sha256": "47af80b774e47e8fe92886976eac15d342ef12b9b5380f4f4c94fd771714fa40",
+          "version": "8.1.12"
+        },
+        "AppleGraphicsPowerManagement.kext": {
+          "architectures": [
+            "x86_64",
+            "x86_64h",
+            "arm64e"
+          ],
+          "bundle_id": "com.apple.driver.AGPM",
+          "executable_sha256": "f68e1c587d81e0aa0299afe0a46f9172554de530a8a9c76f48497722bc291f15",
+          "version": "137"
+        }
+      },
+      "device": "1002:67df",
+      "donor": "Tahoe 25G342",
+      "family": "polaris",
+      "kdk_directory": "KDK_26.7.3_25G342.kdk",
+      "scope": "read-only KDK inspection; no HAO integration, userspace or hardware claim",
+      "status": "donor-kernel-preflight-passed"
+    },
+    {
+      "bundles": {
+        "AMD9500Controller.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMD9500Controller",
+          "executable_sha256": "3fd1b080a5456ab9abc628cc81e063c8e7c449c215531b5bbf3dd77a1a00c89e",
+          "io_class": "AMD9500Controller",
+          "pci_match": "0x67ef1002",
+          "personality": "Controller",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX4000.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX4000",
+          "executable_sha256": "e88764aeb053475e2de981ef9ea8bed96f72256418888e81a14684a8472d81bf",
+          "io_class": "AMDRadeonX4000_AMDBaffinGraphicsAccelerator",
+          "pci_match": "0x67ef1002",
+          "personality": "AMDBaffinGraphicsAccelerator",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX4000HWServices.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX4000HWServices",
+          "executable_sha256": "bef11b0466e5b371576dab4ba9372bc78108a0ab2a4f94e90880c2d5495cd6b1",
+          "io_class": "AMDRadeonX4000_AMDRadeonHWServicesPolaris",
+          "pci_match": "0x67ef1002",
+          "personality": "AMD Radeon X4000 Polaris Services",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX4000HWServices.kext/Contents/PlugIns/AMDRadeonX4000HWLibs.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX4000HWLibs",
+          "executable_sha256": "f27cb552462d88d8e33665079ac5492a99679772524b6b883596009d8513eefe",
+          "version": "1.0"
+        },
+        "AMDSupport.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDSupport",
+          "executable_sha256": "b222e4bc84fd3662b1b2bfdcbbb5f97f1af9e752b271e9119a3885afa1d1e976",
+          "version": "7.0.1"
+        },
+        "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDeviceControl.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.AppleGraphicsDeviceControl",
+          "executable_sha256": "a3effd46c2c22692019da818ecab43703b44bcb5e2357c174d1b1546fcc633a3",
+          "version": "8.1.12"
+        },
+        "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDevicePolicy.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.driver.AppleGraphicsDevicePolicy",
+          "executable_sha256": "47af80b774e47e8fe92886976eac15d342ef12b9b5380f4f4c94fd771714fa40",
+          "version": "8.1.12"
+        },
+        "AppleGraphicsPowerManagement.kext": {
+          "architectures": [
+            "x86_64",
+            "x86_64h",
+            "arm64e"
+          ],
+          "bundle_id": "com.apple.driver.AGPM",
+          "executable_sha256": "f68e1c587d81e0aa0299afe0a46f9172554de530a8a9c76f48497722bc291f15",
+          "version": "137"
+        }
+      },
+      "device": "1002:67ef",
+      "donor": "Tahoe 25G342",
+      "family": "polaris",
+      "kdk_directory": "KDK_26.7.3_25G342.kdk",
+      "scope": "read-only KDK inspection; no HAO integration, userspace or hardware claim",
+      "status": "donor-kernel-preflight-passed"
+    },
+    {
+      "bundles": {
+        "AMD9500Controller.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMD9500Controller",
+          "executable_sha256": "3fd1b080a5456ab9abc628cc81e063c8e7c449c215531b5bbf3dd77a1a00c89e",
+          "io_class": "AMD9500Controller",
+          "pci_match": "0x67ff1002",
+          "personality": "Controller",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX4000.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX4000",
+          "executable_sha256": "e88764aeb053475e2de981ef9ea8bed96f72256418888e81a14684a8472d81bf",
+          "io_class": "AMDRadeonX4000_AMDBaffinGraphicsAccelerator",
+          "pci_match": "0x67ff1002",
+          "personality": "AMDBaffinGraphicsAccelerator",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX4000HWServices.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX4000HWServices",
+          "executable_sha256": "bef11b0466e5b371576dab4ba9372bc78108a0ab2a4f94e90880c2d5495cd6b1",
+          "io_class": "AMDRadeonX4000_AMDRadeonHWServicesPolaris",
+          "pci_match": "0x67ff1002",
+          "personality": "AMD Radeon X4000 Polaris Services",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX4000HWServices.kext/Contents/PlugIns/AMDRadeonX4000HWLibs.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX4000HWLibs",
+          "executable_sha256": "f27cb552462d88d8e33665079ac5492a99679772524b6b883596009d8513eefe",
+          "version": "1.0"
+        },
+        "AMDSupport.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDSupport",
+          "executable_sha256": "b222e4bc84fd3662b1b2bfdcbbb5f97f1af9e752b271e9119a3885afa1d1e976",
+          "version": "7.0.1"
+        },
+        "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDeviceControl.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.AppleGraphicsDeviceControl",
+          "executable_sha256": "a3effd46c2c22692019da818ecab43703b44bcb5e2357c174d1b1546fcc633a3",
+          "version": "8.1.12"
+        },
+        "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDevicePolicy.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.driver.AppleGraphicsDevicePolicy",
+          "executable_sha256": "47af80b774e47e8fe92886976eac15d342ef12b9b5380f4f4c94fd771714fa40",
+          "version": "8.1.12"
+        },
+        "AppleGraphicsPowerManagement.kext": {
+          "architectures": [
+            "x86_64",
+            "x86_64h",
+            "arm64e"
+          ],
+          "bundle_id": "com.apple.driver.AGPM",
+          "executable_sha256": "f68e1c587d81e0aa0299afe0a46f9172554de530a8a9c76f48497722bc291f15",
+          "version": "137"
+        }
+      },
+      "device": "1002:67ff",
+      "donor": "Tahoe 25G342",
+      "family": "polaris",
+      "kdk_directory": "KDK_26.7.3_25G342.kdk",
+      "scope": "read-only KDK inspection; no HAO integration, userspace or hardware claim",
+      "status": "donor-kernel-preflight-passed"
+    },
+    {
+      "bundles": {
+        "AMD9500Controller.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMD9500Controller",
+          "executable_sha256": "3fd1b080a5456ab9abc628cc81e063c8e7c449c215531b5bbf3dd77a1a00c89e",
+          "io_class": "AMD9500Controller",
+          "pci_match": "0x67e31002",
+          "personality": "Controller",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX4000.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX4000",
+          "executable_sha256": "e88764aeb053475e2de981ef9ea8bed96f72256418888e81a14684a8472d81bf",
+          "io_class": "AMDRadeonX4000_AMDBaffinGraphicsAccelerator",
+          "pci_match": "0x67e31002",
+          "personality": "AMDBaffinGraphicsAccelerator",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX4000HWServices.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX4000HWServices",
+          "executable_sha256": "bef11b0466e5b371576dab4ba9372bc78108a0ab2a4f94e90880c2d5495cd6b1",
+          "io_class": "AMDRadeonX4000_AMDRadeonHWServicesPolaris",
+          "pci_match": "0x67e31002",
+          "personality": "AMD Radeon X4000 Polaris Services",
+          "version": "7.0.1"
+        },
+        "AMDRadeonX4000HWServices.kext/Contents/PlugIns/AMDRadeonX4000HWLibs.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDRadeonX4000HWLibs",
+          "executable_sha256": "f27cb552462d88d8e33665079ac5492a99679772524b6b883596009d8513eefe",
+          "version": "1.0"
+        },
+        "AMDSupport.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.kext.AMDSupport",
+          "executable_sha256": "b222e4bc84fd3662b1b2bfdcbbb5f97f1af9e752b271e9119a3885afa1d1e976",
+          "version": "7.0.1"
+        },
+        "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDeviceControl.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.AppleGraphicsDeviceControl",
+          "executable_sha256": "a3effd46c2c22692019da818ecab43703b44bcb5e2357c174d1b1546fcc633a3",
+          "version": "8.1.12"
+        },
+        "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDevicePolicy.kext": {
+          "architectures": [
+            "x86_64"
+          ],
+          "bundle_id": "com.apple.driver.AppleGraphicsDevicePolicy",
+          "executable_sha256": "47af80b774e47e8fe92886976eac15d342ef12b9b5380f4f4c94fd771714fa40",
+          "version": "8.1.12"
+        },
+        "AppleGraphicsPowerManagement.kext": {
+          "architectures": [
+            "x86_64",
+            "x86_64h",
+            "arm64e"
+          ],
+          "bundle_id": "com.apple.driver.AGPM",
+          "executable_sha256": "f68e1c587d81e0aa0299afe0a46f9172554de530a8a9c76f48497722bc291f15",
+          "version": "137"
+        }
+      },
+      "device": "1002:67e3",
+      "donor": "Tahoe 25G342",
+      "family": "polaris",
+      "kdk_directory": "KDK_26.7.3_25G342.kdk",
+      "scope": "read-only KDK inspection; no HAO integration, userspace or hardware claim",
+      "status": "donor-kernel-preflight-passed"
+    }
+  ],
+  "scope": "read-only local Tahoe 25G342 KDK personality and executable check; no userspace, HAO boot, Metal or RenderBox result"
+}

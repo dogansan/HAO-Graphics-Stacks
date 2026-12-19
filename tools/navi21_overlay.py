@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build an offline Navi 21 userspace overlay from owner-supplied Tahoe files.
+"""Build an offline X6000 userspace candidate from owner-supplied Tahoe files.
 
 No installed system, kernel collection, EFI or boot disk is modified.
 The output contains Apple-derived files and must remain local.
@@ -91,6 +91,9 @@ def main() -> int:
                         help="local Python 3.12 or newer for the pinned extractor")
     parser.add_argument("--out", required=True, type=Path,
                         help="new local output directory; must not exist")
+    parser.add_argument("--gpu", choices=("navi21-73bf", "navi23-73ff"),
+                        default="navi21-73bf",
+                        help="Navi 23 is an untested X6000 userspace candidate; default preserves the tested Navi 21 manifest")
     args = parser.parse_args()
     source, cache, out = args.donor_extensions, args.cache, args.out
     checker = args.extractor.with_name("check.py")
@@ -211,7 +214,9 @@ def main() -> int:
                                  ", ".join(sorted(missing_dependencies)))
             manifest = {
                 "status": "offline-candidate-only",
-                "target": "HAO Golden Gate 26B131, Navi 21 1002:73bf",
+                "target": ("HAO Golden Gate 26B131, Navi 23 1002:73ff"
+                           if args.gpu == "navi23-73ff" else
+                           "HAO Golden Gate 26B131, Navi 21 1002:73bf"),
                 "donor": "Tahoe 25G342",
                 "scope": "userspace overlay; no installation, kernel link, display or Metal proof",
                 "extractor_sha256": EXTRACTOR_SHA256,
@@ -225,7 +230,7 @@ def main() -> int:
             }
             (stage / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
             stage.rename(out)
-        print(f"Built offline Navi 21 userspace candidate: {out}")
+        print(f"Built offline {args.gpu} X6000 userspace candidate: {out}")
         print("No installed system, EFI or kernel collection was changed.")
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.CalledProcessError,
             plistlib.InvalidFileException, json.JSONDecodeError) as error:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage RX 6800 XT or shared Navi 21 RenderBox source from pinned X299 code.
+"""Stage guarded AMD RenderBox source candidates from pinned X299 code.
 
 This changes files in a new work directory only. --build also asks the copied
 X299 builder to produce a local four-file overlay from the caller's 26B131
@@ -25,6 +25,16 @@ X299_FILES = {
 PROFILE = 'profiles/StatusRenderBoxFix-SettingsSkip-20261216.m'
 DEVICE = 'AMD Radeon RX 6800 XT'
 SHARED_GUARD = Path(__file__).with_name('navi21_shared')
+FAMILY_GUARD = Path(__file__).with_name('amd_family')
+FAMILY_VARIANTS = {
+    'navi23-73ff': {
+        'name': 'Navi 23', 'slug': 'navi23', 'ids': ('73ff',),
+    },
+    'polaris-67xx': {
+        'name': 'Polaris', 'slug': 'polaris',
+        'ids': ('67df', '67ef', '67ff', '67e3'),
+    },
+}
 
 
 def sha(path):
@@ -51,43 +61,58 @@ def stage(args):
     args.output.mkdir(parents=True)
     staged = args.output / 'source'
     shutil.copytree(source, staged)
-    if args.variant == 'shared-navi21':
-        for name in ('Navi21DeviceGuard.h', 'Navi21DeviceGuard.m'):
-            shutil.copyfile(SHARED_GUARD / name, staged / name)
+    family = FAMILY_VARIANTS.get(args.variant)
+    guarded = args.variant == 'shared-navi21' or family is not None
+    if guarded:
+        guard_dir = FAMILY_GUARD if family else SHARED_GUARD
+        guard_names = (('AMDPCIDeviceGuard.h', 'AMDPCIDeviceGuard.m') if family else
+                       ('Navi21DeviceGuard.h', 'Navi21DeviceGuard.m'))
+        for name in guard_names:
+            shutil.copyfile(guard_dir / name, staged / name)
+        guard_call = 'HAOAMDDeviceAllowed(device)' if family else 'HAONavi21DeviceAllowed(device)'
+        guard_dev_call = 'HAOAMDDeviceAllowed(dev)' if family else 'HAONavi21DeviceAllowed(dev)'
+        guard_header = 'AMDPCIDeviceGuard.h' if family else 'Navi21DeviceGuard.h'
+        if family:
+            allowed = ' || '.join(f'product == 0x{value}' for value in family['ids'])
+            replace(staged / 'AMDPCIDeviceGuard.m',
+                    'return NO; /* HAO_DEVICE_ALLOWLIST */', f'return {allowed};', 1)
         replace(staged / 'AgentRenderBoxFix.m',
                 '[device.name isEqualToString:@"AMD Radeon VII"]',
-                'HAONavi21DeviceAllowed(device)', 1)
+                guard_call, 1)
         replace(staged / PROFILE, '[device.name isEqualToString:@"AMD Radeon VII"]',
-                'HAONavi21DeviceAllowed(device)', 2)
+                guard_call, 2)
         replace(staged / 'RenderBoxSpecialization.inc',
                 '[dev.name isEqualToString:@"AMD Radeon VII"]',
-                'HAONavi21DeviceAllowed(dev)', 1)
+                guard_dev_call, 1)
         replace(staged / 'RenderBoxSpecialization.inc', '#import "DestinationRead.h"',
-                '#import "DestinationRead.h"\n#import "Navi21DeviceGuard.h"', 1)
+                f'#import "DestinationRead.h"\n#import "{guard_header}"', 1)
     else:
         for path in staged.rglob('*.m'):
             data = path.read_text()
             if 'AMD Radeon VII' in data:
                 path.write_text(data.replace('AMD Radeon VII', DEVICE))
         replace(staged / 'RenderBoxSpecialization.inc', 'AMD Radeon VII', DEVICE, 1)
-    replace(staged / 'RenderBoxSpecialization.inc', '_x299_explicit', '_navi21_explicit', 1)
+    slug = family['slug'] if family else 'navi21'
+    replace(staged / 'RenderBoxSpecialization.inc', '_x299_explicit', f'_{slug}_explicit', 1)
     # The X299 desktop path must not become a Z790 process exclusion.
     replace(staged / PROFILE,
             '    "/Users/kgp/Applications/Brave Browser Apps.localized/YouTube.app/Contents/MacOS/app_mode_loader",\n',
             '', 1)
     status_text = (staged / PROFILE).read_text()
-    (staged / PROFILE).write_text(status_text.replace('HAO X299', 'HAO Navi21')
+    label = family['name'] if family else 'Navi21'
+    (staged / PROFILE).write_text(status_text.replace('HAO X299', f'HAO {label}')
                                   .replace('Radeon VII unavailable',
-                                           'Navi21 PCI device unavailable' if args.variant == 'shared-navi21'
+                                           f'{label} PCI device unavailable' if guarded
                                            else 'RX 6800 XT unavailable'))
-    replace(staged / 'prepare.py', "'x299-renderbox-26b131'", "'navi21-renderbox-26b131-candidate'", 1)
-    if args.variant == 'shared-navi21':
+    replace(staged / 'prepare.py', "'x299-renderbox-26b131'",
+            f"'{slug}-renderbox-26b131-candidate'", 1)
+    if guarded:
         replace(staged / 'prepare.py', "'-framework', 'Foundation',",
                 "'-I', str(SOURCE), '-framework', 'Foundation',", 1)
         replace(staged / 'prepare.py', "'-framework', 'CoreFoundation',",
                 "'-framework', 'CoreFoundation', '-framework', 'IOKit',", 1)
         replace(staged / 'prepare.py', "SOURCE / 'DestinationRead.m', '-o', adapter",
-                "SOURCE / 'DestinationRead.m', SOURCE / 'Navi21DeviceGuard.m', '-o', adapter", 1)
+                f"SOURCE / 'DestinationRead.m', SOURCE / '{guard_names[1]}', '-o', adapter", 1)
     if args.profile == 'status':
         replace(staged / 'prepare.py', "SOURCE / 'AgentRenderBoxFix.m', SOURCE / 'DestinationRead.m'",
                 f"SOURCE / '{PROFILE}', SOURCE / 'DestinationRead.m'", 1)
@@ -96,26 +121,31 @@ def stage(args):
             'AMD Radeon VII' in (staged / PROFILE).read_text():
         raise ValueError('Radeon VII device guard remains in active source')
     record = {
-        'status': ('source candidate only; shared Navi 21 guard not physically tested'
+        'status': (f'source candidate only; {family["name"]} guard not physically tested'
+                   if family else
+                   'source candidate only; shared Navi 21 guard not physically tested'
                    if args.variant == 'shared-navi21' else
                    'RX 6800 XT source path; see separate reported physical result'),
         'variant': args.variant,
         'profile': args.profile,
         'device_guard': ('Metal registryID -> IOPCIDevice vendor/device allowlist'
-                         if args.variant == 'shared-navi21' else DEVICE),
-        'pci_id_allowlist': (['1002:73bf', '1002:73af', '1002:73a5']
+                         if guarded else DEVICE),
+        'pci_id_allowlist': ([f'1002:{value}' for value in family['ids']] if family else
+                             ['1002:73bf', '1002:73af', '1002:73a5']
                              if args.variant == 'shared-navi21' else ['1002:73bf']),
         'x299_source_sha256': X299_FILES,
         'x299_status_profile_sha256': '90c2493476dd6daf1a78b9e861df901b0086bbe87116312a94d05080c2f9f275',
         'staged_sha256': {relative: sha(staged / relative) for relative in X299_FILES},
         'staged_status_profile_sha256': sha(staged / PROFILE),
     }
-    if args.variant == 'shared-navi21':
+    if guarded:
         record['staged_guard_sha256'] = {
-            name: sha(staged / name) for name in ('Navi21DeviceGuard.h', 'Navi21DeviceGuard.m')
+            name: sha(staged / name) for name in guard_names
         }
+    if family:
+        record['guard_template_sha256'] = {name: sha(guard_dir / name) for name in guard_names}
     (args.output / 'source-record.json').write_text(json.dumps(record, indent=2) + '\n')
-    print(f'Staged reviewable Navi 21 source: {staged}')
+    print(f'Staged reviewable {family["name"] if family else "Navi 21"} source: {staged}')
     if not args.build:
         print('No overlay built; no system files changed')
         return
@@ -134,8 +164,9 @@ def main():
     parser.add_argument('--x299', type=Path, required=True, help='public HAO-X299 checkout')
     parser.add_argument('--output', type=Path, required=True, help='new local work directory')
     parser.add_argument('--profile', choices=('iconservices', 'status'), default='status')
-    parser.add_argument('--variant', choices=('rx6800xt', 'shared-navi21'), default='rx6800xt',
-                        help='shared-navi21 is an untested PCI-gated source candidate')
+    parser.add_argument('--variant', choices=('rx6800xt', 'shared-navi21', *FAMILY_VARIANTS),
+                        default='rx6800xt',
+                        help='shared-navi21, navi23-73ff and polaris-67xx are untested PCI-gated source candidates')
     parser.add_argument('--build', action='store_true', help='build a local overlay from matching 26B131 inputs')
     parser.add_argument('--hao', type=Path, help='pinned HAO Patcher checkout')
     parser.add_argument('--cache', type=Path, help='26B131 OS cryptex System/Library/dyld directory')

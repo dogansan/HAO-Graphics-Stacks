@@ -1,0 +1,78 @@
+{
+  "amd_extension_dependencies_present": [
+    "/System/Library/Extensions/AMDRadeonVADriver2.bundle/Contents/MacOS/AMDRadeonVADriver2",
+    "/System/Library/Extensions/AMDRadeonX6000GLDriver.bundle/Contents/MacOS/ATIRadeonX6000SCLib.dylib",
+    "/System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/MacOS/AMDRadeonX6000MTLDriver",
+    "/System/Library/Extensions/AMDRadeonX6000Shared.bundle/Contents/MacOS/AMDRadeonX6000Shared",
+    "/System/Library/Extensions/AMDShared.bundle/Contents/MacOS/AMDShared",
+    "/System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libAMDIL902.dylib",
+    "/System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libGCNASM.dylib",
+    "/System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libSC.dylib"
+  ],
+  "amdshared_shell_info_sha256": "9c5293208f84a97c4be61e20d5881d215dd11fc33c8f6c5509e8df35c5bd1778",
+  "amdshared_shell_source": "donor-extensions",
+  "checker_sha256": "78af1bf42a3e266d3f78c3475def4757cf6e62929062809711569158fe1701c8",
+  "donor": "Tahoe 25G342",
+  "extracted": {
+    "AMDRadeonVADriver2.bundle/Contents/MacOS/AMDRadeonVADriver2": {
+      "decoding_artifacts": 15,
+      "ivy_bridge_warnings": 385,
+      "sha256_unsigned": "f94fbb53fde0d7d71ee7c6dcee7c888a2d06bd3302acfc8b3e35190efb0c71c2"
+    },
+    "AMDRadeonX6000GLDriver.bundle/Contents/MacOS/ATIRadeonX6000SCLib.dylib": {
+      "decoding_artifacts": 6,
+      "ivy_bridge_warnings": 1,
+      "sha256_unsigned": "f721378aa1c6524398317bb65b0193447cc9bdb3b9535ae558ec1fae639f5b37"
+    },
+    "AMDRadeonX6000MTLDriver.bundle/Contents/MacOS/AMDRadeonX6000MTLDriver": {
+      "decoding_artifacts": 25,
+      "ivy_bridge_warnings": 2834,
+      "sha256_unsigned": "e0d8376121dd1e7e7133b7050f690385e5bd1a390e2011653019af4d11d5a0ff"
+    },
+    "AMDRadeonX6000Shared.bundle/Contents/MacOS/AMDRadeonX6000Shared": {
+      "decoding_artifacts": 1,
+      "ivy_bridge_warnings": 91,
+      "sha256_unsigned": "8c85d8e6e855c102ed34d74e641981af53c8237a334ca222f3e0995a1f2601d6"
+    },
+    "AMDShared.bundle/Contents/MacOS/AMDShared": {
+      "decoding_artifacts": 1,
+      "ivy_bridge_warnings": 85,
+      "sha256_unsigned": "e91218fddba517f2cb154b01034162e6f0ee861a175f56b7c502cf6dc4f659a0"
+    },
+    "AMDShared.bundle/Contents/PlugIns/libAMDIL902.dylib": {
+      "decoding_artifacts": 274,
+      "ivy_bridge_warnings": 553,
+      "sha256_unsigned": "84f09b49ccdb5d6a5336868ec812b75eb4b6a2e0c2aa1e3a4876f0a574c5c68e"
+    },
+    "AMDShared.bundle/Contents/PlugIns/libGCNASM.dylib": {
+      "decoding_artifacts": 236,
+      "ivy_bridge_warnings": 0,
+      "sha256_unsigned": "8c327a30f2cb6b549312dd67a1612ec4f370db04b0b29522a01db8ea156d57f8"
+    },
+    "AMDShared.bundle/Contents/PlugIns/libSC.dylib": {
+      "decoding_artifacts": 85,
+      "ivy_bridge_warnings": 0,
+      "sha256_unsigned": "df080f2c694a5889ce287b3cd5c5cec4474041e62333c2fd6ba21084e6718463"
+    }
+  },
+  "extractor_sha256": "f6c2f712537de58134dcdfb8d8c26362988a5252defa377b8de5a63dd8439af6",
+  "scope": "userspace overlay; no installation, kernel link, display or Metal proof",
+  "signed_files_sha256": {
+    "System/Library/Extensions/AMDRadeonVADriver2.bundle/Contents/MacOS/AMDRadeonVADriver2": "4f7e2a3694f2d18449a99e2ae8acc3ac8017faee1fe1a7ede7ee7d0af2b66641",
+    "System/Library/Extensions/AMDRadeonX6000GLDriver.bundle/Contents/MacOS/AMDRadeonX6000GLDriver": "ffeaf4a5ee7e3e391902bc1ca088063aa5b5688c07cb9823b4382a78812a0043",
+    "System/Library/Extensions/AMDRadeonX6000GLDriver.bundle/Contents/MacOS/ATIRadeonX6000SCLib.dylib": "6d893c23e36c5035f3abdab57cde8de1c89b70e61251b3270e5062a60b0b2a95",
+    "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/MacOS/AMDRadeonX6000MTLDriver": "4259a1fe7a9b6095319ac807932c057e0a1e70d40279a8b6591c7aff5307a850",
+    "System/Library/Extensions/AMDRadeonX6000Shared.bundle/Contents/MacOS/AMDRadeonX6000Shared": "b369f2f22bb6881efd2a8fe02a8df5e9b6322da0786059ad664ef1b06ffc3eaa",
+    "System/Library/Extensions/AMDShared.bundle/Contents/MacOS/AMDShared": "bad6b3d5ebce2db09d0e4b661cc5c117bd3031738f08ddd5fc98b9bf021fb780",
+    "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libAMDIL902.dylib": "e1d3cad8bf7e518771e71cbef5b679f72d7e5ea05fa651670c2a4470f20d844b",
+    "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libAMDNTPlugin.dylib": "060fc72cc657ec9018b8b22173cfde75e7702d7dbef1b23a140865731efa2d97",
+    "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libGCNASM.dylib": "3d59278b2f940998b6a4cc368f4eedede510efb903c28e885cce20e4dd0bfcf8",
+    "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libSC.dylib": "5dbf8a17842d2209aff4f1753feb2d0a63b6cb45c6cf8ab50d648e36130b7283"
+  },
+  "status": "offline-candidate-only",
+  "target": "HAO Golden Gate 26B131, Navi 23 1002:73ff",
+  "x86_64h_to_x86_64_subtype_rewrites": [
+    "AMDRadeonX6000GLDriver.bundle/Contents/MacOS/AMDRadeonX6000GLDriver",
+    "AMDShared.bundle/Contents/PlugIns/libAMDNTPlugin.dylib"
+  ]
+}

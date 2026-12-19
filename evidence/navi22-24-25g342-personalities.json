@@ -1,0 +1,43 @@
+{
+  "bundles": {
+    "AMDRadeonX6000.kext": {
+      "info_plist_sha256": "b23242e2202383f7f7fe2dbc053fbf211a18298065e8fe752bf68064bb10ab98",
+      "matched_personalities": {
+        "73df": [],
+        "73ff": [
+          "AMDNavi23GraphicsAccelerator"
+        ],
+        "743f": []
+      }
+    },
+    "AMDRadeonX6000Framebuffer.kext": {
+      "info_plist_sha256": "1b28b9aab877c4b3362edabde5a512d45d0cf97c10611b034c8ea53995a9f573",
+      "matched_personalities": {
+        "73df": [],
+        "73ff": [
+          "AMDGPUWrangler",
+          "AMDRadeonNavi23Controller"
+        ],
+        "743f": []
+      }
+    },
+    "AMDRadeonX6000HWServices.kext": {
+      "info_plist_sha256": "c6dcc67430bbbff1490e7101d395b3dbcfe248c10adc889efd59dd1689810bf0",
+      "matched_personalities": {
+        "73df": [],
+        "73ff": [
+          "AMD Radeon X6000 HW Services"
+        ],
+        "743f": []
+      }
+    }
+  },
+  "devices": [
+    "1002:73ff",
+    "1002:73df",
+    "1002:743f"
+  ],
+  "donor": "Tahoe 25G342",
+  "scope": "three X6000 KDK Info.plists only; no porting or hardware conclusion",
+  "status": "read-only-personality-inventory"
+}
