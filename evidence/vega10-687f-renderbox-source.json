@@ -1,0 +1,35 @@
+{
+  "status": "source candidate only; Vega 10 guard not physically tested",
+  "variant": "vega10-687f",
+  "profile": "iconservices",
+  "device_guard": "Metal registryID -> IOPCIDevice vendor/device allowlist",
+  "pci_id_allowlist": [
+    "1002:687f"
+  ],
+  "x299_source_sha256": {
+    "prepare.py": "33d5136c77375773a24560ae38b181507459e67aeac8156f62364bbdb0ab0314",
+    "AgentRenderBoxFix.m": "f2de1610a078c7fbf4f0f91fbad9771c9c8349b6ab4ac2331cab8f0ebdec4ce6",
+    "DestinationRead.m": "b600c4ec561eeed72649bc69e2b89f05a13ae1a9a0b7d6b92894ec6821f2b0a9",
+    "DestinationRead.h": "4086912a1ed3c7327cfd5d48672f244104e4530263edba309f2bcb621965e068",
+    "RenderBoxSpecialization.inc": "b90e5b3e382a92aa0e92b1360a279c46f75cfb6d2f4b17c512148fa9261215dd",
+    "ShaderDestinations.inc": "02a3bd9cb97158326662bc6689eef0eedc00248652bac460e303602daa992590"
+  },
+  "x299_status_profile_sha256": "90c2493476dd6daf1a78b9e861df901b0086bbe87116312a94d05080c2f9f275",
+  "staged_sha256": {
+    "prepare.py": "7fe4ce57194c3b358502d7c7457dabb9dfe42c072b194fd69697d499d8d055c5",
+    "AgentRenderBoxFix.m": "1a940b7b15ccbca679a232815f19c2d8ea10601faea90b9971706e95b4bef6c3",
+    "DestinationRead.m": "b600c4ec561eeed72649bc69e2b89f05a13ae1a9a0b7d6b92894ec6821f2b0a9",
+    "DestinationRead.h": "4086912a1ed3c7327cfd5d48672f244104e4530263edba309f2bcb621965e068",
+    "RenderBoxSpecialization.inc": "b8f6cfa9ad53fa2507820dad841619476f549d1ec6d1c762e0ab682832153555",
+    "ShaderDestinations.inc": "02a3bd9cb97158326662bc6689eef0eedc00248652bac460e303602daa992590"
+  },
+  "staged_status_profile_sha256": "f1e0be1e417260529e0190eaaa42c6a24a97506e946fee1f17b90cb3d09ced72",
+  "staged_guard_sha256": {
+    "AMDPCIDeviceGuard.h": "d67184843df1d4c33d4cd45203a43c7ee326f9b505babe48c2692344185ea26f",
+    "AMDPCIDeviceGuard.m": "e3ceac293f309797fed837725fccfc7499651f5cb87e4947c374572e02316f69"
+  },
+  "guard_template_sha256": {
+    "AMDPCIDeviceGuard.h": "d67184843df1d4c33d4cd45203a43c7ee326f9b505babe48c2692344185ea26f",
+    "AMDPCIDeviceGuard.m": "8f40f664af916d2b1330e225a85404371f913220cf80bae5f2662cdb759b13a6"
+  }
+}

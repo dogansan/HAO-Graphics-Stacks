@@ -34,6 +34,9 @@ FAMILY_VARIANTS = {
         'name': 'Polaris', 'slug': 'polaris',
         'ids': ('67df', '67ef', '67ff', '67e3'),
     },
+    'vega10-687f': {
+        'name': 'Vega 10', 'slug': 'vega10', 'ids': ('687f',),
+    },
 }
 
 
@@ -166,7 +169,7 @@ def main():
     parser.add_argument('--profile', choices=('iconservices', 'status'), default='status')
     parser.add_argument('--variant', choices=('rx6800xt', 'shared-navi21', *FAMILY_VARIANTS),
                         default='rx6800xt',
-                        help='shared-navi21, navi23-73ff and polaris-67xx are untested PCI-gated source candidates')
+                        help='shared-navi21, navi23-73ff, polaris-67xx and vega10-687f are untested PCI-gated source candidates')
     parser.add_argument('--build', action='store_true', help='build a local overlay from matching 26B131 inputs')
     parser.add_argument('--hao', type=Path, help='pinned HAO Patcher checkout')
     parser.add_argument('--cache', type=Path, help='26B131 OS cryptex System/Library/dyld directory')

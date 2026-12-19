@@ -1,0 +1,85 @@
+{
+  "bundles": {
+    "AMD10000Controller.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.kext.AMD10000Controller",
+      "executable_sha256": "f017eb1a934e74c666d72bf6ff4b7b290350d9ce214d308d613aab48a8b35edb",
+      "io_class": "AMD10000Controller",
+      "pci_match": "0x687f1002",
+      "personality": "Controller",
+      "version": "7.0.1"
+    },
+    "AMDRadeonX5000.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.kext.AMDRadeonX5000",
+      "executable_sha256": "dcd536bee299a92904f43af2589ff8df5c987229be4f68399b03fdbff185791a",
+      "io_class": "AMDRadeonX5000_AMDVega10GraphicsAccelerator",
+      "pci_match": "0x687f1002",
+      "personality": "AMDVega10GraphicsAccelerator",
+      "version": "7.0.1"
+    },
+    "AMDRadeonX5000HWServices.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.kext.AMDRadeonX5000HWServices",
+      "executable_sha256": "ddb18cf754d4552a5d671dc47f27054d457d41f55f4bec46460ff73d480b0e28",
+      "io_class": "AMDRadeonX5000_AMDRadeonHWServicesVega",
+      "pci_match": "0x687f1002",
+      "personality": "AMD Radeon X5000 HW Services",
+      "version": "7.0.1"
+    },
+    "AMDRadeonX5000HWServices.kext/Contents/PlugIns/AMDRadeonX5000HWLibs.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.kext.AMDRadeonX5000HWLibs",
+      "executable_sha256": "be2eb63e070ff2d93bc2878f8522cb1c6a212eecfc41ce5ef980ec21d358246c",
+      "version": "1.0"
+    },
+    "AMDSupport.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.kext.AMDSupport",
+      "executable_sha256": "b222e4bc84fd3662b1b2bfdcbbb5f97f1af9e752b271e9119a3885afa1d1e976",
+      "version": "7.0.1"
+    },
+    "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDeviceControl.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.AppleGraphicsDeviceControl",
+      "executable_sha256": "a3effd46c2c22692019da818ecab43703b44bcb5e2357c174d1b1546fcc633a3",
+      "version": "8.1.12"
+    },
+    "AppleGraphicsControl.kext/Contents/PlugIns/AppleGraphicsDevicePolicy.kext": {
+      "architectures": [
+        "x86_64"
+      ],
+      "bundle_id": "com.apple.driver.AppleGraphicsDevicePolicy",
+      "executable_sha256": "47af80b774e47e8fe92886976eac15d342ef12b9b5380f4f4c94fd771714fa40",
+      "version": "8.1.12"
+    },
+    "AppleGraphicsPowerManagement.kext": {
+      "architectures": [
+        "x86_64",
+        "x86_64h",
+        "arm64e"
+      ],
+      "bundle_id": "com.apple.driver.AGPM",
+      "executable_sha256": "f68e1c587d81e0aa0299afe0a46f9172554de530a8a9c76f48497722bc291f15",
+      "version": "137"
+    }
+  },
+  "device": "1002:687f",
+  "donor": "Tahoe 25G342",
+  "family": "vega10",
+  "kdk_directory": "KDK_26.7.3_25G342.kdk",
+  "scope": "read-only KDK inspection; no HAO integration, userspace or hardware claim",
+  "status": "donor-kernel-preflight-passed"
+}

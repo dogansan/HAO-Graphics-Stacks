@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only 25G342 KDK check for Navi 23 and Polaris kernel inputs.
+"""Read-only 25G342 KDK check for Navi 23, Polaris and Vega 10 inputs.
 
 A pass establishes donor inventory only: no userspace, HAO boot or RenderBox
 behavior is inferred. No file in the KDK or installed system is changed.
@@ -41,6 +41,13 @@ FAMILIES = {
         'controller': ('AMD9500Controller.kext', 'Controller'),
         'services': ('AMDRadeonX4000HWServices.kext', 'AMD Radeon X4000 Polaris Services'),
         'hwlibs': 'AMDRadeonX4000HWServices.kext/Contents/PlugIns/AMDRadeonX4000HWLibs.kext',
+    },
+    'vega10': {
+        'ids': {'687f': 'AMDVega10GraphicsAccelerator'},
+        'accelerator': 'AMDRadeonX5000.kext',
+        'controller': ('AMD10000Controller.kext', 'Controller'),
+        'services': ('AMDRadeonX5000HWServices.kext', 'AMD Radeon X5000 HW Services'),
+        'hwlibs': 'AMDRadeonX5000HWServices.kext/Contents/PlugIns/AMDRadeonX5000HWLibs.kext',
     },
 }
 
