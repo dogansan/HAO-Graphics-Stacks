@@ -1,0 +1,229 @@
+diff --git a/pipeline/golden-run b/pipeline/golden-run
+index c072524..0b74d86 100755
+--- a/pipeline/golden-run
++++ b/pipeline/golden-run
+@@ -280,6 +280,11 @@ def guest_config(recipe, share, local, overlays=False, cryptex_cache=False, kit_
+     hooks = [(name, folder) for stage, name, folder in rows if stage == 'oclp-hook']
+     selected = dict(hooks)
+     kdk, = (share/'kdk').iterdir()
++    binding = target_json(recipe).get('amd_pci_binding') if 'target' in recipe else None
++    if binding is not None and (not isinstance(binding,dict) or
++                                binding.get('device_id') not in ('73af','73a5') or
++                                set(binding) != {'device_id'}):
++        raise ValueError('amd_pci_binding must contain only device_id 73af or 73a5')
+     return dict(image=local+'/target.img', work=local+'/work',size_bytes=recipe['size_bytes'],name=recipe['name'],
+                 python=local+'/py/bin/python3.12',layout_helper=local+'/source/golden-layout.py',
+                 pristine_script=local+'/source/golden-pristine.sh',
+@@ -289,6 +294,8 @@ def guest_config(recipe, share, local, overlays=False, cryptex_cache=False, kit_
+                 kernel=local+'/hooks/'+selected['darwin27-kernel']+'/inputs/darwin27_kernel',kdk=GUEST+'/kdk/'+kdk.name,
+                 kdk_preparer=local+'/source/kdk_intel_payload.py',fl=local+'/source/fl',
+                 donor_tool=local+'/source/tahoe-donors/make',
++                amd_pci_binding=dict(device_id=binding['device_id'],
++                                     script=local+'/source/amd-pci-binding.py') if binding else None,
+                 donors={role:GUEST+'/assembly-inputs/'+role for role in ('native','extensions','boot','driverkit','recovery')},
+                 # hardware None: the target selects no OCLP patch sets; golden-image.py's step hardware installs nothing
+                 esp=local+'/source/esp',hardware=dict(tool=local+'/source/hardware/apply',artifact=GUEST+'/assembly-inputs/hardware')
+@@ -544,7 +551,7 @@ def run(recipe_path, repository, work=None, record=None, base=None, timeout=1440
+                 lockrows['stage'](str(lock_of(row)),row,str(extras/role),'ditto');sources[role]=dict(row=row,path=str(source))
+                 if (extras/role/'build.json').exists():shutil.copy2(extras/role/'build.json',record/(role+'-input.json'))
+             source=share/'assembly-source';source.mkdir(mode=0o755)
+-            for name in ('golden-image.py','golden-layout.py','golden-pristine.sh','golden-workspace.py','recovery-tools.py'):
++            for name in ('golden-image.py','golden-layout.py','golden-pristine.sh','golden-workspace.py','recovery-tools.py','amd-pci-binding.py'):
+                 shutil.copy2(pipeline/'stages'/name,source/name)
+             shutil.copy2(pipeline/'stages/copy-hooks.py',source/'copy-hooks.py')
+             shutil.copy2(pipeline/'stages/golden-assemble.sh',source/'golden-assemble.sh')
+diff --git a/pipeline/stages/amd-pci-binding.py b/pipeline/stages/amd-pci-binding.py
+new file mode 100644
+index 0000000..f1c5189
+--- /dev/null
++++ b/pipeline/stages/amd-pci-binding.py
+@@ -0,0 +1,132 @@
++#!/usr/bin/env python3
++"""Audit stock AMD PCI personalities or stage a narrow Navi 21 ID trial.
++
++Run only against a separate, offline Tahoe 25G342 kext tree before kmutil
++links the Golden Gate BootKC. This does not prove that the binary supports the
++card or that a physical display will work.
++"""
++
++import argparse
++import hashlib
++import json
++from pathlib import Path
++import plistlib
++import re
++import subprocess
++
++
++EXPECTED = {
++    'AMDRadeonX6000.kext': 'b23242e2202383f7f7fe2dbc053fbf211a18298065e8fe752bf68064bb10ab98',
++    'AMDRadeonX6000Framebuffer.kext': '1b28b9aab877c4b3362edabde5a512d45d0cf97c10611b034c8ea53995a9f573',
++    'AMDRadeonX6000HWServices.kext': 'c6dcc67430bbbff1490e7101d395b3dbcfe248c10adc889efd59dd1689810bf0',
++}
++NAVI21 = {
++    'AMDRadeonX6000.kext': ('AMDNavi21GraphicsAccelerator',),
++    'AMDRadeonX6000Framebuffer.kext': ('AMDGPUWrangler', 'AMDRadeonNavi21Controller'),
++    'AMDRadeonX6000HWServices.kext': ('AMD Radeon X6000 HW Services',),
++}
++STOCK = {
++    '73bf': NAVI21,
++    '73ff': {
++        'AMDRadeonX6000.kext': ('AMDNavi23GraphicsAccelerator',),
++        'AMDRadeonX6000Framebuffer.kext': ('AMDGPUWrangler', 'AMDRadeonNavi23Controller'),
++        'AMDRadeonX6000HWServices.kext': ('AMD Radeon X6000 HW Services',),
++    },
++    '67df': {
++        'AMDRadeonX4000.kext': ('AMDEllesmereGraphicsAccelerator',),
++        'AMD9500Controller.kext': ('AtiGpuWrangler', 'Controller'),
++        'AMDRadeonX4000HWServices.kext': ('AMD Radeon X4000 Polaris Services',),
++    },
++    **{device: {
++        'AMDRadeonX4000.kext': ('AMDBaffinGraphicsAccelerator',),
++        'AMD9500Controller.kext': ('AtiGpuWrangler', 'Controller'),
++        'AMDRadeonX4000HWServices.kext': ('AMD Radeon X4000 Polaris Services',),
++    } for device in ('67ef', '67ff', '67e3')},
++    '687f': {
++        'AMDRadeonX5000.kext': ('AMDVega10GraphicsAccelerator',),
++        'AMD10000Controller.kext': ('AtiGpuWrangler', 'Controller'),
++        'AMDRadeonX5000HWServices.kext': ('AMD Radeon X5000 HW Services',),
++    },
++}
++TRIAL = {'73af', '73a5'}
++
++
++def sha(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def fail(message):
++    raise ValueError(message)
++
++
++def inspect(root, device, apply):
++    if not root.is_dir() or root.is_symlink():
++        fail('kext root must be a real directory')
++    resolved = root.resolve()
++    if resolved in (Path('/System/Library/Extensions'), Path('/Library/Extensions')):
++        fail('refusing the live system kext directory')
++    if device in TRIAL:
++        mapping = NAVI21
++    else:
++        mapping = STOCK[device]
++    token = f'0x{device.upper()}1002'
++    result = {'donor': 'Tahoe 25G342', 'effective_pci_id': f'1002:{device}',
++              'mode': 'offline personality trial' if device in TRIAL else 'stock personality audit',
++              'files': {}, 'physical_result': 'not tested'}
++    changes = []
++    for kext, personalities in mapping.items():
++        bundle = root / kext
++        info = bundle / 'Contents/Info.plist'
++        if bundle.is_symlink() or not info.is_file() or info.is_symlink():
++            fail(f'missing or linked KDK bundle: {kext}')
++        before = sha(info)
++        if kext in EXPECTED and before != EXPECTED[kext]:
++            fail(f'{kext} Info.plist differs from the pinned 25G342 KDK')
++        data = plistlib.loads(info.read_bytes())
++        if data.get('CFBundleVersion') != '7.0.1':
++            fail(f'unexpected {kext} bundle version')
++        rows = {}
++        for name in personalities:
++            personality = data.get('IOKitPersonalities', {}).get(name)
++            if not isinstance(personality, dict):
++                fail(f'{kext} lacks personality {name}')
++            match = personality.get('IOPCIMatch')
++            if not isinstance(match, str) or not re.fullmatch(r'0x[0-9A-Fa-f]{8}(?: +0x[0-9A-Fa-f]{8})*', match):
++                fail(f'{kext}:{name} has unexpected IOPCIMatch syntax')
++            present = token.lower() in match.lower().split()
++            rows[name] = 'already matched' if present else 'candidate addition'
++            if not present:
++                if device not in TRIAL:
++                    fail(f'stock {device} missing from {kext}:{name}')
++                personality['IOPCIMatch'] = match + ' ' + token
++        result['files'][kext] = {'info_sha256_before': before, 'personalities': rows}
++        if any(value == 'candidate addition' for value in rows.values()):
++            changes.append((bundle, info, data))
++    if apply:
++        if device not in TRIAL or not changes:
++            fail('apply is reserved for missing 73af/73a5 matches')
++        for bundle, info, data in changes:
++            info.write_bytes(plistlib.dumps(data, sort_keys=False))
++            subprocess.run(['/usr/bin/codesign', '--force', '--deep', '--sign', '-', str(bundle)], check=True)
++            subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(bundle)], check=True)
++            result['files'][bundle.name]['info_sha256_after'] = sha(info)
++        result['mode'] = 'offline plists amended and kexts ad-hoc signed; BootKC not built'
++    else:
++        result['note'] = 'read-only; no file changed'
++    return result
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--kext-root', type=Path, required=True)
++    parser.add_argument('--device-id', choices=sorted(set(STOCK) | TRIAL), required=True)
++    parser.add_argument('--apply', action='store_true', help='amend only an offline 73af/73a5 tree')
++    args = parser.parse_args()
++    try:
++        print(json.dumps(inspect(args.kext_root, args.device_id, args.apply), indent=2, sort_keys=True))
++    except (OSError, ValueError, KeyError, plistlib.InvalidFileException, subprocess.CalledProcessError) as error:
++        parser.exit(1, f'FAIL: {error}\n')
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/pipeline/stages/golden-image.py b/pipeline/stages/golden-image.py
+index 7efcd6c..f408056 100644
+--- a/pipeline/stages/golden-image.py
++++ b/pipeline/stages/golden-image.py
+@@ -544,10 +544,15 @@ class Assembler:
+ 
+     def finalize(self):
+         c = self.config
+-        self.run('sh',c['pristine_script'],'finalize','--system',self.mounts['system'],
++        args = ['sh',c['pristine_script'],'finalize','--system',self.mounts['system'],
+                  '--data',self.mounts['data'],'--fl',c['fl'],'--kernel',c['kernel'],'--kdk',c['kdk'],
+                  '--donor-cli',c['donor_tool'],'--extensions-artifact',c['donors']['extensions'],
+-                 '--native-artifact',c['donors']['native'],'--kdk-preparer',c['kdk_preparer'],'--python',c['python'])
++                 '--native-artifact',c['donors']['native'],'--kdk-preparer',c['kdk_preparer'],'--python',c['python']]
++        if c.get('amd_pci_binding'):
++            binding = c['amd_pci_binding']
++            args += ['--amd-pci-binding-script',binding['script'],
++                     '--amd-pci-device',binding['device_id']]
++        self.run(*args)
+ 
+     def bootstrap(self):
+         c = self.config
+diff --git a/pipeline/stages/golden-pristine.sh b/pipeline/stages/golden-pristine.sh
+index 934d154..52c4708 100755
+--- a/pipeline/stages/golden-pristine.sh
++++ b/pipeline/stages/golden-pristine.sh
+@@ -22,7 +22,7 @@ set -eu
+ umask 022
+ MODE=${1:---help}
+ if [ "$#" -gt 0 ]; then shift; fi
+-FILESYSTEM= SYSTEM= DATA= FL= KERNEL= KDK= KDK_PREPARER= DONOR_CLI= EXTENSIONS_ARTIFACT= NATIVE_ARTIFACT= PYTHON= IMAGE= LAYOUT= SET_ID_RECORD=
++FILESYSTEM= SYSTEM= DATA= FL= KERNEL= KDK= KDK_PREPARER= DONOR_CLI= EXTENSIONS_ARTIFACT= NATIVE_ARTIFACT= PYTHON= IMAGE= LAYOUT= SET_ID_RECORD= AMD_PCI_BINDING_SCRIPT= AMD_PCI_DEVICE=
+ WORK= MOUNTED=0
+ usage() { sed -n '2,18p' "$0" >&2; }
+ fail() { echo "golden-pristine: $*" >&2; exit 2; }
+@@ -51,6 +51,7 @@ while [ "$#" -gt 0 ]; do
+         --kdk-preparer) KDK_PREPARER=$value ;;
+         --donor-cli) DONOR_CLI=$value ;; --extensions-artifact) EXTENSIONS_ARTIFACT=$value ;;
+         --native-artifact) NATIVE_ARTIFACT=$value ;; --python) PYTHON=$value ;;
++        --amd-pci-binding-script) AMD_PCI_BINDING_SCRIPT=$value ;; --amd-pci-device) AMD_PCI_DEVICE=$value ;;
+         --image) IMAGE=$value ;; --layout-helper) LAYOUT=$value ;; --set-id-record) SET_ID_RECORD=$value ;;
+         *) fail "unknown argument: $option" ;;
+     esac
+@@ -112,6 +113,13 @@ else
+     # ditto, not rsync: a macOS Recovery has no rsync (bench 2355: the stick's install stopped here). ditto merges
+     # the same way (existing files replaced, nothing deleted) and, run as root, keeps owners, modes and attributes.
+     ditto --rsrc --extattr --acl "$WORK/kdk-intel" "$SYSTEM/System/Library/Extensions"
++    # An extensions-role edit would be overwritten by the KDK copy above. The
++    # opt-in PCI personality trial must run here, before darwin27-kernel links BootKC.
++    if [ -n "$AMD_PCI_DEVICE" ]; then
++        [ -n "$AMD_PCI_BINDING_SCRIPT" ] || fail 'AMD PCI binding script missing'
++        "$PYTHON" -I "$AMD_PCI_BINDING_SCRIPT" --kext-root "$SYSTEM/System/Library/Extensions" \
++            --device-id "$AMD_PCI_DEVICE" --apply
++    fi
+     # The only install of the Darwin 27 x86_64 kernel file. It belongs to the base because the OCLP hardware
+     # overlay (next layer) reads its Darwin version; patches/darwin27-kernel later links the collections around it.
+     echo 'STEP darwin27-kernel-file'

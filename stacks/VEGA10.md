@@ -22,6 +22,11 @@ python3 tools/amd_family_preflight.py \
   --family vega10 --device-id 687f > vega10-kdk-report.json
 ```
 
+The [PCI-binding audit](../docs/AMD-KERNEL-PCI-BINDING.md) confirms the
+accelerator, controller and hardware-service personalities for `687f` without
+an additional plist edit. A linked BootKC and physical output still need
+separate tests.
+
 The Tahoe cache map also names `AMDRadeonX5000MTLDriver`,
 `AMDRadeonX5000Shared`, X5000 OpenGL and video components. A local `25G342`
 five-bundle userspace overlay and HAO extensions role now pass exact-hash,

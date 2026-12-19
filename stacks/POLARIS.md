@@ -12,6 +12,9 @@ and any spoof before testing. See the [read-only KDK report](../evidence/amd-nav
 Polaris does **not** use the Navi 23/X6000 kernel path. The inspected KDK
 matches these IDs in `AMDRadeonX4000.kext`, `AMD9500Controller.kext` and
 `AMDRadeonX4000HWServices.kext`, with separate support dependencies. The
+[PCI-binding audit](../docs/AMD-KERNEL-PCI-BINDING.md) confirms all three
+personality groups for each of the four selected IDs; no plist match edit is
+needed. This is separate from checking a linked BootKC or a physical card. The
 Tahoe cache map contains `AMDMTLBronzeDriver` and the X4000 OpenGL library.
 We built a matching five-bundle userspace overlay and an HAO extensions role
 offline from `25G342`, with exact hashes, signatures and dependency checks.

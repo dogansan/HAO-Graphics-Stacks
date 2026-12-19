@@ -1,0 +1,320 @@
+{
+  "devices": {
+    "67df": {
+      "donor": "Tahoe 25G342",
+      "effective_pci_id": "1002:67df",
+      "files": {
+        "AMD9500Controller.kext": {
+          "info_sha256_before": "e1b662b266066d04a2636232c3ce3c042d301f6e8ae1072be292639e743ad6c1",
+          "personalities": {
+            "AtiGpuWrangler": "already matched",
+            "Controller": "already matched"
+          }
+        },
+        "AMDRadeonX4000.kext": {
+          "info_sha256_before": "49eb636b3e866e79d9475d2c64128e5ba89db32fb7cf848881a8527500254160",
+          "personalities": {
+            "AMDEllesmereGraphicsAccelerator": "already matched"
+          }
+        },
+        "AMDRadeonX4000HWServices.kext": {
+          "info_sha256_before": "e507efbc5403673949d898635067ad434d9fe36cef15c5477b11240eb539af2f",
+          "personalities": {
+            "AMD Radeon X4000 Polaris Services": "already matched"
+          }
+        }
+      },
+      "mode": "stock personality audit",
+      "note": "read-only; no file changed",
+      "physical_result": "not tested"
+    },
+    "67e3": {
+      "donor": "Tahoe 25G342",
+      "effective_pci_id": "1002:67e3",
+      "files": {
+        "AMD9500Controller.kext": {
+          "info_sha256_before": "e1b662b266066d04a2636232c3ce3c042d301f6e8ae1072be292639e743ad6c1",
+          "personalities": {
+            "AtiGpuWrangler": "already matched",
+            "Controller": "already matched"
+          }
+        },
+        "AMDRadeonX4000.kext": {
+          "info_sha256_before": "49eb636b3e866e79d9475d2c64128e5ba89db32fb7cf848881a8527500254160",
+          "personalities": {
+            "AMDBaffinGraphicsAccelerator": "already matched"
+          }
+        },
+        "AMDRadeonX4000HWServices.kext": {
+          "info_sha256_before": "e507efbc5403673949d898635067ad434d9fe36cef15c5477b11240eb539af2f",
+          "personalities": {
+            "AMD Radeon X4000 Polaris Services": "already matched"
+          }
+        }
+      },
+      "mode": "stock personality audit",
+      "note": "read-only; no file changed",
+      "physical_result": "not tested"
+    },
+    "67ef": {
+      "donor": "Tahoe 25G342",
+      "effective_pci_id": "1002:67ef",
+      "files": {
+        "AMD9500Controller.kext": {
+          "info_sha256_before": "e1b662b266066d04a2636232c3ce3c042d301f6e8ae1072be292639e743ad6c1",
+          "personalities": {
+            "AtiGpuWrangler": "already matched",
+            "Controller": "already matched"
+          }
+        },
+        "AMDRadeonX4000.kext": {
+          "info_sha256_before": "49eb636b3e866e79d9475d2c64128e5ba89db32fb7cf848881a8527500254160",
+          "personalities": {
+            "AMDBaffinGraphicsAccelerator": "already matched"
+          }
+        },
+        "AMDRadeonX4000HWServices.kext": {
+          "info_sha256_before": "e507efbc5403673949d898635067ad434d9fe36cef15c5477b11240eb539af2f",
+          "personalities": {
+            "AMD Radeon X4000 Polaris Services": "already matched"
+          }
+        }
+      },
+      "mode": "stock personality audit",
+      "note": "read-only; no file changed",
+      "physical_result": "not tested"
+    },
+    "67ff": {
+      "donor": "Tahoe 25G342",
+      "effective_pci_id": "1002:67ff",
+      "files": {
+        "AMD9500Controller.kext": {
+          "info_sha256_before": "e1b662b266066d04a2636232c3ce3c042d301f6e8ae1072be292639e743ad6c1",
+          "personalities": {
+            "AtiGpuWrangler": "already matched",
+            "Controller": "already matched"
+          }
+        },
+        "AMDRadeonX4000.kext": {
+          "info_sha256_before": "49eb636b3e866e79d9475d2c64128e5ba89db32fb7cf848881a8527500254160",
+          "personalities": {
+            "AMDBaffinGraphicsAccelerator": "already matched"
+          }
+        },
+        "AMDRadeonX4000HWServices.kext": {
+          "info_sha256_before": "e507efbc5403673949d898635067ad434d9fe36cef15c5477b11240eb539af2f",
+          "personalities": {
+            "AMD Radeon X4000 Polaris Services": "already matched"
+          }
+        }
+      },
+      "mode": "stock personality audit",
+      "note": "read-only; no file changed",
+      "physical_result": "not tested"
+    },
+    "687f": {
+      "donor": "Tahoe 25G342",
+      "effective_pci_id": "1002:687f",
+      "files": {
+        "AMD10000Controller.kext": {
+          "info_sha256_before": "259599239656838f349d196355b89a689909e7833d6ff2b22784a6a40a57c6af",
+          "personalities": {
+            "AtiGpuWrangler": "already matched",
+            "Controller": "already matched"
+          }
+        },
+        "AMDRadeonX5000.kext": {
+          "info_sha256_before": "618825f451c3d2d9ae0e044e3137009be15a8a510f046e77f9cf569b7f5aa915",
+          "personalities": {
+            "AMDVega10GraphicsAccelerator": "already matched"
+          }
+        },
+        "AMDRadeonX5000HWServices.kext": {
+          "info_sha256_before": "0e32a0ff47a24492f2f144ed0ef510c00df7b9aa3a3f0bb160878fdcc5e95ca2",
+          "personalities": {
+            "AMD Radeon X5000 HW Services": "already matched"
+          }
+        }
+      },
+      "mode": "stock personality audit",
+      "note": "read-only; no file changed",
+      "physical_result": "not tested"
+    },
+    "73a5": {
+      "donor": "Tahoe 25G342",
+      "effective_pci_id": "1002:73a5",
+      "files": {
+        "AMDRadeonX6000.kext": {
+          "info_sha256_before": "b23242e2202383f7f7fe2dbc053fbf211a18298065e8fe752bf68064bb10ab98",
+          "personalities": {
+            "AMDNavi21GraphicsAccelerator": "candidate addition"
+          }
+        },
+        "AMDRadeonX6000Framebuffer.kext": {
+          "info_sha256_before": "1b28b9aab877c4b3362edabde5a512d45d0cf97c10611b034c8ea53995a9f573",
+          "personalities": {
+            "AMDGPUWrangler": "candidate addition",
+            "AMDRadeonNavi21Controller": "candidate addition"
+          }
+        },
+        "AMDRadeonX6000HWServices.kext": {
+          "info_sha256_before": "c6dcc67430bbbff1490e7101d395b3dbcfe248c10adc889efd59dd1689810bf0",
+          "personalities": {
+            "AMD Radeon X6000 HW Services": "candidate addition"
+          }
+        }
+      },
+      "mode": "offline personality trial",
+      "note": "read-only; no file changed",
+      "offline_apply_result": {
+        "donor": "Tahoe 25G342",
+        "effective_pci_id": "1002:73a5",
+        "files": {
+          "AMDRadeonX6000.kext": {
+            "info_sha256_after": "f14f0dcfae707995296bc32fb4810a55624fec2d725390354c669a59f528d6ad",
+            "info_sha256_before": "b23242e2202383f7f7fe2dbc053fbf211a18298065e8fe752bf68064bb10ab98",
+            "personalities": {
+              "AMDNavi21GraphicsAccelerator": "candidate addition"
+            }
+          },
+          "AMDRadeonX6000Framebuffer.kext": {
+            "info_sha256_after": "6be34409421177f28487a9bacb308cd5cb0c5084cbbec194e64d8ecbb5c0c5f5",
+            "info_sha256_before": "1b28b9aab877c4b3362edabde5a512d45d0cf97c10611b034c8ea53995a9f573",
+            "personalities": {
+              "AMDGPUWrangler": "candidate addition",
+              "AMDRadeonNavi21Controller": "candidate addition"
+            }
+          },
+          "AMDRadeonX6000HWServices.kext": {
+            "info_sha256_after": "800d1daef85a613c395c0d70094676e555ae6d3b0e3572f3395abd36c4f8052a",
+            "info_sha256_before": "c6dcc67430bbbff1490e7101d395b3dbcfe248c10adc889efd59dd1689810bf0",
+            "personalities": {
+              "AMD Radeon X6000 HW Services": "candidate addition"
+            }
+          }
+        },
+        "mode": "offline plists amended and kexts ad-hoc signed; BootKC not built",
+        "physical_result": "not tested"
+      },
+      "physical_result": "not tested"
+    },
+    "73af": {
+      "donor": "Tahoe 25G342",
+      "effective_pci_id": "1002:73af",
+      "files": {
+        "AMDRadeonX6000.kext": {
+          "info_sha256_before": "b23242e2202383f7f7fe2dbc053fbf211a18298065e8fe752bf68064bb10ab98",
+          "personalities": {
+            "AMDNavi21GraphicsAccelerator": "candidate addition"
+          }
+        },
+        "AMDRadeonX6000Framebuffer.kext": {
+          "info_sha256_before": "1b28b9aab877c4b3362edabde5a512d45d0cf97c10611b034c8ea53995a9f573",
+          "personalities": {
+            "AMDGPUWrangler": "already matched",
+            "AMDRadeonNavi21Controller": "already matched"
+          }
+        },
+        "AMDRadeonX6000HWServices.kext": {
+          "info_sha256_before": "c6dcc67430bbbff1490e7101d395b3dbcfe248c10adc889efd59dd1689810bf0",
+          "personalities": {
+            "AMD Radeon X6000 HW Services": "candidate addition"
+          }
+        }
+      },
+      "mode": "offline personality trial",
+      "note": "read-only; no file changed",
+      "offline_apply_result": {
+        "donor": "Tahoe 25G342",
+        "effective_pci_id": "1002:73af",
+        "files": {
+          "AMDRadeonX6000.kext": {
+            "info_sha256_after": "5df5834657e60ec7c0e3a3192df86375d67822829415946f73446161408b9a46",
+            "info_sha256_before": "b23242e2202383f7f7fe2dbc053fbf211a18298065e8fe752bf68064bb10ab98",
+            "personalities": {
+              "AMDNavi21GraphicsAccelerator": "candidate addition"
+            }
+          },
+          "AMDRadeonX6000Framebuffer.kext": {
+            "info_sha256_before": "1b28b9aab877c4b3362edabde5a512d45d0cf97c10611b034c8ea53995a9f573",
+            "personalities": {
+              "AMDGPUWrangler": "already matched",
+              "AMDRadeonNavi21Controller": "already matched"
+            }
+          },
+          "AMDRadeonX6000HWServices.kext": {
+            "info_sha256_after": "e2714b19d365915a4356ed6d3b0cda0a59f0171791cc0302f1ff6873e4d79e4f",
+            "info_sha256_before": "c6dcc67430bbbff1490e7101d395b3dbcfe248c10adc889efd59dd1689810bf0",
+            "personalities": {
+              "AMD Radeon X6000 HW Services": "candidate addition"
+            }
+          }
+        },
+        "mode": "offline plists amended and kexts ad-hoc signed; BootKC not built",
+        "physical_result": "not tested"
+      },
+      "physical_result": "not tested"
+    },
+    "73bf": {
+      "donor": "Tahoe 25G342",
+      "effective_pci_id": "1002:73bf",
+      "files": {
+        "AMDRadeonX6000.kext": {
+          "info_sha256_before": "b23242e2202383f7f7fe2dbc053fbf211a18298065e8fe752bf68064bb10ab98",
+          "personalities": {
+            "AMDNavi21GraphicsAccelerator": "already matched"
+          }
+        },
+        "AMDRadeonX6000Framebuffer.kext": {
+          "info_sha256_before": "1b28b9aab877c4b3362edabde5a512d45d0cf97c10611b034c8ea53995a9f573",
+          "personalities": {
+            "AMDGPUWrangler": "already matched",
+            "AMDRadeonNavi21Controller": "already matched"
+          }
+        },
+        "AMDRadeonX6000HWServices.kext": {
+          "info_sha256_before": "c6dcc67430bbbff1490e7101d395b3dbcfe248c10adc889efd59dd1689810bf0",
+          "personalities": {
+            "AMD Radeon X6000 HW Services": "already matched"
+          }
+        }
+      },
+      "mode": "stock personality audit",
+      "note": "read-only; no file changed",
+      "physical_result": "not tested"
+    },
+    "73ff": {
+      "donor": "Tahoe 25G342",
+      "effective_pci_id": "1002:73ff",
+      "files": {
+        "AMDRadeonX6000.kext": {
+          "info_sha256_before": "b23242e2202383f7f7fe2dbc053fbf211a18298065e8fe752bf68064bb10ab98",
+          "personalities": {
+            "AMDNavi23GraphicsAccelerator": "already matched"
+          }
+        },
+        "AMDRadeonX6000Framebuffer.kext": {
+          "info_sha256_before": "1b28b9aab877c4b3362edabde5a512d45d0cf97c10611b034c8ea53995a9f573",
+          "personalities": {
+            "AMDGPUWrangler": "already matched",
+            "AMDRadeonNavi23Controller": "already matched"
+          }
+        },
+        "AMDRadeonX6000HWServices.kext": {
+          "info_sha256_before": "c6dcc67430bbbff1490e7101d395b3dbcfe248c10adc889efd59dd1689810bf0",
+          "personalities": {
+            "AMD Radeon X6000 HW Services": "already matched"
+          }
+        }
+      },
+      "mode": "stock personality audit",
+      "note": "read-only; no file changed",
+      "physical_result": "not tested"
+    }
+  },
+  "donor": "Tahoe 25G342 KDK",
+  "patch_sha256": "76b1637a70f6888ffd1b2c1aedde19e2c6e21317fe01aa9e3835934b3a869e6f",
+  "scope": "IOPCIMatch and offline plist/signing checks only; no BootKC, physical boot, acceleration or RenderBox result",
+  "target": "HAO Golden Gate 26B131",
+  "tool_sha256": "69d49965d71c5da3f20d0c9873e8fc56b962b3ac7f76789740488fecacd580b2"
+}

@@ -64,15 +64,21 @@ candidate** or upstream reference is earlier research. The rows follow AMD
 generations first, then Intel HD graphics. Check each card page for exact PCI
 IDs, inputs and remaining tests before using its material.
 
+The [pinned KDK PCI-binding audit](docs/AMD-KERNEL-PCI-BINDING.md) now checks
+the RX 6600 `73ff`, selected Polaris and Vega 10 IDs as stock matches. It
+also supplies **offline, opt-in personality edits** for Navi 21 `73af` and
+`73a5` at the correct HAO build stage. A PCI match is not a successful boot
+or graphics test.
+
 | GPU | Source and implementation | HAO Golden Gate result |
 | --- | --- | --- |
 | Polaris RX 560/570/580 (`67df`, `67ef`, `67ff`, `67e3`) | [Bronze/X4000 userspace and HAO role](stacks/POLARIS.md), [offline role procedure](docs/AMD-LEGACY-HAO-ROLE.md), guarded RenderBox source | **Offline candidate:** five-bundle userspace and HAO extensions role built and checked locally. A board-specific image, physical display, GPU acceleration and RenderBox remain untested. |
 | RX Vega 56/64 (`1002:687f`, Vega 10) | [X5000 userspace and HAO role](stacks/VEGA10.md), [offline role procedure](docs/AMD-LEGACY-HAO-ROLE.md), guarded RenderBox source | **Offline candidate:** five-bundle userspace and HAO extensions role built and checked locally. A board-specific image, physical display, GPU acceleration and RenderBox remain untested. Radeon VII is a separate Vega 20 result. |
 | Radeon VII | [Source and tested helper binaries](drivers/radeon-vii-26b131/README.md) and [full X299 build path](stacks/RADEON-VII.md) | **Physically tested** on our X299; local Apple Vega 20 driver inputs required. |
 | RX 5700/5700 XT | [Apple Tahoe donor route](stacks/APPLE-DONOR.md) | Donor IDs inspected; these cards are **not HAO-tested**. |
-| Navi 23 RX 6600/6600 XT (`1002:73ff`) | [X6000 offline userspace and guarded RenderBox source candidate](stacks/NAVI23.md) | **Offline candidate only:** matching Tahoe kernel donors inspected and five-bundle X6000 userspace built locally. No HAO image, EFI, physical display or RenderBox result. Other Navi 23 IDs need separate checks. |
+| Navi 23 RX 6600/6600 XT (`1002:73ff`) | [X6000 offline userspace and guarded RenderBox source candidate](stacks/NAVI23.md), [stock PCI-binding audit](docs/AMD-KERNEL-PCI-BINDING.md) | **Offline candidate only:** matching Tahoe accelerator, framebuffer and hardware-service personalities audited and five-bundle X6000 userspace built locally. No HAO role/image, EFI, physical display or RenderBox result. Other Navi 23 IDs need separate checks. |
 | RX 6800 XT (`1002:73bf`) on ASUS Z790 Dark Hero | [Integrated Navi 21 candidate and exact Z790 build](ports/z790-navi21/BUILD.md), [post-boot results](ports/z790-navi21/POST-BOOT.md), [RenderBox stages](ports/z790-navi21/RENDERBOX-TRIAL.md), [later qualification](evidence/navi21-z790-qualification-20261219.md) | **Contributor-reported physical graphics success:** DisplayPort and desktop; RenderBox icons, menu bar graphics and Liquid Glass; Metal render/compute readback and Geekbench 7 Metal; OpenCL compile/readback and Geekbench; accelerated OpenGL contexts; H.264/HEVC hardware encode probe frames. FAT/exFAT tests passed; licensed NTFS/extFS volumes mounted. Finder/Dock flicker can persist until reboot; long-uptime stability and a reproducible OpenCL/MPSGraph source package remain open. |
-| Other Navi 21 cards: RX 6800, RX 6900 XT, RX 6950 XT | [Shared PCI-gated RenderBox source candidate](stacks/NAVI21-SHARED-RENDERBOX.md), [Navi 21 stack](stacks/NAVI21.md) and [donor PCI matches](evidence/navi21-pci-personalities-25g342.json) | **RenderBox source trial, not a universal driver package:** the `25G342` donor already matches `73bf` in its accelerator, framebuffer and hardware-service kexts. For effective `73af`, only the framebuffer matches; `73a5` matches none of those three kexts. Those IDs need separate kernel-binding work. The shared RenderBox variant has no physical result yet. |
+| Other Navi 21 cards: RX 6800, RX 6900 XT, RX 6950 XT | [Shared PCI-gated RenderBox source candidate](stacks/NAVI21-SHARED-RENDERBOX.md), [Navi 21 stack](stacks/NAVI21.md), [offline PCI-binding trial](docs/AMD-KERNEL-PCI-BINDING.md) | **Offline candidates, not a universal driver package:** `73bf` is already matched by the donor; `73af` and `73a5` have optional, source-level personality additions verified on copied KDK kexts. No BootKC or physical `73af`/`73a5` graphics result. The shared RenderBox variant is untested on those cards. |
 | RX 7000 series, including RX 7700 XT and RX 7800 XT (Navi 32) | [NullMoth RDNA 3 port and RX4Darwin source](stacks/RDNA3.md) | Experimental upstream source; **not HAO-tested**. Navi 32 still has an upstream Vulkan table gap. |
 | RX 9060/9070 families | [RX4Darwin releases and source](stacks/RDNA4.md) | Upstream has its own hardware results; **not HAO-tested**. |
 | Intel HD Graphics 4000 (Ivy Bridge) | [HAO's HD 4000 source and Apple/OCLP input map](stacks/INTEL-IGPU.md#intel-hd-graphics-4000-ivy-bridge) | **Upstream physically tested** by lythka on MacBookPro9,2, `26B131`; no independent test by this repository. |
@@ -95,16 +101,19 @@ section points to the appropriate build or test path for each group.
 
    - **Polaris RX 560/570/580 or Vega 56/64:** build the
      [offline HAO extensions role](docs/AMD-LEGACY-HAO-ROLE.md) from your own
-     matching Tahoe inputs and select it in your board's image recipe. No
+     matching Tahoe inputs and select it in your board's image recipe. Their
+     [KDK PCI personalities already match](docs/AMD-KERNEL-PCI-BINDING.md). No
      physical HAO result has been reported for these roles.
    - **RX 6600/6600 XT (`1002:73ff`, Navi 23):** use the
-     [offline X6000 userspace candidate](stacks/NAVI23.md) as a starting
-     point. An HAO role, board image and physical test are still needed.
+     [offline X6000 userspace candidate](stacks/NAVI23.md) and its
+     [already-matching KDK personalities](docs/AMD-KERNEL-PCI-BINDING.md)
+     as starting points. An HAO role, board image and physical test are still needed.
    - **RX 6800, RX 6900 XT or RX 6950 XT (Navi 21):** review the
      [shared, PCI-gated RenderBox source candidate](stacks/NAVI21-SHARED-RENDERBOX.md)
      alongside the [Navi 21 stack record](stacks/NAVI21.md). The existing
-     `73bf` driver route is documented there; `73af` and `73a5` need separate
-     kernel matching. The shared candidate adds RenderBox source, not a
+     `73bf` driver route is documented there; `73af` and `73a5` now have an
+     [optional offline PCI-matching trial](docs/AMD-KERNEL-PCI-BINDING.md)
+     that still needs a linked BootKC and hardware test. RenderBox source is not a
      complete driver or EFI. Only dogansan's RX 6800 XT on Z790 has the
      physical result described above for this repository's stack.
 4. For [Intel HD graphics](stacks/INTEL-IGPU.md), follow the record for your

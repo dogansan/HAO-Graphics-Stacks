@@ -13,6 +13,9 @@ The locally inspected Tahoe `25G342` KDK has x86_64 executables and a
 The [read-only report](../evidence/amd-navi23-polaris-kdk-25g342.json)
 includes dependency and executable hashes. This proves donor membership,
 not an attached display or GPU acceleration.
+The separate [PCI-binding audit](../docs/AMD-KERNEL-PCI-BINDING.md) also
+checks the exact Navi 23 accelerator, framebuffer and hardware-service
+personalities for `73ff`; no new plist match edit is needed for that ID.
 
 ## Repeat the donor and userspace checks
 

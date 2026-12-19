@@ -19,9 +19,11 @@ also report the card's original PCI ID and any spoof separately.
 The [inspected `25G342` donor](../evidence/navi21-pci-personalities-25g342.json)
 includes `73bf` in the accelerator, framebuffer and hardware-service kext
 personalities, `73af` in the framebuffer only, and no `73a5` entry in those
-three kexts. Thus the RenderBox helper **does not add the missing accelerator
-and hardware-service matching for `73af` or the missing matching for `73a5`**.
-That requires a separate kernel/EFI candidate and a rebuilt, checked BootKC;
+three kexts. The [optional offline PCI-binding trial](../docs/AMD-KERNEL-PCI-BINDING.md)
+now supplies the missing personality edits for `73af` and `73a5` after HAO
+copies the KDK and before it builds the BootKC. The RenderBox helper itself
+does not add those matches. An edited personality is only a candidate, and
+the full kernel/EFI route still needs a rebuilt, checked BootKC;
 its success cannot be inferred from the `73bf` result. Establish a visible,
 accelerated Golden Gate desktop
 before considering a RenderBox test. The Z790 EFI is specific to dogansan's
