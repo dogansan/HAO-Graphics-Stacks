@@ -1,0 +1,38 @@
+{
+  "donor": "Tahoe 25G342 KDK",
+  "matches": {
+    "1002:73a5": {
+      "AMDRadeonX6000.kext": [],
+      "AMDRadeonX6000Framebuffer.kext": [],
+      "AMDRadeonX6000HWServices.kext": []
+    },
+    "1002:73af": {
+      "AMDRadeonX6000.kext": [],
+      "AMDRadeonX6000Framebuffer.kext": [
+        "AMDGPUWrangler",
+        "AMDRadeonNavi21Controller"
+      ],
+      "AMDRadeonX6000HWServices.kext": []
+    },
+    "1002:73bf": {
+      "AMDRadeonX6000.kext": [
+        "AMDNavi21GraphicsAccelerator"
+      ],
+      "AMDRadeonX6000Framebuffer.kext": [
+        "AMDGPUWrangler",
+        "AMDRadeonNavi10Controller",
+        "AMDRadeonNavi21Controller"
+      ],
+      "AMDRadeonX6000HWServices.kext": [
+        "AMD Radeon X6000 HW Services"
+      ]
+    }
+  },
+  "plist_sha256": {
+    "AMDRadeonX6000.kext": "b23242e2202383f7f7fe2dbc053fbf211a18298065e8fe752bf68064bb10ab98",
+    "AMDRadeonX6000Framebuffer.kext": "1b28b9aab877c4b3362edabde5a512d45d0cf97c10611b034c8ea53995a9f573",
+    "AMDRadeonX6000HWServices.kext": "c6dcc67430bbbff1490e7101d395b3dbcfe248c10adc889efd59dd1689810bf0"
+  },
+  "scope": "IOKitPersonalities IOPCIMatch inventory only; no BootKC or physical binding test",
+  "target": "HAO Golden Gate 26B131"
+}

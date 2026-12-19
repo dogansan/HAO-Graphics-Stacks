@@ -3,7 +3,9 @@
 **Status: source candidate, not physically tested.** This is an additional
 `26B131` RenderBox path for RX 6800, RX 6800 XT, RX 6900 XT and RX 6950 XT.
 It does not replace the [physically reported RX 6800 XT route](../ports/z790-navi21/RENDERBOX-TRIAL.md)
-or provide an EFI, kernel driver or installable Apple binary. Keep the
+or provide an EFI or installable Apple binary. The separate
+[Navi 21 driver route](NAVI21.md) already includes the `73bf` donor binding
+used for that physical RX 6800 XT result. Keep the
 original `rx6800xt` staging variant for reproducing dogansan's result.
 
 The shared helper reads the Metal device's `registryID`, follows its IORegistry
@@ -14,10 +16,14 @@ shader-specialization sources. The identity check is not a GPU capability
 test. Device-property spoofing may change the *effective* ID, so testers must
 also report the card's original PCI ID and any spoof separately.
 
-The `25G342` donor inspected for this project includes `73bf` in three AMD
-kext plists, `73af` in the framebuffer only, and no `73a5` entry. Therefore
-the shared RenderBox helper **cannot make a 73af or 73a5 card bind to the
-graphics driver**. Establish a visible, accelerated Golden Gate desktop
+The [inspected `25G342` donor](../evidence/navi21-pci-personalities-25g342.json)
+includes `73bf` in the accelerator, framebuffer and hardware-service kext
+personalities, `73af` in the framebuffer only, and no `73a5` entry in those
+three kexts. Thus the RenderBox helper **does not add the missing accelerator
+and hardware-service matching for `73af` or the missing matching for `73a5`**.
+That requires a separate kernel/EFI candidate and a rebuilt, checked BootKC;
+its success cannot be inferred from the `73bf` result. Establish a visible,
+accelerated Golden Gate desktop
 before considering a RenderBox test. The Z790 EFI is specific to dogansan's
 board; adapt the [Z790 build record](../ports/z790-navi21/BUILD.md) to your
 own machine rather than copying that EFI.

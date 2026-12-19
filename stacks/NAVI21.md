@@ -228,7 +228,9 @@ before rebuilding caches. The [full procedure and stop conditions](../ports/z790
 are in the Z790 trial guide. This is a cache recovery, not a Dock reset or a
 graphics-stack fix.
 
-The common `1002:73bf` donor personality covers the ordinary RX 6800,
+The [checked `25G342` PCI personalities](../evidence/navi21-pci-personalities-25g342.json)
+show why the driver and RenderBox trials are separate. The common `1002:73bf`
+donor personality covers the ordinary RX 6800,
 RX 6800 XT and RX 6900 XT in this first candidate. The `73af` RX 6900 XT
 XTXH and `73a5` RX 6950 XT need separate device-ID work. “RX 6000” also
 includes other Navi families; this candidate does not cover them. Board
