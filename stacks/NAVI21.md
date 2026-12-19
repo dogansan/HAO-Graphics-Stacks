@@ -180,6 +180,30 @@ bindings, fallback behavior, process guards and icon-cache recovery still
 need Navi-specific qualification before enabling an adapter. See the
 [guarded post-boot trial sequence](../ports/z790-navi21/POST-BOOT.md#4-adapt-renderbox-for-navi-21-in-guarded-trials).
 
+### Recover old white Finder and Dock icons
+
+After a Navi 21 RenderBox candidate produces **correct fresh app icons**,
+older cached placeholders may still be white. For the logged-in user on
+Golden Gate `26B131`, the public [IconServices/Dock cache recovery
+tool](https://github.com/kgp-macPro/HAO-X299/tree/main/tools/icon-cache)
+checks that `iconservicesagent` has loaded the candidate's
+`RenderBox.framework/Versions/A/rbfix.dylib`. Run its plan and then its
+apply step **without `sudo`**, from the public HAO-X299 checkout:
+
+```sh
+cd "$HOME/z790-hao-work/HAO-X299" # adjust if your checkout is elsewhere
+python3 -B tools/icon-cache/rebuild.py
+python3 -B tools/icon-cache/rebuild.py --apply
+```
+
+It backs up only the signed-in user's `com.apple.iconservices` and
+`com.apple.dock/iconcache`, restarts IconServices, Finder and Dock, and
+checks that pinned Dock apps remain unchanged. Keep the printed backup
+folder. If fresh icons are still white, correct the RenderBox candidate
+before rebuilding caches. The [full procedure and stop conditions](../ports/z790-navi21/RENDERBOX-TRIAL.md#recover-stale-iconservices-and-dock-icon-caches)
+are in the Z790 trial guide. This is a cache recovery, not a Dock reset or a
+graphics-stack fix.
+
 The common `1002:73bf` donor personality covers the ordinary RX 6800,
 RX 6800 XT and RX 6900 XT in this first candidate. The `73af` RX 6900 XT
 XTXH and `73a5` RX 6950 XT need separate device-ID work. “RX 6000” also
