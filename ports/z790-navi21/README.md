@@ -37,6 +37,31 @@ Golden Gate `27.2.1 (26B131)` with Tahoe `25G342` donor inputs. The separate
 offline overlay and RenderBox probe. The [test handoff](../../stacks/NAVI21-Z790-HAO-TEST.md)
 records the board facts and physical gates.
 
+## Reported hardware summary
+
+This is the currently reported test configuration, following the format of
+the [X299 hardware summary](https://github.com/kgp-macPro/HAO-X299#hardware-summary).
+Dogansan can complete and correct it before it is treated as a full
+reproduction profile. No serial, UUID, ROM or private EFI identity belongs
+in a public hardware report.
+
+| Component | Z790 test configuration | Evidence status |
+| --- | --- | --- |
+| Motherboard / firmware | ASUS ROG Maximus Z790 Dark Hero, BIOS 2301 | Tester-reported from Tahoe |
+| CPU | Intel Core i5-14600K | Tester-reported from Tahoe |
+| Memory | Capacity and module layout pending | Awaiting tester details |
+| GPU | Gigabyte Radeon RX 6800 XT, PCI `1002:73bf`, revision `c1`, subsystem `2328` | Tester-reported from Tahoe; physical DisplayPort desktop reported on Golden Gate |
+| Display | Samsung 3440 × 1440 via DisplayPort; exact model pending | Tester-reported; link and visible output observed during boot tests |
+| Golden Gate test disk | Dedicated ADATA SU630, 240.1 GB SATA SSD | Physical image transfer and readback reported complete |
+| Ethernet | Intel I226-V, PCI `8086:125c`, with AppleIGC | Wired connection reported working on Golden Gate |
+| Wi-Fi / Bluetooth | Onboard Intel BE200; connectivity disabled in BIOS for first boot | Wireless operation on Golden Gate not qualified; disabled UI icons remain a separate display test |
+| Audio, USB peripherals and other devices | Exact inventory and Golden Gate results pending | Awaiting tester details |
+| Other storage | Three NVMe SSDs were temporarily disabled to pass setup; exact currently connected layout pending | Tester-reported boot condition, not a proven filesystem root cause |
+| Boot profile | HAO `26B131`, OpenCore 1.0.5 build path, `MacPro7,1` board profile | Image/EFI checks reported; live EFI was edited after transfer |
+
+The [build guide](BUILD.md) and [post-boot guide](POST-BOOT.md) record exactly
+which boot, graphics, interface and filesystem functions are still open.
+
 The recipe was prepared for dogansan's machine. Others with the same board,
 CPU and GPU family can reproduce the offline checks and try a separate,
 recoverable build, but must supply their own identity, EFI binaries and Apple

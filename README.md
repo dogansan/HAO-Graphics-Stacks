@@ -8,10 +8,26 @@ source is linked here. The Radeon VII helpers have a physical result on our
 X299; Intel results are attributed to their original testers. This repository
 does not provide an installable EFI for every listed GPU.
 
-For the experimental Z790 / RX 6800 XT work, start with the
-[single current build guide](ports/z790-navi21/BUILD.md). It distinguishes
-the verified offline inputs and the failed first physical boot from a
-qualified RX 6800 XT graphics stack.
+## Featured physical milestone: Z790 with RX 6800 XT
+
+Dogansan reports reaching the **Golden Gate 27.2.1 (`26B131`) desktop on
+physical Z790 hardware** using the HAO image built with this repository's
+five-bundle Navi 21 userspace candidate. The guarded image transfer passed
+readback and EFI checks. RX 6800 XT DisplayPort output, Ethernet and System
+Settings work in his reported boot. Metal shader compilation and GPU
+render/compute readback have not yet been reported; Finder/Dock icons,
+Control Center, disabled Wi-Fi/Bluetooth icons, filesystems and RenderBox
+still need separate fixes or qualification.
+
+**[Z790 / RX 6800 XT build and installation guide](ports/z790-navi21/BUILD.md)**
+· **[post-boot fix plan](ports/z790-navi21/POST-BOOT.md)**
+· [reported hardware summary](ports/z790-navi21/README.md#reported-hardware-summary)
+· [Navi 21 graphics stack evidence](stacks/NAVI21.md)
+
+The Z790 route complements the [X299/Radeon VII build guide](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md).
+The HAO foundation is shared; board EFI, GPU donors, image checks and
+physical results remain separate. This report is a successful physical boot
+and display milestone, not yet a qualified full RX 6800 XT graphics stack.
 
 For maintenance and contributions, see [UPDATING](UPDATING.md) and
 [CONTRIBUTING](CONTRIBUTING.md). Every PR receives an offline manifest, licence
@@ -24,7 +40,8 @@ and checksum check; hardware claims require a separate human review.
 | Intel HD Graphics 5500 (`8086:1616`, Broadwell) | [litemint09's Golden Gate walkthrough and hardware record](stacks/INTEL-IGPU.md#intel-hd-graphics-5500-broadwell) | **Contributor-reported boot** on an i5-5200U laptop through HAO generic software graphics; no HD 5500 acceleration demonstrated. |
 | Radeon VII | [Source and tested helper binaries](drivers/radeon-vii-26b131/README.md) and [full X299 build path](stacks/RADEON-VII.md) | **Physically tested** on our X299; local Apple Vega 20 driver inputs required. |
 | RX 580/590; Vega 56/64; RX 5700/5700 XT; RX 6600/6600 XT/6650 XT | [Apple Tahoe donor route](stacks/APPLE-DONOR.md) | Donor IDs inspected; these cards are **not HAO-tested**. |
-| RX 6800/6800 XT/6900 XT/6950 XT | [Navi 21 offline userspace overlay](stacks/NAVI21.md) and [single Z790 build guide](ports/z790-navi21/BUILD.md) | `1002:73bf` kernel donor and userspace candidate checked offline; Z790 first-boot EFI passes static validation, but no installed or HAO-tested RX 6800 stack. |
+| RX 6800 XT (`1002:73bf`) on ASUS Z790 Dark Hero | [Integrated Navi 21 candidate and exact Z790 build](ports/z790-navi21/BUILD.md), [post-boot plan](ports/z790-navi21/POST-BOOT.md) | **Contributor-reported physical desktop** with DisplayPort output, Ethernet and System Settings. GPU shader/readback, complete UI, filesystems and RenderBox remain open. |
+| Other Navi 21 cards: RX 6800, RX 6900 XT, RX 6950 XT | [Navi 21 source and device-ID scope](stacks/NAVI21.md) | This Z790 test does not qualify another card or board; separate hardware reports are needed. |
 | RX 6700/6750; RX 6400/6500 | [NullMoth Navi 22/24 source](stacks/NAVI22-24.md) | Experimental upstream source; **not HAO-tested**. |
 | RX 7000 series, including RX 7700 XT and RX 7800 XT (Navi 32) | [NullMoth RDNA 3 port and RX4Darwin source](stacks/RDNA3.md) | Experimental upstream source; **not HAO-tested**. Navi 32 still has an upstream Vulkan table gap. |
 | RX 9060/9070 families | [RX4Darwin releases and source](stacks/RDNA4.md) | Upstream has its own hardware results; **not HAO-tested**. |
