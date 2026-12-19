@@ -54,6 +54,16 @@ For maintenance and contributions, see [UPDATING](UPDATING.md) and
 [CONTRIBUTING](CONTRIBUTING.md). Every PR receives an offline manifest, licence
 and checksum check; hardware claims require a separate human review.
 
+## Graphics cards and test status
+
+This index links each GPU family to its available material and summarizes
+its status for **HAO Golden Gate `26B131`**. A physical result
+applies only to the named card and machine. An **offline candidate** has been
+built and checked as files but has not booted on that GPU; a **source
+candidate** or upstream reference is earlier research. The rows follow AMD
+generations first, then Intel HD graphics. Check each card page for exact PCI
+IDs, inputs and remaining tests before using its material.
+
 | GPU | Source and implementation | HAO Golden Gate result |
 | --- | --- | --- |
 | Polaris RX 560/570/580 (`67df`, `67ef`, `67ff`, `67e3`) | [Bronze/X4000 userspace and HAO role](stacks/POLARIS.md), [offline role procedure](docs/AMD-LEGACY-HAO-ROLE.md), guarded RenderBox source | **Offline candidate:** five-bundle userspace and HAO extensions role built and checked locally. A board-specific image, physical display, GPU acceleration and RenderBox remain untested. |
@@ -68,6 +78,9 @@ and checksum check; hardware claims require a separate human review.
 | Intel HD Graphics 4000 (Ivy Bridge) | [HAO's HD 4000 source and Apple/OCLP input map](stacks/INTEL-IGPU.md#intel-hd-graphics-4000-ivy-bridge) | **Upstream physically tested** by lythka on MacBookPro9,2, `26B131`; no independent test by this repository. |
 | Intel HD Graphics 5500 (`8086:1616`, Broadwell) | [litemint09's Golden Gate walkthrough and hardware record](stacks/INTEL-IGPU.md#intel-hd-graphics-5500-broadwell) | **Contributor-reported boot** on an i5-5200U laptop through HAO generic software graphics; no HD 5500 acceleration demonstrated. |
 | Intel HD Graphics 630 (`8086:5912`, Kaby Lake) | [litemint09's ProDesk source and test record](stacks/INTEL-IGPU.md#intel-hd-graphics-630-kaby-lake) | **Contributor-reported visible desktop** on one HP ProDesk with the HAO generic image, `26B131`; Metal render/compute qualification remains open. |
+
+The table is an index, not an interchangeable driver or EFI list. The next
+section points to the appropriate build or test path for each group.
 
 ## The simple path for a tester
 
