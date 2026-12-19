@@ -17,7 +17,10 @@ Control Center and MenuBarAgent directly, and also activates in other
 RenderBox-using hosts such as Dock and widget processes. This is a candidate
 for a **single separate ADATA snapshot**, with the booting XID `8304`
 preserved. The `iconservices` profile remains available as a narrower
-diagnostic if the broader candidate fails.
+diagnostic if the broader candidate fails. XID `8304` identifies dogansan's
+fallback only; other testers must preserve their own last verified boot
+snapshot. The exact device-name guard also means that this candidate does
+not automatically cover an RX 6900 XT or other Navi 21 model.
 
 ## Stage and build on the booted Golden Gate system
 
