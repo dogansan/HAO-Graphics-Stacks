@@ -2,8 +2,11 @@
 
 The [single current build guide](BUILD.md) records dogansan's completed
 Navi 21 image audit, guarded ADATA transfer and first physical boot reports.
-DisplayPort came online after `agdpmod=pikera`; the next checked test addresses
-the Language Chooser entry and isolates possible setup-mount interference.
+After the Language Chooser fix and isolation of the other NVMe SSDs, dogansan
+reports reaching a macOS 27 desktop with visible RX 6800 XT output, Ethernet
+and working System Settings. Finder/Dock icons, glass rendering and Control
+Center still need work; see the [post-boot plan](POST-BOOT.md). Display output
+alone does not qualify Metal acceleration.
 The prior base-first image and later GPU-patch plan are historical.
 
 **Start with [BUILD.md](BUILD.md).** The [detailed historical build
@@ -14,9 +17,9 @@ describes the port's source and hardware context.
 `26B131` Navi 21 image and transferred it to the dedicated ADATA SU630 with
 full physical readback, APFS growth and an exact EFI comparison. The first
 physical Navi 21 boot reached userspace but had a black DisplayPort output.
-After `agdpmod=pikera` was added to the ADATA EFI, DisplayPort came online;
-the visible Apple progress bar remained. A desktop and accelerated RX 6800 XT
-readback have not yet been reported. The earlier cryptex and CoreDisplay
+After `agdpmod=pikera` was added to the ADATA EFI, DisplayPort came online.
+The later isolated boot reached the desktop; accelerated RX 6800 XT readback
+has not yet been reported. The earlier cryptex and CoreDisplay
 failures belong to the [historical first image](BUILD-CORRECTION-20261218.md).
 
 **First-boot handoff:** The [complete sanitized first-boot
@@ -152,8 +155,8 @@ passed; the first physical boot reached WindowServer, which aborted in
 CoreDisplay. The Navi 21 overlay has not been installed in that image. A VM
 cannot qualify physical DisplayPort output or Metal readback on the RX 6800 XT.
 
-Follow the [current offline-image sequence](BUILD.md): complete the local
-25G342 Navi userspace candidate, integrate it into a new checked file image,
-then measure physical display attachment, Metal shader compilation and
-readback before testing RenderBox, OpenCL and video. No working RX 6800 XT
-graphics package is reported yet.
+The later `navi21-2` image integrated that overlay and reached a visible
+desktop. Follow the [current build record](BUILD.md) and
+[post-boot plan](POST-BOOT.md): measure Metal shader compilation and readback
+before testing RenderBox, OpenCL and video. Display output is reported;
+complete graphics qualification is still open.

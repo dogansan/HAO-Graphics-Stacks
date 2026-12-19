@@ -8,23 +8,22 @@ Z790 Dark Hero, i5-14600K and Gigabyte RX 6800 XT (`1002:73bf`, revision
 USB, PCI paths, EFI identity and firmware settings must be checked again for
 another machine.
 
-**Current stop:** dogansan completed Steps 2–5 on Tahoe. The full 100 GiB
+**Current state:** dogansan completed Steps 2–5 on Tahoe. The full 100 GiB
 `navi21-2` [file image and EFI](firstboot/final-evidence-reported-navi21-20261218.json)
 and the separate [read-only installed-bundle audit](firstboot/navi21-image-audit-reported-20261218.json)
 passed. The image SHA-256 is
 `3824344b52dcfd872b1212c42a98e8106a79164aad6c866b6bddfb4c5a60f492`.
 He reports that the guarded ADATA transfer and readback passed, APFS grew to
 239,847,653,376 bytes, and all 430 substantive EFI files matched. The first
-physical Navi 21 boot reached `WindowServer` and `loginwindow` without a
-reported crash or reboot, but DisplayPort went black. With only
-`agdpmod=pikera` added to the ADATA EFI boot arguments, DisplayPort trained,
-the monitor's EDID appeared, and the framebuffer came online. The visible
-Apple progress bar remained near its midpoint during the reported test.
-`SetupAssistantSpringboard` launched, but Finder has not been observed.
-See the [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19)
-for the exact evidence and the next one-boot test. The on-disk EFI now differs
-from the original `navi21-2` image by this one boot argument; its updated
-config hash has not yet been supplied.
+physical Navi 21 boot reached userspace with a black DisplayPort output.
+`agdpmod=pikera` brought DisplayPort online; clearing `prev-lang:kbd` brought
+up the Language Chooser; and a later boot with three other NVMe SSDs disabled
+reached the macOS 27 desktop. He reports visible RX 6800 XT output, Ethernet
+and working System Settings. Finder/Dock icons, glass rendering and Control
+Center still need repair. Metal shader compilation and render/compute
+readback have not yet been reported. See the [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19)
+and the [post-boot plan](POST-BOOT.md). The ADATA EFI was edited after the
+image transfer; preserve its current working state.
 The earlier `final-3` image and its corrected CryptexFixup EFI reached
 WindowServer, which aborted in CoreDisplay. That image lacks the Navi 21
 userspace overlay and retains `-radvesa`; it is historical evidence, not a
@@ -65,14 +64,15 @@ guards.
 | 2. Build Navi 21 userspace offline | **Reported complete** by dogansan on Tahoe; the published manifest is byte-identical to his reported SHA-256. | Five signed bundles, `manifest.json`, eight reconstructed cache files and ten signed Mach-O files. No installed system changes. |
 | 3. Bind the overlay into HAO's Tahoe extensions input | **Reported complete.** Dogansan registered role hash `b2a1d24d35fc35b320c7c4252178250ec5d177fdd08d5f25d177abf4b797a60c` and locked the private GPU reference. | New source-identified, checksum-locked donor artifact selected only by the Z790 final recipe; five bundle signatures and exact executable hashes checked. |
 | 4. Assemble a new 100 GiB file image and matching EFI | **Reported complete for `navi21-2`, including the separate read-only audit.** | Rebuilt BootKC and image-specific EFI binding, CryptexFixup, `-crypt_force_avx`, `-v` and no `-radvesa`; installed bundle files, signatures, compiler pairing, EFI and image hashes checked offline. |
-| 5. Transfer and boot on the dedicated ADATA SU630 | **Transfer and readback reported complete.** The first physical boot reached userspace. A second boot with `agdpmod=pikera` lit DisplayPort but stayed at the Apple progress bar. | Stage the [Language Chooser EFI edit](firstboot/LANGUAGE-CHOOSER-EFI-TRIAL.md), then isolate Windows/Linux and FAT/exFAT data drives for the next boot with the same DisplayPort connection. |
-| 6. Qualify Navi 21 on the physical card | **DisplayPort attachment observed with `agdpmod=pikera`; desktop and GPU acceleration remain unverified.** | Visible Setup Assistant/Finder; attached display/framebuffer, Metal shader compile plus render/compute readback; OpenGL, OpenCL, VideoToolbox, RenderBox, hotplug and stability reported separately. |
+| 5. Transfer and boot on the dedicated ADATA SU630 | **Transfer, readback and first desktop reported complete.** The Language Chooser and storage-isolation trials preceded the successful boot. | Keep the ADATA image and edited EFI unchanged as the working baseline. |
+| 6. Qualify Navi 21 and restore desktop functions | **Visible RX 6800 XT output, Ethernet and System Settings reported.** Metal readback and the broken desktop functions remain unverified. | Follow the [post-boot plan](POST-BOOT.md): live report; Finder/Dock and icon rendering; Control Center; menu bar/RenderBox; then filesystem trials. |
 
 This table is the gate order. A successful intermediate command does not
 authorize the next disk operation. The initial X299 Radeon VII image included
 its Vega overlay **before** its physical boot; this Z790 line now follows the
-same ordering. The Navi 21 binaries are installed in the new image, but live
-acceleration has not yet been demonstrated.
+same ordering. The Navi 21 binaries are installed in the new image and the
+DisplayPort desktop is visible, but live acceleration has not yet been
+demonstrated by a shader and readback probe.
 
 ## First-boot desktop scope
 
@@ -365,40 +365,17 @@ this can take time but does not rebuild the image.
 
 ## Step 6: physical graphics qualification
 
-The first two physical attempts and the `agdpmod=pikera` EFI change are
-recorded in the [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19).
-The later `prev-lang:kbd` edit brought up the Language Chooser. After English
-was selected, it logged `Waiting for buddy to launch...` and remained at a
-spinner for more than ten minutes. Two SATA HDDs and another SATA SSD had been
-disconnected; mixed internal M.2 drives were still present. The supplied
-`launchd.log` belongs to the next boot and does not identify a blocked volume.
-For the next attempt, retain the already validated
-[Language Chooser EFI edit](firstboot/LANGUAGE-CHOOSER-EFI-TRIAL.md),
-`agdpmod=pikera` and the same DisplayPort cable. Do not stage the edit again
-on dogansan's already changed ADATA EFI.
-Shut down, temporarily disconnect or firmware-disable drives with Windows,
-Linux, FAT16, FAT32 or exFAT data partitions and external media of those
-types, including mixed internal M.2 drives. Pure APFS/HFS+ data drives may
-remain connected. Then boot the ADATA once through the ASUS **F8 one-time
-firmware picker**. The ADATA's own FAT EFI partition must remain connected. Wait up
-to ten minutes for Language Chooser, Setup Assistant or Finder. Do not reset
-NVRAM or alter the Samsung fallback EFI. Restore the other drives before
-returning to Tahoe. The EFI edit addresses the Language Chooser entry;
-isolating the other drives avoids the separate setup wait seen later on X299.
-Neither step rebuilds or rewrites the image. The X299 hardware record shows
-that `-v` did not prevent the userspace `Installer Progress` bar; its Language
-Chooser required `prev-lang:kbd` in `NVRAM/Delete`. Only after selecting a
-language did setup wait on another drive's exFAT mount. The Z790 log starts the exFAT
-filesystem service, without proving a blocked mount. The revised public
-config template now clears `prev-lang:kbd`; the already installed ADATA EFI
-needs a config-only edit. If the progress bar remains, preserve that boot's
-logs and DiagnosticReports. See the [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19).
-Record the edited EFI config hash. A visible Setup Assistant or Finder is the next gate,
-followed by IORegistry
-display attachment, real Metal shader compilation and render/compute
-readback. Then test OpenGL, OpenCL, VideoToolbox, RenderBox, HDMI/hotplug and
-long uptime individually. HurricanX's RX 6900 XT shader/compiler findings
-and the X299 Radeon VII RenderBox fixes are reference evidence, not automatic
+The physical attempts, `agdpmod=pikera` and Language Chooser EFI edits, and
+the storage-isolation boot are recorded in the
+[physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19).
+The initial spinner after language selection disappeared when dogansan
+disabled three other NVMe SSDs. This is a reported outcome of the combined
+isolation test, not proof that one named filesystem caused the wait. Keep the
+working ADATA EFI, its FAT EFI partition and the same DisplayPort connection.
+Do not rebuild or rewrite the image to address Finder, Dock or Control Center.
+Use the [post-boot plan](POST-BOOT.md) for a read-only live report and separate
+desktop/graphics tests. HurricanX's RX 6900 XT shader/compiler findings and
+the X299 Radeon VII RenderBox fixes are reference evidence, not automatic
 Z790 patches.
 
 ## Earlier records

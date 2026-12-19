@@ -2,6 +2,15 @@
 
 ## Navi 21 image physical boots: December 19
 
+**First desktop reached.** Dogansan reports booting the ADATA into macOS 27
+after disabling three NVMe SSDs. The RX 6800 XT has visible output; Ethernet
+and System Settings work. Finder/Dock icons, glass rendering and Control
+Center remain broken. No Metal shader or render/compute readback has yet been
+reported, so visible output is not a full acceleration qualification. The
+[post-boot plan](../POST-BOOT.md) starts with a read-only live report, then
+separates desktop, Control Center, RenderBox and filesystem work. The previous
+Language Chooser and storage-isolation results below remain historical.
+
 **Language Chooser reached; setup still waiting after selection.** Dogansan
 reports that adding `prev-lang:kbd` to the ADATA EFI's `NVRAM/Delete` made the
 Language Chooser visible immediately. The installed config SHA-256 was
@@ -58,7 +67,7 @@ starts do not prove that the setup UI rendered or that Metal shader
 compilation succeeded. The edited config hash has not yet been reported. No
 Finder or accelerated readback has been observed.
 
-**Next one-boot test:** first make the checked, config-only
+**Historical one-boot test, now completed:** first make the checked, config-only
 [Language Chooser EFI edit](LANGUAGE-CHOOSER-EFI-TRIAL.md), retaining
 `agdpmod=pikera` and the same DisplayPort connection. Then shut down and
 temporarily disconnect or firmware-disable drives with Windows, Linux,

@@ -1,19 +1,16 @@
 # Z790 first-boot EFI and image-only handoff
 
 **December 19 physical update:** Dogansan transferred and verified the
-corrected `navi21-2` image. Its first boot reached `WindowServer` but showed a
-black DisplayPort screen. Adding only `agdpmod=pikera` to the ADATA EFI made
-DisplayPort show the Apple progress bar and brought the framebuffer online;
-the bar then remained near its midpoint. See the
-[physical boot report](PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19)
-and [current build/qualification guide](../BUILD.md). The next comparison is
-one boot from the ADATA with Windows/Linux and FAT/exFAT data drives isolated, retaining
-the same DisplayPort cable after the [config-only Language Chooser edit](LANGUAGE-CHOOSER-EFI-TRIAL.md). The X299 record points to a possible
-Setup Assistant storage wait; the Z790 log starts the exFAT service but does
-not identify a blocked mount. No new image build or disk write is needed for
-that test. For a future fresh build, the GPU reference
-producer now adds `agdpmod=pikera` and the final builder requires it. This
-does not change the already built `navi21-2` image or its recorded hashes.
+corrected `navi21-2` image. The first boot had a black DisplayPort screen;
+`agdpmod=pikera` brought it online. Clearing `prev-lang:kbd` brought up the
+Language Chooser. After the other three NVMe SSDs were disabled, he reports
+reaching the macOS 27 desktop with RX 6800 XT display output, Ethernet and
+working System Settings. Finder/Dock icons, glass rendering and Control
+Center remain broken; GPU acceleration has not yet passed a shader/readback
+probe. See the [physical boot report](PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19),
+[current build guide](../BUILD.md) and [post-boot plan](../POST-BOOT.md). The
+ADATA image and edited EFI are the working baseline; no new image build or
+disk write is needed for the immediate diagnostic step.
 
 **Historical first-boot handoff; new build paused.** Follow the [single
 current build guide](../BUILD.md). The seven-kext EFI fixes CryptexFixup,

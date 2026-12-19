@@ -1,12 +1,14 @@
 # Z790 / RX 6800 XT: historical post-boot analysis
 
-**Historical analysis, not an installation guide.** Use the [single current
-build sequence](BUILD.md). Any live snapshot, ADATA patch or base-first
-instruction below is superseded. The current offline overlay command has
-moved to Step 2 of `BUILD.md`.
+**Historical analysis, not an installation guide.** Dogansan has now reached
+the macOS 27 desktop; use the [current post-boot plan](POST-BOOT.md) and
+[single current build sequence](BUILD.md). Any live snapshot, ADATA patch or
+base-first instruction below is superseded. The current offline overlay
+command has moved to Step 2 of `BUILD.md`.
 
-This page preserves the physical boot result and technical criteria for the
-still-pending GPU installer.
+This page preserves the old `final-3` physical boot result and the technical
+criteria that informed the later `navi21-2` image. It is not the current
+post-boot procedure.
 
 This page starts **after** the dedicated ADATA SU630 has received the
 `26B131` image and its EFI. Dogansan reports that the 100 GiB physical

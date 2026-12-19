@@ -1,21 +1,22 @@
 # Navi 21 on HAO Golden Gate 26B131
 
-**Z790 installation paused:** The [single current build
-guide](../ports/z790-navi21/BUILD.md) requires a newly assembled offline
-image with Navi 21 integrated before another physical boot. The earlier
-live/snapshot and GPU-after-Finder options below are superseded.
+**Z790 first desktop reached:** Dogansan reports booting the Navi 21 image
+on the ADATA SU630 with visible RX 6800 XT output, Ethernet and working
+System Settings. Finder/Dock icons, glass rendering and Control Center still
+need work. Follow the [current build record](../ports/z790-navi21/BUILD.md)
+and [post-boot plan](../ports/z790-navi21/POST-BOOT.md).
 
 For the proposed RX 6800 XT / Z790 physical collaboration, see the
 [HAO test handoff](NAVI21-Z790-HAO-TEST.md).
 
-**Status: base Z790 image transferred; offline userspace overlay candidate.**
-Dogansan reports a completed physical transfer of the HAO `26B131` base
-image. His [first physical attempts](../ports/z790-navi21/firstboot/PHYSICAL-BOOT-REPORT.md)
-reached the Apple logo, then blacked out and rebooted; no successful boot
-or accelerated Navi 21 result is reported. This page is a
-source-backed porting record, not an installed or physically tested graphics
-stack. The HAO-X299 reference targets Radeon VII and must not be used as an
-RX 6800 EFI or graphics overlay. No Apple binary is redistributed here.
+**Status: Navi 21 image physically booted; acceleration not yet qualified.**
+The later `navi21-2` image contains the five-bundle userspace overlay and
+has reached a visible desktop. The earlier base-image failure remains in the
+[physical boot history](../ports/z790-navi21/firstboot/PHYSICAL-BOOT-REPORT.md).
+Display output alone does not establish Metal shader compilation or
+render/compute readback. The HAO-X299 reference targets Radeon VII and must
+not be used as an RX 6800 EFI or graphics overlay. No Apple binary is
+redistributed here.
 
 ## What is verified offline
 
@@ -132,14 +133,15 @@ A local offline replay with a Z790-shaped extensions role and the pinned
 files, five bundle signature checks and eight AMD dependency checks. Its
 [hash-only manifest](../evidence/navi21-z790-offline-check-25g342.json) has
 SHA-256 `3a4308fd6b36dca500d0a5cc8ede7990fb874c669f9a80c6d46ff6021bc88d74`.
-That replay checks the producer; dogansan still needs to run it on his own
-inputs, and it does not establish a bootable Z790 image.
+That replay checked the producer before dogansan built the later `navi21-2`
+image from his inputs. The replay itself did not establish a bootable image.
 
 The local build produced ten signed Mach-O files; `codesign --verify --deep
 --strict` passed on all five bundles. [Output hashes and build scope](../evidence/navi21-userspace-overlay-25g342.json)
 are published, while the Apple files remain in the ignored local `build/`
-directory. This candidate has **not** been installed or loaded in a HAO
-test image. The GL and VideoToolbox components are staged for separate
+directory. This particular local candidate was not installed; dogansan's
+separate `navi21-2` build integrated its own checked overlay and reached a
+desktop. The GL and VideoToolbox components still require separate
 qualification; their presence does not imply those features work.
 
 ## RenderBox and card coverage
@@ -181,32 +183,21 @@ includes other Navi families; this candidate does not cover them. Board
 firmware, connector routing and EFI remain physical-system-specific even
 when cards share a Navi 21 driver family.
 
-## Work still needed after the base image transfer
+## Work still needed after the first desktop
 
-1. The ADATA base image reached WindowServer after CryptexFixup cleared the
-   OS cryptex error, but [six physical crash reports](../ports/z790-navi21/firstboot/windowserver-display-failure-20261218.json)
-   show an identical CoreDisplay assertion while creating a Metal display
-   device. The X299 `amd-vega` EFI and Radeon VII fixes are not part of that
-   image. From Tahoe, audit the mounted ADATA System volume for the actual
-   Navi 21 files before another boot or write. The current EFI contains
-   `-radvesa`, and the five-bundle Navi 21 userspace recipe is absent.
-2. Rebuild the five userspace bundles from **dogansan's own pinned 25G342
-   donor inputs** on his working Tahoe system. Package them as a checked
-   extensions donor input, then build a new, detached 100 GiB image. Verify
-   the installed files and any collection/cache changes offline; rebind EFI
-   repairs if the BootKC changes. Keep the old image as historical evidence.
-   No patch to the running Golden Gate system is planned.
-3. Boot that GPU candidate without `-radvesa`. Confirm a visible display,
-   framebuffer/AppleDisplay attachment, EDID, Metal shader compilation and
-   render/compute readback. Test OpenGL, OpenCL, VideoToolbox, RenderBox,
-   hotplug, sleep/wake and restart separately. A loaded accelerator or Metal
-   device name alone is insufficient. Report the exact PCI revision and
-   board. Only then can this become a qualified stack.
-
-The [single current Z790 build guide](../ports/z790-navi21/BUILD.md) gives
-the offline overlay command, the pending HAO integration gate and the later
-physical measurements. It does not present a live-system patch as ready to
-install.
+1. Preserve the booting ADATA image and EFI; capture the
+   [read-only desktop report](../ports/z790-navi21/POST-BOOT.md#1-capture-the-live-baseline-without-modifying-the-system).
+   The former base `final-3` image and its
+   [CoreDisplay crashes](../ports/z790-navi21/firstboot/windowserver-display-failure-20261218.json)
+   are historical; they do not describe the booting Navi 21 image.
+2. Verify display attachment, Metal shader compilation and render/compute
+   readback on the physical card. Then test OpenGL, OpenCL, VideoToolbox,
+   RenderBox, hotplug and stability separately. A loaded accelerator or Metal
+   device name alone is insufficient.
+3. Adapt the X299 Finder/Dock, Control Center and menu-bar fixes to Z790 in
+   separate reversible trials, followed by separate filesystem trials. The
+   [post-boot plan](../ports/z790-navi21/POST-BOOT.md) gives the order and
+   the source references; it does not present a ready Z790 installer.
 
 ## HurricanX's physical RX 6900 XT comparison
 
