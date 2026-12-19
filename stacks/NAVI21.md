@@ -10,17 +10,20 @@ Liquid Glass was smooth in the reported physical test. Follow the
 [current build record](../ports/z790-navi21/BUILD.md),
 [post-boot results](../ports/z790-navi21/POST-BOOT.md) and
 [reported RenderBox evidence](../evidence/navi21-z790-renderbox-physical-20261219.json).
+Later reported OpenCL, Metal, OpenGL and VideoToolbox tests are recorded in
+the [post-boot qualification report](../evidence/navi21-z790-qualification-20261219.md).
 
 For the proposed RX 6800 XT / Z790 physical collaboration, see the
 [HAO test handoff](NAVI21-Z790-HAO-TEST.md).
 
-**Status: Navi 21 image and RenderBox UI physically tested; full GPU
-acceleration qualification remains open.**
+**Status: physical RX 6800 XT desktop, RenderBox and GPU probe results
+reported; later OpenCL/MPSGraph source and long-uptime tests remain open.**
 The later `navi21-2` image contains the five-bundle userspace overlay and
 has reached a visible desktop. The earlier base-image failure remains in the
 [physical boot history](../ports/z790-navi21/firstboot/PHYSICAL-BOOT-REPORT.md).
-Display output alone does not establish Metal shader compilation or
-render/compute readback. The HAO-X299 reference targets Radeon VII and must
+The reported later probes now include Metal render/compute readback, OpenCL
+compilation/readback, OpenGL contexts and short VideoToolbox encode tests.
+The HAO-X299 reference targets Radeon VII and must
 not be used as an RX 6800 EFI or graphics overlay. No Apple binary is
 redistributed here.
 
@@ -242,16 +245,17 @@ The RX 6800 XT path above remains the separately reported physical baseline.
    The former base `final-3` image and its
    [CoreDisplay crashes](../ports/z790-navi21/firstboot/windowserver-display-failure-20261218.json)
    are historical; they do not describe the booting Navi 21 image.
-2. Verify display attachment, Metal shader compilation and render/compute
-   readback on the physical card. Test OpenGL, OpenCL, VideoToolbox, hotplug
-   and stability separately. A loaded accelerator or Metal device name alone
-   is insufficient.
+2. The tester reports passing Metal render/compute readback, OpenCL
+   compilation/readback, accelerated OpenGL contexts and VideoToolbox probe
+   frame encoding on the physical RX 6800 XT. Preserve probe logs and exact
+   source/build receipts for the later OpenCL and MPSGraph changes; qualify
+   hotplug, sustained video work and stability separately.
 3. Keep XID `11402` and the earlier snapshots as physical baselines. The
    app icons, network/Wi-Fi menu bar graphics, live Calendar tile and Liquid
    Glass now have a reported successful trial. Qualify widgets, other status
-   symbols and long-uptime stability separately. Complete distinct FAT16,
-   FAT32, exFAT and Windows/Linux filesystem tests; the next proposed local
-   Paragon NTFS/extFS AuxKC staging is not yet a result. The
+   symbols and long-uptime stability separately. Distinguish the reported
+   FAT/exFAT checks from the later mounted NTFS/extFS volumes; byte-level
+   NTFS/extFS read/write tests are not included. The
    [post-boot record](../ports/z790-navi21/POST-BOOT.md) separates verified
    physical observations from pending work.
 

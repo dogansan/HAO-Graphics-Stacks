@@ -1,5 +1,11 @@
 # Z790 RX 6800 XT: physically tested RenderBox stages
 
+**Later result:** the tester reports that remaining Liquid Glass artifacts
+cleared after a separate MPSGraph heap adapter was added on XID `20575`.
+That adapter is described in the
+[qualification report](../../evidence/navi21-z790-qualification-20261219.md);
+it is not part of the two RenderBox stages below.
+
 This page records dogansan's exact RX 6800 XT staging variant. The separate
 [shared Navi 21 PCI-gated source candidate](../../stacks/NAVI21-SHARED-RENDERBOX.md)
 is untested and does not change this physical result.
