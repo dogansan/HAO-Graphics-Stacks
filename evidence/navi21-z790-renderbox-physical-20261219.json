@@ -27,13 +27,17 @@
     "reported_visual_result": [
       "network/Wi-Fi menu bar icon and dropdown visible",
       "live Dock Calendar icon visible",
-      "Liquid Glass smooth without observed flicker"
+      "Liquid Glass smooth in initial spot test"
     ]
   },
-  "not_yet_reported": [
-    "Metal shader compilation and GPU render/compute readback qualification on this Z790",
+  "later_followup": {
+    "qualification_report": "navi21-z790-qualification-20261219.md",
+    "flicker_correction": "Tester later reported Finder/Dock flicker during some operations which persists until reboot; neither RenderBox nor the subsequent MPSGraph adapter has established a permanent fix"
+  },
+  "still_open": [
+    "trigger and cause of persistent Finder/Dock flicker",
     "long-uptime stability and full widget acceptance",
-    "Windows NTFS and Linux extFS mounts on this Z790"
+    "byte-level NTFS/extFS read/write verification"
   ],
-  "next_step_not_yet_applied": "inspect local licensed Paragon NTFS/extFS AuxKC staging while preserving XID 11402"
+  "stage_2_historical_next_step": "At XID 11402, licensed Paragon NTFS/extFS staging had not yet been applied; later mounts are reported in the qualification report"
 }

@@ -10,8 +10,9 @@ reported physical test. The [snapshot IDs, installed hashes and exact scope](../
 are published. The tester also reports successful Metal, OpenCL, OpenGL and
 VideoToolbox probes and mounted NTFS/extFS volumes. See the
 [later qualification report](../../evidence/navi21-z790-qualification-20261219.md)
-for test scope and reproducibility limits. Full widget and long-uptime
-testing remain open.
+for test scope and reproducibility limits. The tester subsequently reported
+Finder/Dock flicker during some operations which persists until reboot. Full
+widget and long-uptime testing remain open; no permanent flicker fix is known.
 
 ## Earlier first-desktop baseline
 
@@ -205,8 +206,9 @@ then restored all Finder, Dock and application icons. On XID `11402`, the
 broader RX 6800 XT profile mapped in `MenuBarAgent`, `Dock`, `ControlCenter`
 and `iconservicesagent`; it retains the `WindowServer` and System Settings
 exclusions. The network/Wi-Fi menu bar icon and dropdown, live Dock
-Calendar tile and Liquid Glass appeared and rendered smoothly in the
-reported physical test. XIDs `474`, `7214`, `8304` and `10314` remain
+Calendar tile and Liquid Glass appeared and rendered smoothly in the initial
+spot test. A later report of persistent Finder/Dock flicker supersedes any
+claim of a permanent fix. XIDs `474`, `7214`, `8304` and `10314` remain
 available as earlier snapshots. The [four installed-file hashes and
 snapshot IDs](../../evidence/navi21-z790-renderbox-physical-20261219.json)
 make this result reviewable.

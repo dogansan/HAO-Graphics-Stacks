@@ -27,15 +27,16 @@ readback (`0/256` mismatches) while native framebuffer read failed
 IconServices-only trial plus per-user cache recovery restored Finder, Dock
 and application icons; the broader XID `11402` trial brought back the
 network/Wi-Fi menu bar icon and dropdown, the live Dock Calendar icon and
-smooth Liquid Glass without observed flicker. [Dogansan's reported hashes
+Liquid Glass in the initial spot test. He subsequently reported Finder/Dock
+flicker during some operations that persists until reboot. [Dogansan's reported hashes
 and snapshot results](evidence/navi21-z790-renderbox-physical-20261219.json)
 are recorded separately. A subsequent OpenCL overlay and MPSGraph heap
 adapter enabled the reported Geekbench 7 Metal (126,800) and OpenCL runs;
 licensed NTFS/extFS drivers mounted volumes in Finder. See the
 [post-boot qualification report](evidence/navi21-z790-qualification-20261219.md)
 for exact test scope and installed hashes. Full widget and long-uptime
-testing, sustained video work and reproducible source for those later local
-adaptations remain open.
+testing, sustained video work, the persistent flicker and reproducible source
+for those later local adaptations remain open.
 
 **[Z790 / RX 6800 XT build and installation guide](ports/z790-navi21/BUILD.md)**
 · **[post-boot fix plan](ports/z790-navi21/POST-BOOT.md)**
@@ -60,7 +61,7 @@ and checksum check; hardware claims require a separate human review.
 | Intel HD Graphics 5500 (`8086:1616`, Broadwell) | [litemint09's Golden Gate walkthrough and hardware record](stacks/INTEL-IGPU.md#intel-hd-graphics-5500-broadwell) | **Contributor-reported boot** on an i5-5200U laptop through HAO generic software graphics; no HD 5500 acceleration demonstrated. |
 | Radeon VII | [Source and tested helper binaries](drivers/radeon-vii-26b131/README.md) and [full X299 build path](stacks/RADEON-VII.md) | **Physically tested** on our X299; local Apple Vega 20 driver inputs required. |
 | RX 580/590; Vega 56/64; RX 5700/5700 XT; RX 6600/6600 XT/6650 XT | [Apple Tahoe donor route](stacks/APPLE-DONOR.md) | Donor IDs inspected; these cards are **not HAO-tested**. |
-| RX 6800 XT (`1002:73bf`) on ASUS Z790 Dark Hero | [Integrated Navi 21 candidate and exact Z790 build](ports/z790-navi21/BUILD.md), [post-boot results](ports/z790-navi21/POST-BOOT.md), [RenderBox stages](ports/z790-navi21/RENDERBOX-TRIAL.md), [later qualification](evidence/navi21-z790-qualification-20261219.md) | **Contributor-reported physical graphics success:** DisplayPort and desktop; RenderBox icons, menu bar graphics and Liquid Glass; Metal render/compute readback and Geekbench 7 Metal; OpenCL compile/readback and Geekbench; accelerated OpenGL contexts; H.264/HEVC hardware encode probe frames. FAT/exFAT tests passed; licensed NTFS/extFS volumes mounted. Long-uptime stability and a reproducible OpenCL/MPSGraph source package remain open. |
+| RX 6800 XT (`1002:73bf`) on ASUS Z790 Dark Hero | [Integrated Navi 21 candidate and exact Z790 build](ports/z790-navi21/BUILD.md), [post-boot results](ports/z790-navi21/POST-BOOT.md), [RenderBox stages](ports/z790-navi21/RENDERBOX-TRIAL.md), [later qualification](evidence/navi21-z790-qualification-20261219.md) | **Contributor-reported physical graphics success:** DisplayPort and desktop; RenderBox icons, menu bar graphics and Liquid Glass; Metal render/compute readback and Geekbench 7 Metal; OpenCL compile/readback and Geekbench; accelerated OpenGL contexts; H.264/HEVC hardware encode probe frames. FAT/exFAT tests passed; licensed NTFS/extFS volumes mounted. Finder/Dock flicker can persist until reboot; long-uptime stability and a reproducible OpenCL/MPSGraph source package remain open. |
 | Other Navi 21 cards: RX 6800, RX 6900 XT, RX 6950 XT | [Shared PCI-gated RenderBox source candidate](stacks/NAVI21-SHARED-RENDERBOX.md) and [Navi 21 device-ID scope](stacks/NAVI21.md) | **Untested source candidate:** one guarded RenderBox source for effective IDs `73bf`, `73af`, `73a5`. It does not supply driver binding, an EFI or physical results for another card. |
 | RX 6700/6750; RX 6400/6500 | [NullMoth Navi 22/24 source](stacks/NAVI22-24.md) | Experimental upstream source; **not HAO-tested**. |
 | RX 7000 series, including RX 7700 XT and RX 7800 XT (Navi 32) | [NullMoth RDNA 3 port and RX4Darwin source](stacks/RDNA3.md) | Experimental upstream source; **not HAO-tested**. Navi 32 still has an upstream Vulkan table gap. |

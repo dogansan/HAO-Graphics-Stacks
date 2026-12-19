@@ -6,7 +6,8 @@ System Settings. Subsequent ADATA snapshots restored Finder navigation and
 the Control Center panel. The IconServices RenderBox trial plus cache recovery
 restored Finder/Dock app icons, and the broader XID `11402` RenderBox trial
 restored the network/Wi-Fi menu bar graphics and live Dock Calendar icon;
-Liquid Glass was smooth in the reported physical test. Follow the
+Liquid Glass was smooth in the initial spot test. The tester subsequently
+reported Finder/Dock flicker that can persist until reboot. Follow the
 [current build record](../ports/z790-navi21/BUILD.md),
 [post-boot results](../ports/z790-navi21/POST-BOOT.md) and
 [reported RenderBox evidence](../evidence/navi21-z790-renderbox-physical-20261219.json).
@@ -17,7 +18,8 @@ For the proposed RX 6800 XT / Z790 physical collaboration, see the
 [HAO test handoff](NAVI21-Z790-HAO-TEST.md).
 
 **Status: physical RX 6800 XT desktop, RenderBox and GPU probe results
-reported; later OpenCL/MPSGraph source and long-uptime tests remain open.**
+reported; persistent Finder/Dock flicker, later OpenCL/MPSGraph source and
+long-uptime tests remain open.**
 The later `navi21-2` image contains the five-bundle userspace overlay and
 has reached a visible desktop. The earlier base-image failure remains in the
 [physical boot history](../ports/z790-navi21/firstboot/PHYSICAL-BOOT-REPORT.md).
@@ -196,7 +198,8 @@ all Finder, Dock and application icons returned. The broader XID `11402`
 profile then mapped its helper in `MenuBarAgent`, `Dock`, `ControlCenter`
 and `iconservicesagent`. Network/Wi-Fi menu bar graphics and dropdown and
 the live Dock Calendar icon appeared, while Liquid Glass rendered smoothly
-without flicker in the reported test. The [four installed hashes and
+in the initial spot test. A later report of persistent Finder/Dock flicker
+supersedes any claim of a permanent fix. The [four installed hashes and
 snapshot IDs](../evidence/navi21-z790-renderbox-physical-20261219.json) are
 published. These are physical UI results on one RX 6800 XT, not a Metal
 shader/render/compute benchmark or a result for another Navi 21 card.

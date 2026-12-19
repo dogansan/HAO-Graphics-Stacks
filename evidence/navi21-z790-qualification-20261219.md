@@ -13,7 +13,7 @@ They extend the [first-boot and RenderBox record](../ports/z790-navi21/POST-BOOT
 | OpenCL | `clBuildProgram` returned 0; readback matched 256/256 words. Geekbench 7 OpenCL completed after a 24-file `3425AMD` compiler overlay from the pinned donor. |
 | OpenGL | Native X6000 driver returned the RX 6800 XT renderer and created accelerated RGB8 and RGB10 contexts. |
 | VideoToolbox | H.264 and HEVC hardware sessions were selected and encoded probe frames. Sustained encode/decode was not tested here. |
-| RenderBox and desktop | The earlier IconServices and wider RenderBox snapshots restored icons, menu bar graphics and the live Calendar tile. The tester reports that remaining Liquid Glass flicker/artifacts disappeared after the MPSGraph adapter. Long-uptime stability remains unmeasured. |
+| RenderBox and desktop | The earlier IconServices and wider RenderBox snapshots restored icons, menu bar graphics and the live Calendar tile. The tester initially reported that remaining artifacts disappeared after the MPSGraph adapter, but subsequently reported Finder/Dock flicker during some operations that persists until reboot. The trigger and long-uptime stability remain unmeasured. |
 | Filesystems | An `msdos` EFI volume mounted; one exFAT test passed write/readback/eject. Separately licensed Paragon NTFS and extFS kexts loaded and their volumes mounted in Finder. Byte-level NTFS/extFS read/write verification is not included in the report. |
 | Other software | Stock System Information, Chrome with a local launcher, and WhatsApp launched in the reported boot. |
 | TCP PRR | `net.inet.tcp.prr=0` was active after reboot. This confirms the setting, not prevention of future panics. |
@@ -49,3 +49,14 @@ The live boot still includes `amfi_get_out_of_my_way=1`; removing
 [shared Navi 21 RenderBox source candidate](../stacks/NAVI21-SHARED-RENDERBOX.md)
 for RX 6900 XT and RX 6950 XT is a separate **untested** proposal. This
 RX 6800 XT report does not validate those cards.
+
+## Follow-up correction: persistent Finder/Dock flicker
+
+After the report above, the tester clarified that some Finder and Dock
+operations can start flickering which then remains until a reboot. Therefore
+the initial claim of flicker being completely resolved applies only to the
+earlier observed workload. The current RX 6800 XT desktop is **not** qualified
+as flicker-free or stable over time. No permanent fix has been demonstrated,
+and the report does not yet isolate RenderBox, MPSGraph, the app hosts or
+WindowServer as the cause. The next useful evidence is the precise triggering
+operation and whether restarting only Finder or Dock clears the symptom.

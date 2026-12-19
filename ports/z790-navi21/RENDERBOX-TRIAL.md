@@ -1,7 +1,9 @@
 # Z790 RX 6800 XT: physically tested RenderBox stages
 
-**Later result:** the tester reports that remaining Liquid Glass artifacts
-cleared after a separate MPSGraph heap adapter was added on XID `20575`.
+**Later correction:** the tester initially reported that remaining Liquid
+Glass artifacts cleared after a separate MPSGraph heap adapter was added on
+XID `20575`, but subsequently reported Finder/Dock flicker during some
+operations that persists until reboot. No permanent fix is established.
 That adapter is described in the
 [qualification report](../../evidence/navi21-z790-qualification-20261219.md);
 it is not part of the two RenderBox stages below.
@@ -14,8 +16,8 @@ is untested and does not change this physical result.
 `iconservicesagent`-only XID `10314` plus the per-user cache recovery
 restored all Finder, Dock and application icons. The broader XID `11402`
 profile brought back network/Wi-Fi menu bar graphics and dropdown and the
-live Dock Calendar tile; Liquid Glass rendered smoothly without observed
-flicker. The [snapshot IDs, live mappings and installed hashes](../../evidence/navi21-z790-renderbox-physical-20261219.json)
+live Dock Calendar tile; Liquid Glass rendered smoothly in the initial
+spot test. The [snapshot IDs, live mappings and installed hashes](../../evidence/navi21-z790-renderbox-physical-20261219.json)
 record the result. Full widget and long-uptime testing remain open.
 
 Dogansan's RX 6800 XT measured `framebufferRead=no`, explicit-copy
