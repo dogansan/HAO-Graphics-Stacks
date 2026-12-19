@@ -65,21 +65,24 @@ compilation and pixel readback.
    before selecting a new ADATA System snapshot. A per-user icon-cache reset
    is useful only after fresh icon renders work; it cannot repair a broken
    renderer by itself.
-2. **Control Center next.** The X299 panel required a matched set of
+2. **Control Center and Wi-Fi/Bluetooth icons next.** The X299 panel required a matched set of
    [1,895 HAO interface/thunk files](https://github.com/kgp-macPro/HAO-X299/tree/main/tools/controlcenter),
    not a standalone UI preference. The Z790 Runtime variant lacks these
    external units. Recreate them from the pinned public HAO asset, verify
    every hash and the two local SkyLight/Foundation records, then prepare a
    separate Z790 snapshot trial. Do not copy the files into a live sealed
-   System volume.
-3. **Menu bar images and glass rendering after that.** The X299 fixes involved
+   System volume. Check that the Wi-Fi and Bluetooth controls and their
+   menu bar icons render correctly in the **disabled** state. This visual
+   check is separate from connecting the BE200 or qualifying wireless
+   networking.
+3. **Remaining menu bar images and glass rendering after that.** The X299 fixes involved
    Radeon VII-specific RenderBox activation. Run the
    [Navi 21 framebuffer-read probe](../../tools/navi21_renderbox_probe.m) on
    the physical RX 6800 XT before choosing a Navi 21 adaptation. A passing
    explicit-copy path with a failing native path is the gate for that work.
-   The onboard BE200 Wi-Fi remains disabled and has no verified Golden Gate
-   driver; a missing Wi-Fi control or Bluetooth status cannot yet qualify
-   its menu bar image.
+   The Wi-Fi/Bluetooth icon rendering from step 2 should also be checked
+   here for any RenderBox-related defects; the BE200 driver remains a
+   separate functional port.
 
 Each trial needs a known-good ADATA boot/snapshot fallback and a separate
 result. The X299 source and physical reports are references, not verified
