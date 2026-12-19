@@ -1,10 +1,14 @@
 # Z790 / Navi 21: first Golden Gate desktop and next checks
 
 Dogansan reports reaching a macOS 27 desktop from the `26B131` image on the
-dedicated ADATA SU630 after temporarily disabling three NVMe SSDs. The RX 6800 XT drives
-the display; Ethernet and System Settings work. Finder and Dock icons, glass
+dedicated ADATA SU630 after disconnecting three non-APFS SATA drives and
+temporarily hiding three mixed-format NVMe controllers. The RX 6800 XT drives
+his Samsung Odyssey G85SB at 3440 × 1440 over DisplayPort; Ethernet and
+System Settings work. System Profiler reports Metal 3 and the Navi 21
+accelerator appears in IORegistry, while shader compilation and GPU readback
+are still untested. Finder and Dock icons, glass
 rendering and Control Center do not yet work correctly. This is a reported
-physical boot, **not** a qualified Metal, RenderBox or filesystem result. A
+physical boot, **not** a qualified Metal shader/readback, RenderBox or filesystem result. A
 screenshot is not required for the next diagnostic step.
 
 The installed ADATA image and EFI are now a valuable working baseline. Keep

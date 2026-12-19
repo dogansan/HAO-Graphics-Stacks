@@ -17,9 +17,12 @@ He reports that the guarded ADATA transfer and readback passed, APFS grew to
 239,847,653,376 bytes, and all 430 substantive EFI files matched. The first
 physical Navi 21 boot reached userspace with a black DisplayPort output.
 `agdpmod=pikera` brought DisplayPort online; clearing `prev-lang:kbd` brought
-up the Language Chooser; and a later boot with three other NVMe SSDs disabled
-reached the macOS 27 desktop. He reports visible RX 6800 XT output, Ethernet
-and working System Settings. Finder/Dock icons, glass rendering and Control
+up the Language Chooser; and a later boot with three non-APFS SATA drives
+disconnected and three mixed-format NVMe controllers hidden in OpenCore
+DeviceProperties reached the macOS 27 desktop. He reports visible RX 6800 XT
+output on a Samsung Odyssey G85SB at 3440 × 1440, Ethernet and working System
+Settings. System Profiler reports Metal 3; X6000 kexts and the Navi 21
+accelerator are present. Finder/Dock icons, glass rendering and Control
 Center still need repair. Metal shader compilation and render/compute
 readback have not yet been reported. See the [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19)
 and the [post-boot plan](POST-BOOT.md). The ADATA EFI was edited after the
@@ -65,7 +68,7 @@ guards.
 | 3. Bind the overlay into HAO's Tahoe extensions input | **Reported complete.** Dogansan registered role hash `b2a1d24d35fc35b320c7c4252178250ec5d177fdd08d5f25d177abf4b797a60c` and locked the private GPU reference. | New source-identified, checksum-locked donor artifact selected only by the Z790 final recipe; five bundle signatures and exact executable hashes checked. |
 | 4. Assemble a new 100 GiB file image and matching EFI | **Reported complete for `navi21-2`, including the separate read-only audit.** | Rebuilt BootKC and image-specific EFI binding, CryptexFixup, `-crypt_force_avx`, `-v` and no `-radvesa`; installed bundle files, signatures, compiler pairing, EFI and image hashes checked offline. |
 | 5. Transfer and boot on the dedicated ADATA SU630 | **Transfer, readback and first desktop reported complete.** The Language Chooser and storage-isolation trials preceded the successful boot. | Keep the ADATA image and edited EFI unchanged as the working baseline. |
-| 6. Qualify Navi 21 and restore desktop functions | **Visible RX 6800 XT output, Ethernet and System Settings reported.** Metal readback and the broken desktop functions remain unverified. | Follow the [post-boot plan](POST-BOOT.md): live report; Finder/Dock icons; Control Center and disabled Wi-Fi/Bluetooth icons; FAT16/FAT32/exFAT, then Windows/Linux filesystem trials; finally a separate Navi 21 RenderBox adaptation for widgets, dynamic icons and glass. |
+| 6. Qualify Navi 21 and restore desktop functions | **Visible RX 6800 XT output, Metal 3 enumeration, Ethernet and System Settings reported.** Metal shader/readback and the broken desktop functions remain unverified. | Follow the [post-boot plan](POST-BOOT.md): live report; Finder/Dock icons; Control Center and disabled Wi-Fi/Bluetooth icons; FAT16/FAT32/exFAT, then Windows/Linux filesystem trials; finally a separate Navi 21 RenderBox adaptation for widgets, dynamic icons and glass. |
 
 This table is the gate order. A successful intermediate command does not
 authorize the next disk operation. The initial X299 Radeon VII image included
@@ -373,8 +376,9 @@ The physical attempts, `agdpmod=pikera` and Language Chooser EFI edits, and
 the storage-isolation boot are recorded in the
 [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19).
 The initial spinner after language selection disappeared when dogansan
-disabled three other NVMe SSDs. This is a reported outcome of the combined
-isolation test, not proof that one named filesystem caused the wait. Keep the
+disconnected three non-APFS SATA drives and hid three mixed-format NVMe
+controllers in OpenCore DeviceProperties. This is a reported outcome of the
+combined isolation test, not proof that one named filesystem caused the wait. Keep the
 working ADATA EFI, its FAT EFI partition and the same DisplayPort connection.
 Do not rebuild or rewrite the image to address Finder, Dock or Control Center.
 Use the [post-boot plan](POST-BOOT.md) for a read-only live report and separate

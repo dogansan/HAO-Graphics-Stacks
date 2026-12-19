@@ -2,11 +2,20 @@
 
 ## Navi 21 image physical boots: December 19
 
-**First desktop reached.** Dogansan reports booting the ADATA into macOS 27
-after disabling three NVMe SSDs. The RX 6800 XT has visible output; Ethernet
-and System Settings work. Finder/Dock icons, glass rendering and Control
-Center remain broken. No Metal shader or render/compute readback has yet been
-reported, so visible output is not a full acceleration qualification. The
+**First desktop reached.** Dogansan reports booting the ADATA into macOS
+27.2.1 (`26B131`) after disconnecting three non-APFS SATA drives and
+temporarily hiding three mixed-format NVMe controllers in OpenCore
+DeviceProperties (`class-code = <FF000000>`, `IOName = #display`). His Samsung
+Odyssey G85SB was online at 3440 × 1440 over DisplayPort; AppleIGC Ethernet
+was `en0`, and System Settings, Spotlight and Terminal worked. He reports
+approximately one hour of uptime with no crash. His redacted read-only report
+shows Metal 3 in System Profiler, the X6000 driver kexts loaded,
+`AMDRadeonX6000_AMDNavi21Hardware` and
+`AMDRadeonX6000_AMDGFX10GraphicsAccelerator` in IORegistry, plus an
+`AppleDisplay` and `IOAccelCommandQueue`. This establishes a physically
+initialized GPU and display. No Metal shader or render/compute readback has
+yet been reported, so the accelerated rendering path remains unqualified.
+Finder/Dock icons, glass rendering and Control Center remain broken. The
 [post-boot plan](../POST-BOOT.md) starts with a read-only live report, then
 separates desktop, Control Center, RenderBox and filesystem work. The previous
 Language Chooser and storage-isolation results below remain historical.
