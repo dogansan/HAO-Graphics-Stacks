@@ -62,6 +62,10 @@ in a public hardware report.
 
 The [build guide](BUILD.md) and [post-boot guide](POST-BOOT.md) record exactly
 which boot, graphics, interface and filesystem functions are still open.
+Post-boot fixes are developed and tested on the working Golden Gate ADATA
+installation with recoverable snapshots; Tahoe is the original image-build
+host and a fallback. [`AFTER-FIRST-BOOT.md`](AFTER-FIRST-BOOT.md) is an older
+record, while `POST-BOOT.md` is the current fix order.
 
 The recipe was prepared for dogansan's machine. Others with the same board,
 CPU and GPU family can reproduce the offline checks and try a separate,

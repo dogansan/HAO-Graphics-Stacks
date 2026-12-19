@@ -372,6 +372,14 @@ this can take time but does not rebuild the image.
 
 ## Step 6: physical graphics qualification
 
+Perform the remaining fix development and trials while booted into the
+working **Golden Gate installation on the ADATA**, using recoverable System
+snapshots. Tahoe remains the initial image-build host and a fallback if Golden
+Gate fails to boot; it is not the host for the post-boot Finder, Dock, Control
+Center, filesystem and RenderBox adaptations. See the [current post-boot
+guide](POST-BOOT.md) for the ordered procedure; the older
+[`AFTER-FIRST-BOOT.md`](AFTER-FIRST-BOOT.md) is a historical record.
+
 The physical attempts, `agdpmod=pikera` and Language Chooser EFI edits, and
 the storage-isolation boot are recorded in the
 [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19).

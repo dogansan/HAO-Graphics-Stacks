@@ -15,16 +15,26 @@ The installed ADATA image and EFI are now a valuable working baseline. Keep
 them unchanged while collecting the first report. Do not copy X299 Radeon VII
 system binaries or its machine-bound snapshot scripts into this Z790 install.
 
-For source work, dogansan can use Codex or Claude on his working Tahoe
-installation with the public HAO-X299 and HAO-Graphics-Stacks repositories.
-Give the assistant this report and the exact Z790 build/EFI records; ask it
-to adapt one fix at a time, show the file plan and rollback, and verify the
-result before a physical trial. The X299 scripts are reference implementations,
-not commands to run unchanged on the ADATA. Ask the assistant to document
-each Z790 adaptation clearly: source commit and input hashes, changed files
-and why, exact build and test commands, observed result and rollback path.
-Publish reproducible source and sanitized evidence without private EFI
-credentials or Apple binaries.
+**Do the remaining fix development and physical tests while booted into the
+working Golden Gate installation on the ADATA.** The Tahoe host was used to
+produce the initial image and donor inputs; it is a fallback if Golden Gate
+cannot boot. Do not treat Tahoe as the implementation host for Finder, Dock,
+Control Center, filesystem or Navi 21 RenderBox fixes. Build each candidate
+in a separate work directory on Golden Gate, verify its file plan, and select
+a new recoverable ADATA System snapshot for the trial. Preserve the current
+working snapshot and EFI; do not overwrite the live sealed System files in
+place. If a candidate cannot be built or activated on Golden Gate, record the
+specific blocker before considering a Tahoe-based recovery step.
+
+Dogansan can use Codex or Claude **on Golden Gate** with the public HAO-X299
+and HAO-Graphics-Stacks repositories. Give the assistant this report and the
+exact Z790 build/EFI records; ask it to adapt one fix at a time, show the file
+plan and rollback, and verify the result before a physical trial. The X299
+scripts are reference implementations, not commands to run unchanged on the
+ADATA. Ask the assistant to document each Z790 adaptation clearly: source
+commit and input hashes, changed files and why, exact build and test commands,
+observed result and rollback path. Publish reproducible source and sanitized
+evidence without private EFI credentials or Apple binaries.
 
 ## 1. Capture the live baseline without modifying the system
 
