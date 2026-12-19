@@ -94,12 +94,14 @@ can be used on this exact 26B131 Z790 candidate: it checks the running
 build, logged-in user and that `iconservicesagent` has loaded the same
 `RenderBox.framework/Versions/A/rbfix.dylib` path used by the Navi 21
 overlay. Its `HAO-X299` backup-directory name is cosmetic. Run it from the
-affected Golden Gate desktop account, **without `sudo`**:
+affected Golden Gate desktop account, **without `sudo`**. This recovery
+script needs Python 3.9 or newer; it does not require the RenderBox builder's
+Python 3.14:
 
 ```sh
 cd "$HOME/z790-hao-work/HAO-X299"
-python3.14 -B tools/icon-cache/rebuild.py
-python3.14 -B tools/icon-cache/rebuild.py --apply
+python3 -B tools/icon-cache/rebuild.py
+python3 -B tools/icon-cache/rebuild.py --apply
 ```
 
 The first command prints the plan. The second moves only that user's
