@@ -8,14 +8,23 @@ Z790 Dark Hero, i5-14600K and Gigabyte RX 6800 XT (`1002:73bf`, revision
 USB, PCI paths, EFI identity and firmware settings must be checked again for
 another machine.
 
-**Current stop:** dogansan completed Steps 2–4 on Tahoe. The full 100 GiB
+**Current stop:** dogansan completed Steps 2–5 on Tahoe. The full 100 GiB
 `navi21-2` [file image and EFI](firstboot/final-evidence-reported-navi21-20261218.json)
 and the separate [read-only installed-bundle audit](firstboot/navi21-image-audit-reported-20261218.json)
 passed. The image SHA-256 is
 `3824344b52dcfd872b1212c42a98e8106a79164aad6c866b6bddfb4c5a60f492`.
-The dedicated ADATA still contains the earlier graphics-free GG test. Step 5
-below prepares a guarded whole-disk replacement with this audited Navi 21
-image; no physical Navi 21 boot has happened yet.
+He reports that the guarded ADATA transfer and readback passed, APFS grew to
+239,847,653,376 bytes, and all 430 substantive EFI files matched. The first
+physical Navi 21 boot reached `WindowServer` and `loginwindow` without a
+reported crash or reboot, but DisplayPort went black. With only
+`agdpmod=pikera` added to the ADATA EFI boot arguments, DisplayPort trained,
+the monitor's EDID appeared, and the framebuffer came online. The visible
+Apple progress bar remained near its midpoint during the reported test.
+`SetupAssistantSpringboard` launched, but Finder has not been observed.
+See the [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19)
+for the exact evidence and the next one-boot test. The on-disk EFI now differs
+from the original `navi21-2` image by this one boot argument; its updated
+config hash has not yet been supplied.
 The earlier `final-3` image and its corrected CryptexFixup EFI reached
 WindowServer, which aborted in CoreDisplay. That image lacks the Navi 21
 userspace overlay and retains `-radvesa`; it is historical evidence, not a
@@ -56,14 +65,14 @@ guards.
 | 2. Build Navi 21 userspace offline | **Reported complete** by dogansan on Tahoe; the published manifest is byte-identical to his reported SHA-256. | Five signed bundles, `manifest.json`, eight reconstructed cache files and ten signed Mach-O files. No installed system changes. |
 | 3. Bind the overlay into HAO's Tahoe extensions input | **Reported complete.** Dogansan registered role hash `b2a1d24d35fc35b320c7c4252178250ec5d177fdd08d5f25d177abf4b797a60c` and locked the private GPU reference. | New source-identified, checksum-locked donor artifact selected only by the Z790 final recipe; five bundle signatures and exact executable hashes checked. |
 | 4. Assemble a new 100 GiB file image and matching EFI | **Reported complete for `navi21-2`, including the separate read-only audit.** | Rebuilt BootKC and image-specific EFI binding, CryptexFixup, `-crypt_force_avx`, `-v` and no `-radvesa`; installed bundle files, signatures, compiler pairing, EFI and image hashes checked offline. |
-| 5. Transfer and boot on the dedicated ADATA SU630 | **Guarded writer ready for a Tahoe-host run; ADATA is unchanged.** | New image-specific read-only target preflight, guarded whole-disk write and readback, GPT/APFS/EFI verification, then one physical boot through the firmware picker. |
-| 6. Qualify Navi 21 on the physical card | **Not yet tested.** | Visible Finder and DisplayPort output; attached display/framebuffer, Metal shader compile plus render/compute readback; OpenGL, OpenCL, VideoToolbox, RenderBox, hotplug and stability reported separately. |
+| 5. Transfer and boot on the dedicated ADATA SU630 | **Transfer and readback reported complete.** The first physical boot reached userspace. A second boot with `agdpmod=pikera` lit DisplayPort but stayed at the Apple progress bar. | Preserve the image and existing EFI; compare the next boot with HDMI only, using the same EFI. |
+| 6. Qualify Navi 21 on the physical card | **DisplayPort attachment observed with `agdpmod=pikera`; desktop and GPU acceleration remain unverified.** | Visible Setup Assistant/Finder; attached display/framebuffer, Metal shader compile plus render/compute readback; OpenGL, OpenCL, VideoToolbox, RenderBox, hotplug and stability reported separately. |
 
 This table is the gate order. A successful intermediate command does not
 authorize the next disk operation. The initial X299 Radeon VII image included
 its Vega overlay **before** its physical boot; this Z790 line now follows the
-same ordering. The Navi 21 binaries are still an offline candidate until
-the new image is built and tested.
+same ordering. The Navi 21 binaries are installed in the new image, but live
+acceleration has not yet been demonstrated.
 
 ## First-boot desktop scope
 
@@ -179,8 +188,9 @@ stopped registration, the producer **reads and audits its complete file tree**
 before adding the missing lock row; it does not overwrite the artifact.
 The private-reference producer accepts dogansan's locked six-kext source,
 uses only the two pinned CryptexFixup files from his previously staged
-`cryptex-efi-trial-1`, adds `-crypt_force_avx` and `-v`, and removes
-`-radvesa` in a new private copy. It also accepts a corrected seven-kext
+`cryptex-efi-trial-1`, adds `-crypt_force_avx`, `-v` and the physically
+observed DisplayPort argument `agdpmod=pikera`, and removes `-radvesa` in a
+new private copy. It also accepts a corrected seven-kext
 source. It never uses the image-bound ADATA config as the reference EFI.
 The pinned Tahoe role already contains the X6000, framebuffer, HWServices and
 X6800HWLibs kernel extensions; the new role retains them and supplies the
@@ -355,15 +365,17 @@ this can take time but does not rebuild the image.
 
 ## Step 6: physical graphics qualification
 
-After a completed Step 5, use the ASUS **F8 one-time firmware picker** to
-boot the ADATA's UEFI entry once. Do not reset NVRAM or alter the Samsung
-fallback EFI. The first attempt uses the built Navi 21 stack, `-v` and
-`-crypt_force_avx`, **without `-radvesa`**. Keep the DisplayPort cable on the
-RX 6800 XT and record the screen with a phone through login or a clear stop.
-If the machine reboots or the display remains black, return to Tahoe and
-preserve the ADATA logs before changing EFI or boot arguments. Record the
-exact booted build and EFI config hash. Visible Finder and DisplayPort output
-are the first gate, followed by IORegistry
+The first two physical attempts and the `agdpmod=pikera` EFI change are
+recorded in the [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19).
+For the next attempt, keep the same backed-up ADATA EFI with
+`agdpmod=pikera`; connect **only HDMI**, boot the ADATA once through the ASUS
+**F8 one-time firmware picker**, and allow up to ten minutes for Setup
+Assistant or Finder. Do not reset NVRAM or alter the Samsung fallback EFI.
+This compares the display transport without rebuilding or rewriting the
+image. If the progress bar remains, return to Tahoe and preserve that boot's
+logs and new DiagnosticReports before changing other variables. Record the
+edited EFI config hash. A visible Setup Assistant or Finder is the next gate,
+followed by IORegistry
 display attachment, real Metal shader compilation and render/compute
 readback. Then test OpenGL, OpenCL, VideoToolbox, RenderBox, HDMI/hotplug and
 long uptime individually. HurricanX's RX 6900 XT shader/compiler findings

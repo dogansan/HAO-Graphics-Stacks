@@ -143,8 +143,8 @@ def verify_final(assembly, kit, record):
     if parsed["PlatformInfo"]["Generic"]["SystemProductName"] != "MacPro7,1":
         fail("Image-generated EFI uses another SMBIOS")
     args = parsed["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]["boot-args"]
-    if "-radvesa" in args.split():
-        fail("The final GPU boot EFI still disables AMD acceleration with -radvesa")
+    if "-radvesa" in args.split() or args.split().count("agdpmod=pikera") != 1:
+        fail("The final GPU boot EFI needs agdpmod=pikera and no -radvesa")
     validator = kit / "oclp/payloads/OpenCore/ocvalidate"
     if not validator.is_file():
         fail("Staged OpenCore validator is absent")
@@ -216,8 +216,8 @@ def main():
         fail(f"Private Z790 reference EFI is missing CryptexFixup, -crypt_force_avx or -v: {error}")
     reference_config = plistlib.loads((reference / "EFI/OC/config.plist").read_bytes())
     reference_args = reference_config["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]["boot-args"].split()
-    if "-radvesa" in reference_args:
-        fail("Private Z790 reference EFI still disables AMD acceleration with -radvesa")
+    if "-radvesa" in reference_args or reference_args.count("agdpmod=pikera") != 1:
+        fail("Private Z790 reference EFI needs agdpmod=pikera and no -radvesa")
     patch_set = [line for line in (hao / "pipeline/sets/z790_navi21.txt").read_text().splitlines()
                  if line and not line.startswith("#")]
     if tuple(patch_set) != EXPECTED_SET:

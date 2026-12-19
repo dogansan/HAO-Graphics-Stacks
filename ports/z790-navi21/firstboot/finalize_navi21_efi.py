@@ -143,7 +143,7 @@ def main():
     boot_args = parsed["NVRAM"]["Add"][GUID]["boot-args"]
     tokens = boot_args.split()
     if (tokens.count("-crypt_force_avx") != 1 or tokens.count("-v") not in (0, 1)
-            or "-radvesa" in tokens):
+            or tokens.count("agdpmod=pikera") != 1 or "-radvesa" in tokens):
         fail("The completed EFI has unexpected GPU boot arguments")
     if not (export / "EFI/OC/Kexts/CryptexFixup.kext").is_dir():
         fail("CryptexFixup is missing from the completed EFI")

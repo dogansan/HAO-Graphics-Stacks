@@ -119,7 +119,11 @@ def main():
     tokens = config["NVRAM"]["Add"][GUID]["boot-args"].split()
     if tokens.count("-radvesa") != 1 or tokens.count("-v") != 1 or tokens.count("-crypt_force_avx") != 1:
         fail("GPU reference requires one -radvesa, -v and -crypt_force_avx before editing")
-    config["NVRAM"]["Add"][GUID]["boot-args"] = " ".join(t for t in tokens if t != "-radvesa")
+    if tokens.count("agdpmod=pikera") > 1:
+        fail("GPU reference has duplicate agdpmod=pikera arguments")
+    config["NVRAM"]["Add"][GUID]["boot-args"] = " ".join(
+        [t for t in tokens if t != "-radvesa"]
+        + ([] if "agdpmod=pikera" in tokens else ["agdpmod=pikera"]))
     output = work / "gg-navi21-private"
     if output.exists() or output.is_symlink():
         fail("Private GPU reference already exists; preserve it for review")
@@ -185,9 +189,9 @@ def main():
     print(f"Private config SHA-256: {sha(output / 'EFI/OC/config.plist')}")
     print("OpenCore 1.0.5 ocvalidate: PASS")
     if six:
-        print("New private copy adds pinned CryptexFixup, -crypt_force_avx and -v; -radvesa is removed.")
+        print("New private copy adds pinned CryptexFixup, -crypt_force_avx, -v and agdpmod=pikera; -radvesa is removed.")
     else:
-        print("New private copy removes -radvesa and retains CryptexFixup, -crypt_force_avx and -v.")
+        print("New private copy removes -radvesa and retains CryptexFixup, -crypt_force_avx and -v; agdpmod=pikera is added.")
     print("No installed EFI or physical disk was changed.")
 
 

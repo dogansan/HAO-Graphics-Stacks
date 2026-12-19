@@ -1,4 +1,48 @@
-# First physical ADATA boot: tester-reported failure
+# ADATA physical boot reports
+
+## Navi 21 image physical boots: December 19
+
+Dogansan reports that the guarded 100 GiB `navi21-2` image transfer to his
+dedicated ADATA SU630 completed with image SHA-256
+`3824344b52dcfd872b1212c42a98e8106a79164aad6c866b6bddfb4c5a60f492`.
+The readback, APFS growth to 239,847,653,376 bytes, `fsck_apfs` exit 0, and
+comparison of 430 substantive installed EFI files passed. The original image
+config SHA-256 was
+`8db66b1527aa882b845318a89b3a20d83327e9ff1c8df07c54270d1626011e37`.
+
+On the first physical boot, the DisplayPort monitor went black at the graphics
+handoff. His read-only ADATA logs showed `WindowServer`, `loginwindow`,
+`MenuBarAgent`, and Ethernet running for more than three minutes before he
+manually rebooted to Tahoe. He reported no WindowServer crash report or kernel
+panic from this attempt. That distinguishes it from the historical `final-3`
+CoreDisplay abort below.
+
+He backed up the ADATA config and added only `agdpmod=pikera` to its boot
+arguments, then validated with OpenCore `ocvalidate`. On the next boot, the
+DisplayPort monitor showed the Apple logo and a progress bar instead of a
+black screen. In the supplied read-only `displaypolicyd.3:0:0.log`, the link
+trained with four HBR3 lanes; EDID `4c2d:72f2`, `FB[0] - ON`, and an online
+framebuffer appeared at 01:32:15. The same log ends with
+`ERROR: FEC is NOT running`. That line is a clue about the DisplayPort link,
+not proof that the screen froze because of FEC. The supplied `launchd.log`
+shows `WindowServer` running and `SetupAssistantSpringboard` starting at
+01:32:24, but the Apple progress bar stayed near its midpoint. Those process
+starts do not prove that the setup UI rendered or that Metal shader
+compilation succeeded. The edited config hash has not yet been reported. No
+Finder or accelerated readback has been observed.
+
+**Next one-boot test:** retain the backed-up ADATA EFI with `agdpmod=pikera`,
+disconnect DisplayPort, connect only HDMI from the RX 6800 XT to the monitor,
+and select the ADATA once through the ASUS F8 picker. Wait up to ten minutes
+for Setup Assistant or Finder. Record whether the image changes and whether
+the system stays running. If HDMI also stops at the progress bar, return to
+Tahoe and collect that boot's `WindowServer`, `SetupAssistantSpringboard`,
+`InstallerProgress` and other new DiagnosticReports together with
+`launchd.log` and `displaypolicyd.log` from the ADATA Data volume. Preserve
+the existing image and EFI; this test needs no new image build or disk write.
+
+This section records a tester report and selected local log lines. It does not
+publish the complete logs because they may contain machine or network data.
 
 **December 18 update:** Dogansan reports that the checked CryptexFixup EFI
 change cleared OS cryptex authentication error 80. The next boot reached
