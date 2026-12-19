@@ -71,17 +71,35 @@ and checksum check; hardware claims require a separate human review.
 
 ## The simple path for a tester
 
-1. If your card is Radeon VII, use its package with the matching
-   [HAO-X299 build guide](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md)
-   and your own Apple donor inputs.
-2. For Polaris or Vega 10, follow the [offline role procedure](docs/AMD-LEGACY-HAO-ROLE.md)
-   and your board's HAO image and EFI instructions. For another GPU, read its
-   page as a porting brief. Use a separate, recoverable installation. This
-   repository does not supply a universal EFI or claim that an offline role
-   boots Golden Gate.
-3. If you develop and physically test a card, send source, a reproducible
-   build and a redacted [hardware report](CONTRIBUTING.md) by PR. After review,
-   its exact card/build result can be listed under [tested](tested/README.md).
+1. Find your **effective PCI device ID** in the table above. Check the card's
+   revision, any OpenCore spoof and the exact Golden Gate build. Use a
+   recoverable test installation and an EFI made for your board.
+2. For the two documented physical routes, follow the matching guide:
+   [Radeon VII on X299](https://github.com/kgp-macPro/HAO-X299/blob/main/docs/BUILD.md)
+   or [RX 6800 XT on Z790](ports/z790-navi21/BUILD.md). Their EFIs and image
+   instructions are specific to those machines.
+3. For another AMD card, start with the candidate for its exact family:
+
+   - **Polaris RX 560/570/580 or Vega 56/64:** build the
+     [offline HAO extensions role](docs/AMD-LEGACY-HAO-ROLE.md) from your own
+     matching Tahoe inputs and select it in your board's image recipe. No
+     physical HAO result has been reported for these roles.
+   - **RX 6600/6600 XT (`1002:73ff`, Navi 23):** use the
+     [offline X6000 userspace candidate](stacks/NAVI23.md) as a starting
+     point. An HAO role, board image and physical test are still needed.
+   - **RX 6800, RX 6900 XT or RX 6950 XT (Navi 21):** review the
+     [shared, PCI-gated RenderBox source candidate](stacks/NAVI21-SHARED-RENDERBOX.md)
+     alongside the [Navi 21 stack record](stacks/NAVI21.md). The shared
+     candidate is **not** a complete driver or EFI; only dogansan's RX 6800 XT
+     on Z790 has the physical result described above.
+4. For [Intel HD graphics](stacks/INTEL-IGPU.md), follow the record for your
+   exact generation and machine. HD 4000, 5500 and 630 results are distinct;
+   the HD 5500 report has not demonstrated hardware acceleration. RX 7000
+   and RX 9060/9070 entries are upstream research references, not HAO builds.
+5. After a physical test, send the source, reproducible build steps and a
+   redacted [hardware report](CONTRIBUTING.md) by PR. Record display output,
+   shader/readback, RenderBox and stability separately. Only the verified
+   card/build result can move into [tested](tested/README.md).
 
 The Radeon VII directory contains our **finished x86_64 helper binaries**,
 their hashes and exact scope. They do not replace Apple's Vega 20 driver, so
