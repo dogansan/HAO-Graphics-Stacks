@@ -16,7 +16,11 @@ installation with the public HAO-X299 and HAO-Graphics-Stacks repositories.
 Give the assistant this report and the exact Z790 build/EFI records; ask it
 to adapt one fix at a time, show the file plan and rollback, and verify the
 result before a physical trial. The X299 scripts are reference implementations,
-not commands to run unchanged on the ADATA.
+not commands to run unchanged on the ADATA. Ask the assistant to document
+each Z790 adaptation clearly: source commit and input hashes, changed files
+and why, exact build and test commands, observed result and rollback path.
+Publish reproducible source and sanitized evidence without private EFI
+credentials or Apple binaries.
 
 ## 1. Capture the live baseline without modifying the system
 
