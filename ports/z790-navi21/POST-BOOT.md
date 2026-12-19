@@ -207,6 +207,11 @@ the X299 Settings-specific exclusion was a later responsiveness fix, not an
 established Z790 result. Preserve XID `8304` and its rollback throughout.
 Record the exact local source diff, framework/helper hashes, validation,
 snapshot ID and observed output before publishing a Navi 21 candidate.
+The [source-candidate and physical-trial guide](RENDERBOX-TRIAL.md) now gives
+the exact build, dry-run and snapshot-trial commands for dogansan's
+RX 6800 XT. Its broad status profile includes the Settings and WindowServer
+exclusions and keeps XID `8304` as fallback; it remains unqualified until
+the physical results are reported.
 
 If fresh icon renders become correct but older icons stay white, adapt the
 [X299 per-user icon-cache recovery](https://github.com/kgp-macPro/HAO-X299/tree/main/tools/icon-cache)
