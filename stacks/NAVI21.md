@@ -198,13 +198,14 @@ when cards share a Navi 21 driver family.
    readback on the physical card. Test OpenGL, OpenCL, VideoToolbox, hotplug
    and stability separately. A loaded accelerator or Metal device name alone
    is insufficient.
-3. Adapt the X299 Finder/Dock, Control Center and disabled Wi-Fi/Bluetooth
-   icon fixes to Z790 in separate reversible trials, followed by FAT16,
-   FAT32, exFAT and then Windows/Linux filesystem trials. Develop the Navi 21
-   RenderBox adaptation for widgets, dynamic icons and glass afterward,
-   together with dogansan. The
-   [post-boot plan](../ports/z790-navi21/POST-BOOT.md) gives the order and
-   source references; it does not present a ready Z790 installer.
+3. Keep the separately booted Finder and Control Center snapshots as
+   baselines. Diagnose white application icons and blank disabled Wi-Fi/
+   Bluetooth status images with a guarded Navi 21 RenderBox trial, then
+   recover stale per-user icon caches only if fresh renders work. Complete
+   the distinct FAT16, FAT32, exFAT and Windows/Linux filesystem tests
+   separately. The [post-boot record](../ports/z790-navi21/POST-BOOT.md)
+   gives the observed results and source references; it does not present a
+   ready Z790 RenderBox installer.
 
 ## HurricanX's physical RX 6900 XT comparison
 

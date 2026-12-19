@@ -122,6 +122,10 @@ compilation and pixel readback.
 
 ## 2. Restore the desktop in separate reversible trials
 
+The following is the original trial sequence. Dogansan has now booted its
+Finder and Control Center snapshots; see the December 19 results above for
+the remaining icon-rendering faults.
+
 1. **Finder, Dock and basic application icons first.** Compare this Z790's 26B131
    SkyLight/Foundation UUIDs, HAO Runtime and IconServices agent against the
    [X299 desktop-profile source](https://github.com/kgp-macPro/HAO-X299/tree/main/tools/desktop-profile).
