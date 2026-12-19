@@ -31,15 +31,33 @@ starts do not prove that the setup UI rendered or that Metal shader
 compilation succeeded. The edited config hash has not yet been reported. No
 Finder or accelerated readback has been observed.
 
-**Next one-boot test:** retain the backed-up ADATA EFI with `agdpmod=pikera`,
-disconnect DisplayPort, connect only HDMI from the RX 6800 XT to the monitor,
-and select the ADATA once through the ASUS F8 picker. Wait up to ten minutes
-for Setup Assistant or Finder. Record whether the image changes and whether
-the system stays running. If HDMI also stops at the progress bar, return to
-Tahoe and collect that boot's `WindowServer`, `SetupAssistantSpringboard`,
-`InstallerProgress` and other new DiagnosticReports together with
-`launchd.log` and `displaypolicyd.log` from the ADATA Data volume. Preserve
-the existing image and EFI; this test needs no new image build or disk write.
+**Next one-boot test:** first make the checked, config-only
+[Language Chooser EFI edit](LANGUAGE-CHOOSER-EFI-TRIAL.md), retaining
+`agdpmod=pikera` and the same DisplayPort connection. Then shut down and
+temporarily disconnect or firmware-disable drives with Windows, Linux,
+FAT16, FAT32 or exFAT data partitions, and any external media of those types.
+Drives containing only APFS or HFS+ data volumes may stay connected. EFI
+partitions are necessarily FAT; leave the ADATA's EFI connected. Start it once through
+the ASUS F8 picker and allow up to ten minutes for the Language Chooser, Setup
+Assistant or Finder. Record what appears and whether the system remains
+running. Restore the other drives before returning to Tahoe. This tests the
+language entry and avoids the later X299-style storage wait in one physical
+attempt. It needs no image rebuild or disk write.
+
+The X299 hardware sequence reached the same `Installer Progress` userspace
+bar with `-v` already set. Its Language Chooser became visible after clearing
+`prev-lang:kbd` through OpenCore `NVRAM/Delete`. Only after language selection
+did a later Setup Assistant wait involve a different drive's exFAT partition;
+setup completed after other drives were isolated. The Z790 `launchd.log` starts
+`com.apple.fskit.exfat` at
+01:32:15 and `SetupAssistantSpringboard` at 01:32:24. This timing does not
+identify a blocked mount. The supplied logs also contain no Language Chooser
+launch. The published Z790 first-boot template removes `prev-lang:kbd` from
+`NVRAM/Add` but did not clear a retained firmware value. The current template
+now places the key in `NVRAM/Delete`; the already installed ADATA EFI needs the
+linked config-only edit. If the isolated ADATA still stops at the bar,
+return to Tahoe and preserve that boot's logs and new DiagnosticReports.
+HDMI is a later comparison if the display link remains suspect.
 
 This section records a tester report and selected local log lines. It does not
 publish the complete logs because they may contain machine or network data.

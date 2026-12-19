@@ -143,11 +143,16 @@ def main() -> None:
             delete[RE_GUID].remove(key)
     for key in (
         "ForceDisplayRotationInEFI", "SystemAudioVolume", "bluetoothExternalDongleFailed",
-        "prev-lang:kbd", "revpatch",
+        "revpatch",
     ):
         add[APPLE_GUID].pop(key, None)
         if key in delete[APPLE_GUID]:
             delete[APPLE_GUID].remove(key)
+    # The 26B131 hello path starts at Language Chooser only with this NVRAM
+    # variable cleared; removing it from Add alone leaves firmware state.
+    add[APPLE_GUID].pop("prev-lang:kbd", None)
+    if "prev-lang:kbd" not in delete[APPLE_GUID]:
+        delete[APPLE_GUID].append("prev-lang:kbd")
     if "bluetoothInternalControllerInfo" in delete[APPLE_GUID]:
         delete[APPLE_GUID].remove("bluetoothInternalControllerInfo")
     arguments = add[APPLE_GUID]["boot-args"].split()

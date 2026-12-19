@@ -199,7 +199,7 @@ The GUID prefix below is part of the full audit element. `4D1...` is
 | `nvram-add:7C4...:bluetoothExternalDongleFailed` | Remove stale Bluetooth state from candidate. |
 | `nvram-add:7C4...:bluetoothInternalControllerInfo` | Remove supplied controller cache; generator already removes its data. |
 | `nvram-add:7C4...:csr-active-config=ff0f0000` | Replace with explicitly reviewed HAO value before image assembly. |
-| `nvram-add:7C4...:prev-lang:kbd` | Empty in reference; remove or set a tested language preference. |
+| `nvram-add:7C4...:prev-lang:kbd` | Remove. A retained firmware value prevented the X299 Language Chooser. |
 | `nvram-add:7C4...:revpatch=cpuname,sbvmm` | Remove duplicate/stale namespace and `cpuname`. |
 | `nvram-add:7C4...:run-efi-updater` | Candidate `No` for non-Apple firmware; keep matching Delete entry if retained. |
 | `nvram-delete:4D1...:rtc-blacklist` | Remove with its empty Add value unless RTC evidence exists. |
@@ -207,7 +207,7 @@ The GUID prefix below is part of the full audit element. `4D1...` is
 | `nvram-delete:7C4...:SystemAudioVolume` | Remove or retain only with reviewed Add policy. |
 | `nvram-delete:7C4...:bluetoothExternalDongleFailed` | Remove with stale Bluetooth Add value. |
 | `nvram-delete:7C4...:bluetoothInternalControllerInfo` | Review whether clearing old controller state is required on a first Golden Gate boot. |
-| `nvram-delete:7C4...:prev-lang:kbd` | Remove or retain only with reviewed Add policy. |
+| `nvram-delete:7C4...:prev-lang:kbd` | Keep for the first 26B131 setup: clear the firmware value so HAO enters Language Chooser. |
 | `nvram-delete:7C4...:run-efi-updater` | Candidate: enforce the `No` value above at boot. |
 
 ### Misc security (1)

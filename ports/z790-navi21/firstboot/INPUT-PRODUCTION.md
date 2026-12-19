@@ -741,9 +741,11 @@ uses another `--attempt` value after the specific cause is corrected.
 
 Dogansan's `final-1` assembled through the OpenCore post and stopped at its
 reason check. The original published HAO target had `"platform_data": {}`,
-although [`z790-target-audit.json`](z790-target-audit.json) already held the
-32 Z790 reasons and exact file inventories for all six retained kexts. HAO
-passes `platform_data` into each post as `HAO_TARGET_DATA`, so the correction
+although [`z790-target-audit.json`](z790-target-audit.json) already held
+32 Z790 reasons and exact file inventories for the six-kext stage. The
+current seven-kext candidate records 33 reasons, including the Language
+Chooser NVRAM deletion. HAO passes `platform_data` into each post as
+`HAO_TARGET_DATA`, so the correction
 belongs in the Z790 target, not in HAO's global reason table. The canonical
 [`hao-source-26b131.patch`](../hao-source-26b131.patch) now includes that
 target data for a clean checkout. For an existing patched checkout, install

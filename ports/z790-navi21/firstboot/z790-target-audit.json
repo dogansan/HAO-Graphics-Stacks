@@ -31,7 +31,8 @@
     "nvram-add:7C436110-AB2A-4BBB-A880-FE41995C9F82:run-efi-updater": "run-efi-updater=No: a Mac firmware updater must not run against ASUS BIOS 2301.",
     "nvram-delete:7C436110-AB2A-4BBB-A880-FE41995C9F82:run-efi-updater": "Delete any stored value before OpenCore writes run-efi-updater=No on this non-Apple firmware.",
     "security:ExposeSensitiveData=7": "Carry the contributor's Tahoe OpenCore diagnostic exposure value 7 for initial Z790 boot evidence; review after first physical 26B131 boot.",
-    "uefi-quirk:ReleaseUsbOwnership": "Contributor reports BIOS XHCI hand-off enabled; carry Tahoe's OpenCore USB ownership handoff until the Z790 USBMap and keyboard port are checked on 26B131."
+    "uefi-quirk:ReleaseUsbOwnership": "Contributor reports BIOS XHCI hand-off enabled; carry Tahoe's OpenCore USB ownership handoff until the Z790 USBMap and keyboard port are checked on 26B131.",
+    "nvram-delete:7C436110-AB2A-4BBB-A880-FE41995C9F82:prev-lang:kbd": "Clear any retained firmware language value so HAO 26B131 enters the Language Chooser; the X299 first hardware setup required this before the setup interface appeared."
   },
   "kext_provenance": {
     "AppleIGC.kext": {

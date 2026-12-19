@@ -65,7 +65,7 @@ guards.
 | 2. Build Navi 21 userspace offline | **Reported complete** by dogansan on Tahoe; the published manifest is byte-identical to his reported SHA-256. | Five signed bundles, `manifest.json`, eight reconstructed cache files and ten signed Mach-O files. No installed system changes. |
 | 3. Bind the overlay into HAO's Tahoe extensions input | **Reported complete.** Dogansan registered role hash `b2a1d24d35fc35b320c7c4252178250ec5d177fdd08d5f25d177abf4b797a60c` and locked the private GPU reference. | New source-identified, checksum-locked donor artifact selected only by the Z790 final recipe; five bundle signatures and exact executable hashes checked. |
 | 4. Assemble a new 100 GiB file image and matching EFI | **Reported complete for `navi21-2`, including the separate read-only audit.** | Rebuilt BootKC and image-specific EFI binding, CryptexFixup, `-crypt_force_avx`, `-v` and no `-radvesa`; installed bundle files, signatures, compiler pairing, EFI and image hashes checked offline. |
-| 5. Transfer and boot on the dedicated ADATA SU630 | **Transfer and readback reported complete.** The first physical boot reached userspace. A second boot with `agdpmod=pikera` lit DisplayPort but stayed at the Apple progress bar. | Preserve the image and existing EFI; compare the next boot with HDMI only, using the same EFI. |
+| 5. Transfer and boot on the dedicated ADATA SU630 | **Transfer and readback reported complete.** The first physical boot reached userspace. A second boot with `agdpmod=pikera` lit DisplayPort but stayed at the Apple progress bar. | Stage the [Language Chooser EFI edit](firstboot/LANGUAGE-CHOOSER-EFI-TRIAL.md), then isolate Windows/Linux and FAT/exFAT data drives for the next boot with the same DisplayPort connection. |
 | 6. Qualify Navi 21 on the physical card | **DisplayPort attachment observed with `agdpmod=pikera`; desktop and GPU acceleration remain unverified.** | Visible Setup Assistant/Finder; attached display/framebuffer, Metal shader compile plus render/compute readback; OpenGL, OpenCL, VideoToolbox, RenderBox, hotplug and stability reported separately. |
 
 This table is the gate order. A successful intermediate command does not
@@ -367,14 +367,26 @@ this can take time but does not rebuild the image.
 
 The first two physical attempts and the `agdpmod=pikera` EFI change are
 recorded in the [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19).
-For the next attempt, keep the same backed-up ADATA EFI with
-`agdpmod=pikera`; connect **only HDMI**, boot the ADATA once through the ASUS
-**F8 one-time firmware picker**, and allow up to ten minutes for Setup
-Assistant or Finder. Do not reset NVRAM or alter the Samsung fallback EFI.
-This compares the display transport without rebuilding or rewriting the
-image. If the progress bar remains, return to Tahoe and preserve that boot's
-logs and new DiagnosticReports before changing other variables. Record the
-edited EFI config hash. A visible Setup Assistant or Finder is the next gate,
+For the next attempt, apply the checked
+[Language Chooser EFI edit](firstboot/LANGUAGE-CHOOSER-EFI-TRIAL.md) to the
+ADATA config while retaining `agdpmod=pikera` and the same DisplayPort cable.
+Shut down, temporarily disconnect or firmware-disable drives with Windows,
+Linux, FAT16, FAT32 or exFAT data partitions and external media of those
+types. Pure APFS/HFS+ data drives may remain connected. Then boot the ADATA
+once through the ASUS **F8 one-time firmware picker**. The ADATA's own FAT EFI partition must remain connected. Wait up
+to ten minutes for Language Chooser, Setup Assistant or Finder. Do not reset
+NVRAM or alter the Samsung fallback EFI. Restore the other drives before
+returning to Tahoe. The EFI edit addresses the Language Chooser entry;
+isolating the other drives avoids the separate setup wait seen later on X299.
+Neither step rebuilds or rewrites the image. The X299 hardware record shows
+that `-v` did not prevent the userspace `Installer Progress` bar; its Language
+Chooser required `prev-lang:kbd` in `NVRAM/Delete`. Only after selecting a
+language did setup wait on another drive's exFAT mount. The Z790 log starts the exFAT
+filesystem service, without proving a blocked mount. The revised public
+config template now clears `prev-lang:kbd`; the already installed ADATA EFI
+needs a config-only edit. If the progress bar remains, preserve that boot's
+logs and DiagnosticReports. See the [physical boot report](firstboot/PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19).
+Record the edited EFI config hash. A visible Setup Assistant or Finder is the next gate,
 followed by IORegistry
 display attachment, real Metal shader compilation and render/compute
 readback. Then test OpenGL, OpenCL, VideoToolbox, RenderBox, HDMI/hotplug and

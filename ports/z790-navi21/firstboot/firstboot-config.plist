@@ -1035,6 +1035,7 @@
 			<array>
 				<string>boot-args</string>
 				<string>csr-active-config</string>
+				<string>prev-lang:kbd</string>
 				<string>run-efi-updater</string>
 			</array>
 		</dict>

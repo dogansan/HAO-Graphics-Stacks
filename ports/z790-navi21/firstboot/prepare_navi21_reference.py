@@ -124,6 +124,10 @@ def main():
     config["NVRAM"]["Add"][GUID]["boot-args"] = " ".join(
         [t for t in tokens if t != "-radvesa"]
         + ([] if "agdpmod=pikera" in tokens else ["agdpmod=pikera"]))
+    config["NVRAM"]["Add"][GUID].pop("prev-lang:kbd", None)
+    delete = config["NVRAM"]["Delete"][GUID]
+    if "prev-lang:kbd" not in delete:
+        delete.append("prev-lang:kbd")
     output = work / "gg-navi21-private"
     if output.exists() or output.is_symlink():
         fail("Private GPU reference already exists; preserve it for review")

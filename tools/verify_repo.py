@@ -159,11 +159,14 @@ def check_z790_firstboot() -> None:
     if ("bluetoothInternalControllerInfo" in apple_nvram
             or not {"-radvesa", "-crypt_force_avx", "-v"}.issubset(apple_nvram["boot-args"].split())):
         fail("Z790 firstboot: Bluetooth identity or boot arguments changed")
+    if ("prev-lang:kbd" in apple_nvram or
+            "prev-lang:kbd" not in config["NVRAM"]["Delete"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]):
+        fail("Z790 firstboot: Language Chooser NVRAM policy changed")
     legacy = Z790_FIRSTBOOT / "firstboot-config-final3-historical.plist"
     if hashlib.sha256(legacy.read_bytes()).hexdigest() != "0643beed4705fbf7d262ba36d215eabc44668ff88503c086e334e5502c60e669":
         fail("Z790 firstboot: historical final-3 config changed")
     audit = json.loads((Z790_FIRSTBOOT / "z790-target-audit.json").read_text())
-    if len(audit.get("opencore_reasons", {})) != 32 or set(audit.get("kext_provenance", {})) != expected_kexts:
+    if len(audit.get("opencore_reasons", {})) != 33 or set(audit.get("kext_provenance", {})) != expected_kexts:
         fail("Z790 firstboot: audit reasons or kext inventory changed")
     patch = (Z790_FIRSTBOOT.parent / "hao-source-26b131.patch").read_text()
     marker = "diff --git a/pipeline/targets/z790_navi21.json b/pipeline/targets/z790_navi21.json\n"

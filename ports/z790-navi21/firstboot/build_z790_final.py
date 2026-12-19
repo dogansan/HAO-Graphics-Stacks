@@ -145,6 +145,10 @@ def verify_final(assembly, kit, record):
     args = parsed["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]["boot-args"]
     if "-radvesa" in args.split() or args.split().count("agdpmod=pikera") != 1:
         fail("The final GPU boot EFI needs agdpmod=pikera and no -radvesa")
+    apple_guid = "7C436110-AB2A-4BBB-A880-FE41995C9F82"
+    if ("prev-lang:kbd" in parsed["NVRAM"]["Add"][apple_guid] or
+            "prev-lang:kbd" not in parsed["NVRAM"]["Delete"][apple_guid]):
+        fail("The final EFI must clear prev-lang:kbd for Golden Gate Language Chooser")
     validator = kit / "oclp/payloads/OpenCore/ocvalidate"
     if not validator.is_file():
         fail("Staged OpenCore validator is absent")
@@ -218,6 +222,10 @@ def main():
     reference_args = reference_config["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]["boot-args"].split()
     if "-radvesa" in reference_args or reference_args.count("agdpmod=pikera") != 1:
         fail("Private Z790 reference EFI needs agdpmod=pikera and no -radvesa")
+    apple_guid = "7C436110-AB2A-4BBB-A880-FE41995C9F82"
+    if ("prev-lang:kbd" in reference_config["NVRAM"]["Add"][apple_guid] or
+            "prev-lang:kbd" not in reference_config["NVRAM"]["Delete"][apple_guid]):
+        fail("Private Z790 reference EFI must clear prev-lang:kbd")
     patch_set = [line for line in (hao / "pipeline/sets/z790_navi21.txt").read_text().splitlines()
                  if line and not line.startswith("#")]
     if tuple(patch_set) != EXPECTED_SET:

@@ -85,6 +85,10 @@ reason[f"nvram-add:{apple}:run-efi-updater"] = (
 reason[f"nvram-delete:{apple}:run-efi-updater"] = (
     "Delete any stored value before OpenCore writes run-efi-updater=No on this non-Apple firmware."
 )
+reason[f"nvram-delete:{apple}:prev-lang:kbd"] = (
+    "Clear any retained firmware language value so HAO 26B131 enters the Language Chooser; "
+    "the X299 first hardware setup required this before the setup interface appeared."
+)
 reason["security:ExposeSensitiveData=7"] = (
     "Carry the contributor's Tahoe OpenCore diagnostic exposure value 7 for initial Z790 boot evidence; "
     "review after first physical 26B131 boot."

@@ -7,8 +7,11 @@ DisplayPort show the Apple progress bar and brought the framebuffer online;
 the bar then remained near its midpoint. See the
 [physical boot report](PHYSICAL-BOOT-REPORT.md#navi-21-image-physical-boots-december-19)
 and [current build/qualification guide](../BUILD.md). The next comparison is
-one boot with only HDMI connected and the same EFI. No new image build or disk
-write is needed for that test. For a future fresh build, the GPU reference
+one boot from the ADATA with Windows/Linux and FAT/exFAT data drives isolated, retaining
+the same DisplayPort cable after the [config-only Language Chooser edit](LANGUAGE-CHOOSER-EFI-TRIAL.md). The X299 record points to a possible
+Setup Assistant storage wait; the Z790 log starts the exFAT service but does
+not identify a blocked mount. No new image build or disk write is needed for
+that test. For a future fresh build, the GPU reference
 producer now adds `agdpmod=pikera` and the final builder requires it. This
 does not change the already built `navi21-2` image or its recorded hashes.
 
@@ -113,11 +116,11 @@ and removes `-radvesa` before its next physical boot.
 | [`assets/hao-runtime-26B131-5a7d3fc49758-public.tar.gz`](assets/hao-runtime-26B131-5a7d3fc49758-public.tar.gz), [`assets/HAO-RUNTIME-LICENSE.txt`](assets/HAO-RUNTIME-LICENSE.txt), [`runtime-support-variant.json`](runtime-support-variant.json) and [`activate_x299_runtime_variant.py`](activate_x299_runtime_variant.py) | Public, source-identified initial X299 Runtime variant and guarded Z790 reproduction. The archive has no completed Apple stubs or modified dyld. Its source, missing optional components and differences from HAO's unavailable release asset are recorded. The CodeID input is built from source on the Tahoe host. |
 | [`runtime-row-lines.txt`](runtime-row-lines.txt) and [`reconcile_runtime_and_native.py`](reconcile_runtime_and_native.py) | Exact X299 Runtime row hash inputs (paths, modes and SHA-256 values, without Apple bytes) and guarded metadata repair. The Runtime row passed on dogansan's host; the script now checks Finder files at every depth in the native donor. It refuses to alter file content, image, EFI or disk. |
 | [`make_gg_candidate.py`](make_gg_candidate.py) | Derive the seven-kext Golden Gate first-boot reference from a **local sanitized full Tahoe EFI** made by the [existing Z790 guide](../STEP-BY-STEP.md). Remove inherited BE200 spoof, old GPU injection, Tahoe kernel patches and stale NVRAM overrides. |
-| [`firstboot-config.plist`](firstboot-config.plist) | **Canonical corrected** sanitized config with CryptexFixup after Lilu, `-crypt_force_avx` and `-v`; SHA-256 `5561f53ec2d108a042191a145b3565eaf9762c1222cc5a346511f6f1fb8dfba4`. Dummy identifiers; no binaries. |
+| [`firstboot-config.plist`](firstboot-config.plist) | **Canonical corrected** sanitized config with CryptexFixup after Lilu, `-crypt_force_avx`, `-v` and `prev-lang:kbd` in NVRAM/Delete; SHA-256 `46a2789bdd56a1ad8a8152e21a9afbdf8cdab83f35de2a73b20f0256aa51cf11`. Dummy identifiers; no binaries. |
 | [`firstboot-config-final3-historical.plist`](firstboot-config-final3-historical.plist) | Historical six-kext `final-3` input, SHA-256 `0643beed4705fbf7d262ba36d215eabc44668ff88503c086e334e5502c60e669`. Do not use for a new build. |
 | [`prepare_cryptex_efi.py`](prepare_cryptex_efi.py) and [`CRYPTEX-EFI-TRIAL.md`](CRYPTEX-EFI-TRIAL.md) | Reproducible, EFI-only test against dogansan's actual final-3 config. The script stages a private config and the two hash-checked CryptexFixup 1.0.5 files from HAO's pinned OCLP source without modifying a disk. The guide covers the guarded two-file ADATA EFI change and one boot attempt. |
 | [`personalize_z790_efi.py`](personalize_z790_efi.py) | Locally copy only `SystemSerialNumber`, `MLB`, `SystemUUID` and `ROM` from the owner's working private EFI into a new private candidate. It refuses to overwrite an existing output. Never publish that output. |
-| [`write_z790_audit.py`](write_z790_audit.py) and [`z790-target-audit.json`](z790-target-audit.json) | Generate and show the 32 provisional Z790 reasons and file hashes for all seven first-boot kexts. The checked JSON has SHA-256 `ad9158f028328bd6b2a5b1fd8eaf944fbb1d68ddfcbc2481ce35ca2f6140bf0c`. |
+| [`write_z790_audit.py`](write_z790_audit.py) and [`z790-target-audit.json`](z790-target-audit.json) | Generate and show the 33 provisional Z790 reasons, including the Language Chooser NVRAM deletion, and file hashes for all seven first-boot kexts. The checked JSON has SHA-256 `a1ef1eb75262dad5be77e67ba1b357a6fabe89fc30f664877b392ff62bcd16df`. |
 | [`check_z790_input_rows.py`](check_z790_input_rows.py) | Read-only presence inventory of core HAO input rows; `--hash` also rechecks existing rows and may read many gigabytes. It flags local X299-named repair inputs and directory-symlink roots that HAO cannot stage. |
 | [`activate_fl_variant.py`](activate_fl_variant.py) | Guarded local registration of the Tahoe-host `fl` binary whose SHA-256 independently matches the retained X299 build. The canonical HAO release pin remains recorded; no image, EFI or disk is touched. |
 | [`normalize_stage_row_paths.py`](normalize_stage_row_paths.py) | Check all bootstrap input roots and, with `--apply`, point local HAO folder rows at their existing real directories. HAO's `cp -Rpc` preserves a root symlink and refuses the staged copy; this fixes that path issue for every affected row without moving artifacts or changing hashes. |

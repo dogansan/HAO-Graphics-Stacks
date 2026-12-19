@@ -1,28 +1,27 @@
 # Z790 / RX 6800 XT HAO port: source and EFI build path
 
 The [single current build guide](BUILD.md) records dogansan's completed
-offline Navi 21 image audit and the next guarded ADATA transfer. A physical
-Navi 21 boot has not yet been reported. The prior base-first image and later
-GPU-patch plan are historical.
+Navi 21 image audit, guarded ADATA transfer and first physical boot reports.
+DisplayPort came online after `agdpmod=pikera`; the next checked test addresses
+the Language Chooser entry and isolates possible setup-mount interference.
+The prior base-first image and later GPU-patch plan are historical.
 
 **Start with [BUILD.md](BUILD.md).** The [detailed historical build
 record](BUILD-PATH.md) supplies earlier commands and evidence. This page
 describes the port's source and hardware context.
 
-**Experimental HAO Golden Gate base system on Z790.** Dogansan reports that
-the final `26B131` image was built and transferred to his dedicated ADATA
-SU630 with full physical readback, APFS growth and an exact EFI comparison.
-The [first physical attempts](firstboot/PHYSICAL-BOOT-REPORT.md) reached
-an Apple logo, then rebooted. A verbose attempt showed OS cryptex
-`Authentication error (80)`; dogansan's checked CryptexFixup EFI trial
-cleared that error. The next boot reached userspace but WindowServer
-aborted in CoreDisplay. A desktop and accelerated RX 6800 XT graphics have
-not been reported. The [December 18 correction](BUILD-CORRECTION-20261218.md)
-requires a new offline image with Navi 21 integrated before another boot.
+**Experimental HAO Golden Gate on Z790.** Dogansan built the corrected
+`26B131` Navi 21 image and transferred it to the dedicated ADATA SU630 with
+full physical readback, APFS growth and an exact EFI comparison. The first
+physical Navi 21 boot reached userspace but had a black DisplayPort output.
+After `agdpmod=pikera` was added to the ADATA EFI, DisplayPort came online;
+the visible Apple progress bar remained. A desktop and accelerated RX 6800 XT
+readback have not yet been reported. The earlier cryptex and CoreDisplay
+failures belong to the [historical first image](BUILD-CORRECTION-20261218.md).
 
 **First-boot handoff:** The [complete sanitized first-boot
 source and handoff](firstboot/README.md) now include the seven-kext candidate,
-private-identity generator, 32 provisional Z790 reasons, exact retained-kext
+private-identity generator, 33 provisional Z790 reasons, exact retained-kext
 file hashes, input-row inventory, guarded image-only launcher and final EFI
 comparison. Static OpenCore and HAO configuration checks pass. The original
 Tahoe-reference audit below remains useful for explaining what was removed;
