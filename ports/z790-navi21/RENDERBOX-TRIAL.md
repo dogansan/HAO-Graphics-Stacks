@@ -1,5 +1,9 @@
 # Z790 RX 6800 XT: physically tested RenderBox stages
 
+This page records dogansan's exact RX 6800 XT staging variant. The separate
+[shared Navi 21 PCI-gated source candidate](../../stacks/NAVI21-SHARED-RENDERBOX.md)
+is untested and does not change this physical result.
+
 **Physical result reported on December 19:** dogansan's
 `iconservicesagent`-only XID `10314` plus the per-user cache recovery
 restored all Finder, Dock and application icons. The broader XID `11402`

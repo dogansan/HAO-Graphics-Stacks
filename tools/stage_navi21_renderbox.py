@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage a reviewable RX 6800 XT RenderBox source candidate from pinned X299 code.
+"""Stage RX 6800 XT or shared Navi 21 RenderBox source from pinned X299 code.
 
 This changes files in a new work directory only. --build also asks the copied
 X299 builder to produce a local four-file overlay from the caller's 26B131
@@ -24,6 +24,7 @@ X299_FILES = {
 }
 PROFILE = 'profiles/StatusRenderBoxFix-SettingsSkip-20261216.m'
 DEVICE = 'AMD Radeon RX 6800 XT'
+SHARED_GUARD = Path(__file__).with_name('navi21_shared')
 
 
 def sha(path):
@@ -50,11 +51,25 @@ def stage(args):
     args.output.mkdir(parents=True)
     staged = args.output / 'source'
     shutil.copytree(source, staged)
-    for path in staged.rglob('*.m'):
-        data = path.read_text()
-        if 'AMD Radeon VII' in data:
-            path.write_text(data.replace('AMD Radeon VII', DEVICE))
-    replace(staged / 'RenderBoxSpecialization.inc', 'AMD Radeon VII', DEVICE, 1)
+    if args.variant == 'shared-navi21':
+        for name in ('Navi21DeviceGuard.h', 'Navi21DeviceGuard.m'):
+            shutil.copyfile(SHARED_GUARD / name, staged / name)
+        replace(staged / 'AgentRenderBoxFix.m',
+                '[device.name isEqualToString:@"AMD Radeon VII"]',
+                'HAONavi21DeviceAllowed(device)', 1)
+        replace(staged / PROFILE, '[device.name isEqualToString:@"AMD Radeon VII"]',
+                'HAONavi21DeviceAllowed(device)', 2)
+        replace(staged / 'RenderBoxSpecialization.inc',
+                '[dev.name isEqualToString:@"AMD Radeon VII"]',
+                'HAONavi21DeviceAllowed(dev)', 1)
+        replace(staged / 'RenderBoxSpecialization.inc', '#import "DestinationRead.h"',
+                '#import "DestinationRead.h"\n#import "Navi21DeviceGuard.h"', 1)
+    else:
+        for path in staged.rglob('*.m'):
+            data = path.read_text()
+            if 'AMD Radeon VII' in data:
+                path.write_text(data.replace('AMD Radeon VII', DEVICE))
+        replace(staged / 'RenderBoxSpecialization.inc', 'AMD Radeon VII', DEVICE, 1)
     replace(staged / 'RenderBoxSpecialization.inc', '_x299_explicit', '_navi21_explicit', 1)
     # The X299 desktop path must not become a Z790 process exclusion.
     replace(staged / PROFILE,
@@ -62,23 +77,43 @@ def stage(args):
             '', 1)
     status_text = (staged / PROFILE).read_text()
     (staged / PROFILE).write_text(status_text.replace('HAO X299', 'HAO Navi21')
-                                  .replace('Radeon VII unavailable', 'RX 6800 XT unavailable'))
+                                  .replace('Radeon VII unavailable',
+                                           'Navi21 PCI device unavailable' if args.variant == 'shared-navi21'
+                                           else 'RX 6800 XT unavailable'))
     replace(staged / 'prepare.py', "'x299-renderbox-26b131'", "'navi21-renderbox-26b131-candidate'", 1)
+    if args.variant == 'shared-navi21':
+        replace(staged / 'prepare.py', "'-framework', 'Foundation',",
+                "'-I', str(SOURCE), '-framework', 'Foundation',", 1)
+        replace(staged / 'prepare.py', "'-framework', 'CoreFoundation',",
+                "'-framework', 'CoreFoundation', '-framework', 'IOKit',", 1)
+        replace(staged / 'prepare.py', "SOURCE / 'DestinationRead.m', '-o', adapter",
+                "SOURCE / 'DestinationRead.m', SOURCE / 'Navi21DeviceGuard.m', '-o', adapter", 1)
     if args.profile == 'status':
         replace(staged / 'prepare.py', "SOURCE / 'AgentRenderBoxFix.m', SOURCE / 'DestinationRead.m'",
                 f"SOURCE / '{PROFILE}', SOURCE / 'DestinationRead.m'", 1)
     if 'AMD Radeon VII' in (staged / 'AgentRenderBoxFix.m').read_text() or \
-            'AMD Radeon VII' in (staged / 'RenderBoxSpecialization.inc').read_text():
+            'AMD Radeon VII' in (staged / 'RenderBoxSpecialization.inc').read_text() or \
+            'AMD Radeon VII' in (staged / PROFILE).read_text():
         raise ValueError('Radeon VII device guard remains in active source')
     record = {
-        'status': 'source candidate only; physical Navi 21 rendering not qualified',
+        'status': ('source candidate only; shared Navi 21 guard not physically tested'
+                   if args.variant == 'shared-navi21' else
+                   'RX 6800 XT source path; see separate reported physical result'),
+        'variant': args.variant,
         'profile': args.profile,
-        'device': DEVICE,
+        'device_guard': ('Metal registryID -> IOPCIDevice vendor/device allowlist'
+                         if args.variant == 'shared-navi21' else DEVICE),
+        'pci_id_allowlist': (['1002:73bf', '1002:73af', '1002:73a5']
+                             if args.variant == 'shared-navi21' else ['1002:73bf']),
         'x299_source_sha256': X299_FILES,
         'x299_status_profile_sha256': '90c2493476dd6daf1a78b9e861df901b0086bbe87116312a94d05080c2f9f275',
         'staged_sha256': {relative: sha(staged / relative) for relative in X299_FILES},
         'staged_status_profile_sha256': sha(staged / PROFILE),
     }
+    if args.variant == 'shared-navi21':
+        record['staged_guard_sha256'] = {
+            name: sha(staged / name) for name in ('Navi21DeviceGuard.h', 'Navi21DeviceGuard.m')
+        }
     (args.output / 'source-record.json').write_text(json.dumps(record, indent=2) + '\n')
     print(f'Staged reviewable Navi 21 source: {staged}')
     if not args.build:
@@ -99,6 +134,8 @@ def main():
     parser.add_argument('--x299', type=Path, required=True, help='public HAO-X299 checkout')
     parser.add_argument('--output', type=Path, required=True, help='new local work directory')
     parser.add_argument('--profile', choices=('iconservices', 'status'), default='status')
+    parser.add_argument('--variant', choices=('rx6800xt', 'shared-navi21'), default='rx6800xt',
+                        help='shared-navi21 is an untested PCI-gated source candidate')
     parser.add_argument('--build', action='store_true', help='build a local overlay from matching 26B131 inputs')
     parser.add_argument('--hao', type=Path, help='pinned HAO Patcher checkout')
     parser.add_argument('--cache', type=Path, help='26B131 OS cryptex System/Library/dyld directory')

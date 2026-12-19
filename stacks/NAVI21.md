@@ -229,6 +229,12 @@ includes other Navi families; this candidate does not cover them. Board
 firmware, connector routing and EFI remain physical-system-specific even
 when cards share a Navi 21 driver family.
 
+An additional [shared Navi 21 RenderBox **source** candidate](NAVI21-SHARED-RENDERBOX.md)
+now centralizes the runtime GPU check for effective `73bf`, `73af` and `73a5`
+PCI IDs. It has only been staged and compiled offline. It cannot supply the
+missing `73af`/`73a5` kernel binding, and it has no physical RenderBox result.
+The RX 6800 XT path above remains the separately reported physical baseline.
+
 ## Work still needed after the first desktop
 
 1. Preserve the booting ADATA image and EFI; capture the
