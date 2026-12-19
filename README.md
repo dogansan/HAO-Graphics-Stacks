@@ -1,5 +1,9 @@
 # HAO Graphics Stacks
 
+[![Technical illustration of three GPU generations feeding a layered graphics stack and Golden Gate display](artwork/graphics-stacks-cover.png)](artwork/graphics-stacks-cover.png)
+
+*Illustrative cover artwork for the graphics library. Card-by-card test status is documented below.*
+
 Graphics sources and test results for the [HAO-X299 Golden Gate project](https://github.com/kgp-macPro/HAO-X299)
 and other HAO machines.
 This separate repository collects **HAO-specific graphics work** and physical
