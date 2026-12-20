@@ -1,0 +1,200 @@
+{
+  "target_build": "26B131",
+  "donor_build": "25G342",
+  "gpu_family": "Navi 21 (AMD Radeon RX 6800 XT, 1002:73bf)",
+  "file_count": 24,
+  "files": {
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Libraries/3425AMD/libcl2module.dylib": {
+      "sha256": "47c9c5e05ae2b988161c7f39918935eebe583aee6b88a0b59de40a80c5c55f6c",
+      "mode": "0755",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Libraries/AMDil.dylib": {
+      "sha256": "34b1068f28b79b3867054381c228d8cc4985547ac869e9471a9216979c73eafb",
+      "mode": "0755",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Libraries/libCLVMAMDilPlugin.dylib": {
+      "sha256": "a97233b18d93a40aaa5b11849ceecf52e3119dc5cdc7c071f5b03ffa2e1aafae",
+      "mode": "0755",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/cl_kernel.amd.dbl.fmath.pch": {
+      "sha256": "8e7058557214737790b2e2ba4c8cc70396df82700ae5e968a321fc0362ea1fea",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/cl_kernel.amd.dbl.pch": {
+      "sha256": "ed9a116187e6d5e40dcc7730871cde844ce3af6db99e0c1aecc2258704b7d08a",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/cl_kernel.amd.fmath.pch": {
+      "sha256": "41413a700b6030b1ec3899a1eec143c1e90d31a7b43372249d78d021c4530b52",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/cl_kernel.amd.pch": {
+      "sha256": "52a5e1ccbc11218cb5239b37b22a0dad1b1d6beeab91a83f7587d3ff01ea49cb",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/cl_kernel.amd64.dbl.fmath.pch": {
+      "sha256": "d8a901afa048c68dfc6d82fd9b981dc6e0ca46d1dbb77c1191987a82da47fad2",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/cl_kernel.amd64.dbl.pch": {
+      "sha256": "e69917dff6cdede2f6e0642ff0d345d3e6240f8918956b942ad2e9c714373076",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/cl_kernel.amd64.fmath.pch": {
+      "sha256": "aa99f3e27de7b81508d738f05cbb91cb20d9ff25f6761fb6b8b1948079942d0d",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/cl_kernel.amd64.pch": {
+      "sha256": "3cee0e25617bdf0c50eaeb5bb05df2ef6217add0b8c662ccd43d489faa67aff7",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/runtime.amdil64_ci.bc": {
+      "sha256": "8e9c2153e873af84ec644e8ec493af8f512725b8bc2c9a0d87be37e1a03d9277",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/runtime.amdil64_gfx10.bc": {
+      "sha256": "55c60d7866bd9b70615a0f58bd7576ab532b9dd205a81b38468a06e114e795a4",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/runtime.amdil64_gfx9.bc": {
+      "sha256": "55c60d7866bd9b70615a0f58bd7576ab532b9dd205a81b38468a06e114e795a4",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/runtime.amdil64_si.bc": {
+      "sha256": "d2e31018324c623f39813787b2574466459bfdf2c860706d03e7b69faae22ea1",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/runtime.amdil_ci.bc": {
+      "sha256": "a4114c2f8b4576fcf9ba55eecf3876890aaf96f68bd37380f52b3a558a959db5",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/runtime.amdil_gfx10.bc": {
+      "sha256": "42e05f99e48b2390dc3c3d4cadb63313cb3d83f16a055e7a4fc436ed978aefeb",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/runtime.amdil_gfx9.bc": {
+      "sha256": "42e05f99e48b2390dc3c3d4cadb63313cb3d83f16a055e7a4fc436ed978aefeb",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenCL.framework/Versions/A/Resources/runtime.amdil_si.bc": {
+      "sha256": "08a926dfb3f019ca80e6e369e2a3f78df8b624ad8e2a698f1cd2666bbdba873a",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3425AMD/CVMCompiler": {
+      "sha256": "676758d2d6fa060c8219d3219db55437684f1122ba022a84ba94d2da0e24e502",
+      "mode": "0755",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3425AMD/libLLVMContainer.dylib": {
+      "sha256": "27371f138416b839d92b32ab9dbecb0db6e93485170c88a3f8fe99eaba2be6f5",
+      "mode": "0755",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMServer": {
+      "sha256": "af3bfea80484deb6b2d0d54435994dab1b10ce720affef90f650c57df5742aca",
+      "mode": "0755",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/LaunchAgents/com.apple.cvmsCompAgent3425AMD_x86_64.plist": {
+      "sha256": "b6c63fc92305f4e087bd5e8f04e741d64bac70a96fff40696d31f1ba1fa00098",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/LaunchAgents/com.apple.cvmsCompAgent3425AMD_x86_64_1.plist": {
+      "sha256": "fa207e7cfd1b72d7ea54b960bbdd9b8c3c8105084c0ee3e1001eed0462ccf695",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    }
+  }
+}

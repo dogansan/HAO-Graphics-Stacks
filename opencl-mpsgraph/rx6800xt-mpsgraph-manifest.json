@@ -1,0 +1,95 @@
+{
+  "target_build": "26B131",
+  "gpu_family": "Navi 21 (AMD Radeon RX 6800 XT, 1002:73bf)",
+  "driver_bundle": "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle",
+  "files": {
+    "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Frameworks/libHAOMPSGraphHeap.dylib": {
+      "sha256": "9a0097258324799cbd0bdbdc372f6628f29bd05f98a442847a4ec2f8a3a6d4d0",
+      "mode": "0755",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Info.plist": {
+      "sha256": "30022d3b99692976453279d2eb0e05728f18e39f1bbd3ee5c4715305bea15197",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/MacOS/AMDRadeonX6000MTLDriver": {
+      "sha256": "3345adf37b0321b22c1a1d32d9e6a8ab602eca0239eb263cf6d5a5fb0b227e6e",
+      "mode": "0755",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/PkgInfo": {
+      "sha256": "2dd3e1e3827dc32b1cebae2ef19750f5019320fe632b9641dcad8566044926b1",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Resources/GFX10Statistics-analysis.js": {
+      "sha256": "afebfd767c8c8db9ae03aac0639ea341b86bd2ac9fb949b927760646e90e7a9a",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Resources/GFX10Statistics-counters.plist": {
+      "sha256": "0c4ae8c0dc59301c632272893546db15ac67ffed54bade9676c6f53e8b946f97",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Resources/GFX10Statistics-derived.js": {
+      "sha256": "a4c0f3809c1fc4d16def015db8fe9c610da74ef04d5deb22c1a811040e439971",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Resources/MPSPlugin_GFX10.dict": {
+      "sha256": "8e602073a66bf8c17a8db34e3e7a6bf44c29b5e02ba0055c401c382183d04e81",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Resources/TensileKernels_GFX10.plist": {
+      "sha256": "6877d2476f9a21c7d2d6dd4a1f1d2945a3ac3a3468c7122cee0dd25dfd43e76c",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/_CodeSignature/CodeResources": {
+      "sha256": "1317cdeea3de13df55f015e2e5addbced9642963a3911fd2c27443d92d93174c",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    },
+    "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/version.plist": {
+      "sha256": "f48d830893b0b66655ec1363ffda9ba0d5957497eeedcdb60145b9aaa0f69c40",
+      "mode": "0644",
+      "owner": "root:wheel",
+      "flags": [
+        "restricted"
+      ]
+    }
+  }
+}
