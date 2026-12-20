@@ -74,6 +74,12 @@ also supplies **offline, opt-in personality edits** for Navi 21 `73af` and
 `73a5` at the correct HAO build stage. A PCI match is not a successful boot
 or graphics test.
 
+The [shared Navi 21 source candidate](stacks/NAVI21-SHARED-RENDERBOX.md)
+covers the effective IDs selected for RX 6800, RX 6800 XT, RX 6900 XT and
+RX 6950 XT **as a guarded RenderBox trial**. The PCI audit and each card's
+board-specific image remain separate steps; dogansan's RX 6800 XT result
+does not qualify the other models.
+
 | GPU | Source and implementation | HAO Golden Gate result |
 | --- | --- | --- |
 | Polaris RX 560/570/580 (`67df`, `67ef`, `67ff`, `67e3`) | [Bronze/X4000 userspace and HAO role](stacks/POLARIS.md), [offline role procedure](docs/AMD-LEGACY-HAO-ROLE.md), guarded RenderBox source | **Offline candidate:** five-bundle userspace and HAO extensions role built and checked locally. A board-specific image, physical display, GPU acceleration and RenderBox remain untested. |
@@ -82,7 +88,7 @@ or graphics test.
 | RX 5700/5700 XT | [Apple Tahoe donor route](stacks/APPLE-DONOR.md) | Donor IDs inspected; these cards are **not HAO-tested**. |
 | Navi 23 RX 6600/6600 XT (`1002:73ff`) | [X6000 offline userspace and guarded RenderBox source candidate](stacks/NAVI23.md), [stock PCI-binding audit](docs/AMD-KERNEL-PCI-BINDING.md) | **Offline candidate only:** matching Tahoe accelerator, framebuffer and hardware-service personalities audited and five-bundle X6000 userspace built locally. No HAO role/image, EFI, physical display or RenderBox result. Other Navi 23 IDs need separate checks. |
 | RX 6800 XT (`1002:73bf`) on ASUS Z790 Dark Hero | [Integrated Navi 21 candidate and exact Z790 build](ports/z790-navi21/BUILD.md), [post-boot results](ports/z790-navi21/POST-BOOT.md), [RenderBox stages](ports/z790-navi21/RENDERBOX-TRIAL.md), [later qualification](evidence/navi21-z790-qualification-20261219.md) | **Contributor-reported physical graphics success:** DisplayPort and desktop; RenderBox icons, menu bar graphics and Liquid Glass; Metal render/compute readback and Geekbench 7 Metal; OpenCL compile/readback and Geekbench; accelerated OpenGL contexts; H.264/HEVC hardware encode probe frames. FAT/exFAT tests passed; licensed NTFS/extFS volumes mounted. Finder/Dock flicker can persist until reboot; long-uptime stability and a reproducible OpenCL/MPSGraph source package remain open. |
-| Other Navi 21 cards: RX 6800, RX 6900 XT, RX 6950 XT | [Shared PCI-gated RenderBox source candidate](stacks/NAVI21-SHARED-RENDERBOX.md), [Navi 21 stack](stacks/NAVI21.md), [offline PCI-binding trial](docs/AMD-KERNEL-PCI-BINDING.md) | **Offline candidates, not a universal driver package:** `73bf` is already matched by the donor; `73af` and `73a5` have optional, source-level personality additions verified on copied KDK kexts. No BootKC or physical `73af`/`73a5` graphics result. The shared RenderBox variant is untested on those cards. |
+| Shared Navi 21 source candidate: RX 6800/6800 XT/6900 XT/6950 XT | [Shared PCI-gated RenderBox source candidate](stacks/NAVI21-SHARED-RENDERBOX.md), [Navi 21 stack](stacks/NAVI21.md), [offline PCI-binding trial](docs/AMD-KERNEL-PCI-BINDING.md) | **Offline source trial, not a universal driver package:** `73bf` is already matched by the donor; `73af` and `73a5` have optional personality additions verified on copied KDK kexts. The shared variant has no physical result on other cards. No BootKC or physical `73af`/`73a5` graphics result is claimed. |
 | RX 7000 series, including RX 7700 XT and RX 7800 XT (Navi 32) | [NullMoth RDNA 3 port and RX4Darwin source](stacks/RDNA3.md) | Experimental upstream source; **not HAO-tested**. Navi 32 still has an upstream Vulkan table gap. |
 | RX 9060/9070 families | [RX4Darwin releases and source](stacks/RDNA4.md) | Upstream has its own hardware results; **not HAO-tested**. |
 | Intel HD Graphics 4000 (Ivy Bridge) | [HAO's HD 4000 source and Apple/OCLP input map](stacks/INTEL-IGPU.md#intel-hd-graphics-4000-ivy-bridge) | **Upstream physically tested** by lythka on MacBookPro9,2, `26B131`; no independent test by this repository. |
